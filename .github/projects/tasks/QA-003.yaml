@@ -36,7 +36,7 @@ issue:
 
     ## Bloqueo actual
 
-    Bloqueada por: INT-001 (@EMLarco).
+    Desbloqueada: INT-001 quedó completada; las dependencias TEN-001 y AUTH-002 también están Done. Puede comenzar la verificación multitenant.
 
 
     ## Especificación de lógica
@@ -52,12 +52,12 @@ issue:
 project:
   Repository: jeffersonmejia/app-distribuidas
   Title: '[QA-003] Verificar integración y aislamiento multitenant'
-  Status: Blocked
-  Estado: Blocked
+  Status: Todo
+  Estado: Todo
   Prioridad: Alta
   Área: Testing
   Identificador de tarea: QA-003
-  Fecha objetivo: '2026-11-21'
+  Fecha objetivo: '2026-11-30'
   Bloqueado por: Nadie
 planning:
   area: Testing
