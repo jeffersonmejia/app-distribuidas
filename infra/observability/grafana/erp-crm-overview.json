@@ -1,0 +1,82 @@
+{
+  "id": null,
+  "uid": "erp-crm-overview",
+  "title": "ERP-CRM observability overview",
+  "tags": ["erp-crm", "observability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Backend scrape health",
+      "description": "1 means Prometheus can scrape the local backend; 0 means the target is unavailable.",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "erp-crm-prometheus" },
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "orientation": "auto", "textMode": "auto", "colorMode": "value", "graphMode": "area", "justifyMode": "auto", "wideLayout": true },
+      "targets": [{ "refId": "A", "expr": "up{job=\"erp-crm-backend\"}", "legendFormat": "{{job}}", "range": true }]
+    },
+    {
+      "id": 2,
+      "title": "HTTP request rate by status",
+      "description": "Request rate grouped by the HTTP status code only.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "erp-crm-prometheus" },
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "drawStyle": "line", "lineInterpolation": "smooth", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never", "stacking": { "mode": "none", "group": "A" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"erp-crm-backend\"}[5m]))", "legendFormat": "{{status}}", "range": true }]
+    },
+    {
+      "id": 3,
+      "title": "HTTP 5xx responses (%)",
+      "description": "Share of server error responses over all observed HTTP requests.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "erp-crm-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "hidden", "showLegend": false }, "tooltip": { "mode": "single" } },
+      "targets": [{ "refId": "A", "expr": "100 * (sum(rate(http_server_requests_seconds_count{job=\"erp-crm-backend\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{job=\"erp-crm-backend\"}[5m])), 1e-12)", "legendFormat": "5xx %", "range": true }]
+    },
+    {
+      "id": 4,
+      "title": "HTTP p95 request duration",
+      "description": "95th percentile request duration calculated from observed HTTP histogram buckets.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "erp-crm-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "hidden", "showLegend": false }, "tooltip": { "mode": "single" } },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"erp-crm-backend\"}[5m])))", "legendFormat": "p95", "range": true }]
+    },
+    {
+      "id": 5,
+      "title": "JVM heap used",
+      "description": "Current Java heap memory in use, aggregated across heap memory pools.",
+      "type": "timeseries",
+      "datasource": { "type": "prometheus", "uid": "erp-crm-prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "bytesIEC", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "hidden", "showLegend": false }, "tooltip": { "mode": "single" } },
+      "targets": [{ "refId": "A", "expr": "sum(jvm_memory_used_bytes{job=\"erp-crm-backend\",area=\"heap\"})", "legendFormat": "heap used", "range": true }]
+    }
+  ]
+}
