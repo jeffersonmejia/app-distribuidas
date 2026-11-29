@@ -4,38 +4,52 @@ github:
   issue_number: 40
 issue:
   title: '[SEC-001] Revisar seguridad y cerrar hallazgos del MVP'
-  body: |
-    <!-- managed-task-id: SEC-001 -->
+  body: '<!-- managed-task-id: SEC-001 -->
+
 
 
     - **Feature:** Calidad
 
+
     - **Coordinación/cierre:** @jeffersonmejia
+
 
     - **Revisión H1:** @EMLarco en #196, limitada al diff de Bruce, pruebas y conteos agregados.
 
+
     - **Corrección H3:** @BruceRodri en #202; Larco revisará el diff cuando esté listo.
+
 
     - **Rutas:** backend/, frontend/, .github/workflows/, docs/
 
+
     - **Dependencias:** AUTH-002, TEN-001, INT-001 (completadas)
+
 
     - **Fecha objetivo:** 2026-11-21
 
 
+
     ## Resultado
+
 
     Revisión general de seguridad completada por Larco y Jefferson. Las correcciones específicas siguen tareas separadas: H1 en #196, H3 en #202. No repetir la auditoría ni duplicar asignación de Larco.
 
 
+
     ## Estado
+
 
     Done, sin bloqueadores. Los pendientes de H1/H3 se manejan únicamente en sus issues específicos.
 
 
+
     ## Especificación de lógica
 
+
     [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/SEC-001.md).
+
+    '
   state: closed
   assignees:
   - jeffersonmejia
@@ -51,7 +65,7 @@ project:
   Prioridad: Alta
   Área: Calidad
   Identificador de tarea: SEC-001
-  Fecha objetivo: '2026-11-21'
+  Fecha objetivo: '2026-11-25'
   Bloqueado por: Nadie
 planning:
   area: Calidad
