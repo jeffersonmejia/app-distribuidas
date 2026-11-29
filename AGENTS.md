@@ -87,6 +87,16 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Usa `rg`/ripgrep para buscar texto y archivos. Si no está instalado, instala ripgrep con el gestor de paquetes disponible antes de continuar.
 - Para modificaciones puntuales, usa `apply_patch`. Después revisa el diff y confirma que solo cambiaste los archivos necesarios.
 
+## Observabilidad local del ERP-CRM
+
+- Las tareas OBS-001 a OBS-006 y los ejemplos del docente están descritos en `examples_observabilidad/README.md` y `docs/tasks/OBS-*.md`; lee el instructivo de cada tarea completo antes de ejecutarla.
+- Bruce (`BruceRodri`) tiene OBS-001 y OBS-002 para métricas del backend y Grafana; Esteban Larco (`EMLarco`) tiene OBS-003 y OBS-004 para logs JSON y Kibana; Sahid (`Sahid-B`) tiene OBS-005 y OBS-006 como observador/verificador, ambas bloqueadas hasta que Larco complete OBS-004.
+- Usa `prometheus-configuration` y `grafana-dashboards` al tocar Prometheus/Grafana, `docker-compose-patterns` al tocar Compose y `professional-documentation` al tocar esta guía o documentación. Lee las skills pertinentes antes de comenzar.
+- En este repositorio la automatización de observabilidad se implementa en PowerShell o Python; no introduzcas Rust para esos scripts.
+- Los ZIP bajo `examples_observabilidad/` son material didáctico de referencia. No conviertas sus datos ficticios ESPE en datos del ERP, no los cargues al stack del producto y no los presentes como evidencia de incidentes reales.
+- El stack nuevo es solo para desarrollo local y debe enlazar interfaces publicadas a `127.0.0.1`. No registres tokens, contraseñas, cuerpos HTTP, identificadores de tenant/actor ni datos personales o financieros en métricas o logs.
+- No amplíes las tareas ni el alcance de ingestión por decisión propia; si el contrato, las métricas reales, la ruta de logs o la protección de datos difieren de los instructivos aprobados, deja evidencia y consulta a Jefferson.
+
 ## SOLID y ACID
 
 - Aplica los principios SOLID donde correspondan, sin forzar capas o patrones que no aporten claridad.

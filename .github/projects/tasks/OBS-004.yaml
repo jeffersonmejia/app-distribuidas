@@ -1,0 +1,50 @@
+id: OBS-004
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 217
+issue:
+  title: '[OBS-004] Ingerir logs reales de desarrollo en Kibana local'
+  body: '<!-- managed-task-id: OBS-004 -->
+
+
+    Owner: @EMLarco · Due: 2026-12-02 · Depends on: OBS-003.
+
+
+    Configure local Elasticsearch, Kibana, and Logstash 9.5.7 to ingest only the real ERP-CRM dev JSON log file into `erp-crm-dev-logs-*`. Bind Elasticsearch/Kibana to loopback, keep Logstash unexposed, use the shared PowerShell lifecycle script, and preserve volumes on stop. Never import the instructor ESPE dataset into the product index.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-004.md).'
+  state: open
+  assignees:
+  - EMLarco
+  labels:
+  - backend
+  - devops
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-004] Ingerir logs reales de desarrollo en Kibana local'
+  Status: Todo
+  Estado: Todo
+  Prioridad: Media
+  Área: Calidad
+  Identificador de tarea: OBS-004
+  Fecha objetivo: '2026-12-02'
+  Bloqueado por: Nadie
+planning:
+  area: Calidad
+  assignee: EMLarco
+  paths:
+  - docker/compose.observability.yml
+  - infra/observability/logstash/pipeline.conf
+  - docs/tasks/OBS-004.md
+  dependencies:
+  - OBS-003
+  targetDate: '2026-12-02'
+  state: Todo
+  priority: Media
+  blocked_by: []
+  description: Configurar Elasticsearch, Kibana y Logstash locales para indexar únicamente logs ECS reales del perfil de desarrollo del backend.
+  acceptanceCriteria:
+  - Todos los servicios Elastic usan 9.5.7 y las interfaces host quedan enlazadas a loopback.
+  - Kibana explora erp-crm-dev-logs-* con @timestamp y datos provenientes del backend.
+  - El script compartido puede iniciar/detener/reportar la pila sin borrar volúmenes.
