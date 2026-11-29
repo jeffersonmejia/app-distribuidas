@@ -3,6 +3,7 @@ package com.erp.features.crm;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.when;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -80,6 +81,28 @@ class CustomerHttpIntegrationTest {
             sql.execute("insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values ('"
                     + OTHER + "','" + OTHER_MEMBER + "','crm:customers:read') on conflict do nothing");
         }
+    }
+
+    @Test void bearerRequestsStillEnforceTenantAuthorizationWithoutCookies() throws Exception {
+        Jwt token = Jwt.withTokenValue("crm-test").header("alg", "RS256")
+                .subject(ACTOR.toString()).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
+        when(decoder.decode("crm-test")).thenReturn(token);
+        String path = "/api/v1/crm/customers";
+        String body = "{\"fullName\":\"Cliente prueba\"}";
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        var result = mvc.perform(post(path).header("Authorization", "Bearer crm-test")
+                .header("X-Tenant-ID", TENANT).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andExpect(header().doesNotExist("Set-Cookie"))
+                .andReturn();
+        org.junit.jupiter.api.Assertions.assertNull(result.getRequest().getSession(false));
+        String id = json.readTree(result.getResponse().getContentAsString()).get("id").asText();
+        mvc.perform(post(path).header("Authorization", "Bearer crm-test").header("X-Tenant-ID", OTHER)
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(get(path + "/" + id).header("Authorization", "Bearer crm-test")
+                .header("X-Tenant-ID", OTHER)).andExpect(status().isNotFound());
+        mvc.perform(patch(path + "/" + id).header("Authorization", "Bearer crm-test")
+                .header("X-Tenant-ID", TENANT).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"phone\":\"123\"}")).andExpect(status().isOk());
     }
 
     @Test void customerNameUsesUnicodeCodePointsAndSafeErrors() throws Exception {
