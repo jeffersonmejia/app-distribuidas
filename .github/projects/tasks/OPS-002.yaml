@@ -36,13 +36,13 @@ issue:
 
     ## Bloqueo actual
 
-    Bloqueada por: INT-001 (@EMLarco).
+    Desbloqueada: INT-001 quedó completada. Puede comenzar la preparación reproducible del entorno.
 
 
     ## Especificación de lógica
 
     [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OPS-002.md).'
-  state: open
+  state: closed
   assignees:
   - BruceRodri
   labels:
@@ -51,8 +51,8 @@ issue:
 project:
   Repository: jeffersonmejia/app-distribuidas
   Title: '[OPS-002] Preparar ejecución reproducible y seguridad del entorno'
-  Status: Blocked
-  Estado: Blocked
+  Status: Done
+  Estado: Done
   Prioridad: Media
   Área: Calidad
   Identificador de tarea: OPS-002
@@ -72,7 +72,7 @@ planning:
   dependencies:
   - INT-001
   targetDate: '2026-11-21'
-  state: Todo
+  state: Done
   priority: Media
   blocked_by: []
   description: Dejar el MVP reproducible desde copia limpia y documentar el despliegue Azure existente definido en Terraform; no agregar un proveedor alternativo.
