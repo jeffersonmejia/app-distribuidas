@@ -1,0 +1,49 @@
+id: OBS-005
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 218
+issue:
+  title: '[OBS-005] Observar y verificar la configuración local de Kibana'
+  body: '<!-- managed-task-id: OBS-005 -->
+
+
+    Owner: @Sahid-B · Due: 2026-12-02 · Status: Blocked by OBS-004 (Larco; depends on OBS-003).
+
+
+    After Larco finishes configuration and ingestion, observe and verify service versions, loopback bindings, health, and index pattern. Read-only; do not change files, services, indices, or volumes.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-005.md).'
+  state: open
+  assignees:
+  - Sahid-B
+  labels:
+  - documentation
+  - testing
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-005] Observar y verificar la configuración local de Kibana'
+  Status: Blocked
+  Estado: Blocked
+  Prioridad: Media
+  Área: Calidad
+  Identificador de tarea: OBS-005
+  Fecha objetivo: '2026-12-02'
+  Bloqueado por: OBS-004 (Larco; depende de OBS-003)
+planning:
+  area: Calidad
+  assignee: Sahid-B
+  paths:
+  - docs/tasks/OBS-005.md
+  dependencies:
+  - OBS-004
+  targetDate: '2026-12-02'
+  state: Blocked
+  priority: Media
+  blocked_by:
+  - OBS-004
+  description: Observar y verificar de forma no invasiva la configuración local de Kibana después de que Larco cierre la configuración e ingestión.
+  acceptanceCriteria:
+  - La tarea queda bloqueada hasta que OBS-004 esté Done.
+  - Se informan versiones, enlaces loopback y salud observados en GitHub Issue.
+  - No se alteran archivos, servicios, índices ni volúmenes.
