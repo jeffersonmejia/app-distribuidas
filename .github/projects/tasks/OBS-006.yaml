@@ -1,0 +1,49 @@
+id: OBS-006
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 219
+issue:
+  title: '[OBS-006] Reproducir consultas aprobadas sobre logs en Kibana'
+  body: '<!-- managed-task-id: OBS-006 -->
+
+
+    Owner: @Sahid-B · Due: 2026-12-02 · Status: Blocked by OBS-004 (Larco; depends on OBS-003).
+
+
+    After OBS-004 is Done, reproduce the three approved Kibana KQL filters against actual dev logs and report observed counts without inventing values. Read-only; do not modify files or data.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-006.md).'
+  state: open
+  assignees:
+  - Sahid-B
+  labels:
+  - documentation
+  - testing
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-006] Reproducir consultas aprobadas sobre logs en Kibana'
+  Status: Blocked
+  Estado: Blocked
+  Prioridad: Media
+  Área: Calidad
+  Identificador de tarea: OBS-006
+  Fecha objetivo: '2026-12-02'
+  Bloqueado por: OBS-004 (Larco; depende de OBS-003)
+planning:
+  area: Calidad
+  assignee: Sahid-B
+  paths:
+  - docs/tasks/OBS-006.md
+  dependencies:
+  - OBS-004
+  targetDate: '2026-12-02'
+  state: Blocked
+  priority: Media
+  blocked_by:
+  - OBS-004
+  description: Reproducir tres consultas Kibana sobre logs de desarrollo reales, una vez que Larco cierre la pila local y su ingestión.
+  acceptanceCriteria:
+  - La tarea queda bloqueada hasta que OBS-004 esté Done.
+  - Se documentan las tres consultas y sus conteos observados sin inventar resultados.
+  - No se alteran archivos, servicios, índices ni volúmenes.
