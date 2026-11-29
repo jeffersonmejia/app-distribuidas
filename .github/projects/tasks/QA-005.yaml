@@ -52,7 +52,7 @@ issue:
     ## Especificación de lógica
 
     [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QA-005.md).'
-  state: open
+  state: closed
   assignees:
   - Jntorres2001
   labels:
@@ -61,13 +61,13 @@ issue:
 project:
   Repository: jeffersonmejia/app-distribuidas
   Title: '[QA-005] Revisar calidad continua con SonarQube local'
-  Status: Todo
-  Estado: Todo
+  Status: Done
+  Estado: Done
   Identificador de tarea: QA-005
   Prioridad: Media
   Área: Calidad
   Fecha objetivo: '2026-11-22'
-  Bloqueado por: "Nadie"
+  Bloqueado por: Nadie
 planning:
   area: Calidad
   assignee: Jntorres2001
@@ -79,7 +79,7 @@ planning:
   - docker/compose.sonarqube.yml
   - docs/tasks/QA-005.md
   dependencies: []
-  state: Todo
+  state: Done
   priority: Media
   description: Revisar continuamente con SonarQube local, completar el Word de evidencia, compartir un PDF breve en WhatsApp mencionando al responsable y confirmar correcciones durante el desarrollo.
   acceptanceCriteria:
