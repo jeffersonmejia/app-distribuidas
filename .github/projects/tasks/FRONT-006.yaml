@@ -48,9 +48,11 @@ project:
   Title: '[FRONT-006] Estabilizar prueba de métricas de inventario'
   Status: Todo
   Estado: Todo
+  Identificador de tarea: FRONT-006
   Prioridad: Media
   Área: Frontend
-  Identificador de tarea: FRONT-006
+  Fecha objetivo: '2026-11-24'
+  Bloqueado por: Nadie
 planning:
   area: Frontend
   assignee: Dayanarablb
