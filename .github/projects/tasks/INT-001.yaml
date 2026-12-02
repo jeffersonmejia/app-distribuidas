@@ -44,7 +44,7 @@ issue:
     ## Especificación de lógica
 
     [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/INT-001.md).'
-  state: open
+  state: closed
   assignees:
   - jeffersonmejia
   labels:
