@@ -14,7 +14,7 @@ issue:
 
 
     [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-002.md).'
-  state: open
+  state: closed
   assignees:
   - BruceRodri
   labels:
@@ -23,13 +23,13 @@ issue:
 project:
   Repository: jeffersonmejia/app-distribuidas
   Title: '[OBS-002] Provisionar Prometheus y Grafana locales para ERP-CRM'
-  Status: Todo
-  Estado: Todo
+  Status: Done
+  Bloqueado por: Nadie
+  Estado: Done
+  Fecha objetivo: '2026-12-02'
+  Identificador de tarea: OBS-002
   Prioridad: Media
   Área: Calidad
-  Identificador de tarea: OBS-002
-  Fecha objetivo: '2026-12-02'
-  Bloqueado por: Nadie
 planning:
   area: Calidad
   assignee: BruceRodri
