@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 //SOLID: SRP — ESTA CLASE CONFIGURA LA VALIDACIÓN JWT Y LAS RUTAS HTTP.
 @Configuration
@@ -22,13 +23,21 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/v1/crm/customers", "/api/v1/crm/customers/**"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable())
-                .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(localMetricsEndpoints()).permitAll()
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt -> { }))
                 .build();
+    }
+
+    //SOLID: SRP — ESTE MATCHER IDENTIFICA SOLO LOS ENDPOINTS LOCALES DE MÉTRICAS.
+    private static RequestMatcher localMetricsEndpoints() {
+        return request -> request.getLocalPort() == 8081
+                && ("/actuator/health".equals(request.getRequestURI())
+                || "/actuator/prometheus".equals(request.getRequestURI()));
     }
 
     @Bean
