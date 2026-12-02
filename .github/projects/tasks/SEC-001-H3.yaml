@@ -4,21 +4,12 @@ github:
   issue_number: 202
 issue:
   title: '[SEC-001-H3] Corregir excepción CSRF de rutas CRM'
-  body: '<!-- managed-task-id: SEC-001-H3 -->
-
-
-    Responsable: @BruceRodri. Revisión acotada: @EMLarco. Sin bloqueadores.
-
-
-    SonarQube reporta Security High en `SecurityConfiguration.java:25` por excluir rutas CRM de CSRF. Corregir de inmediato sin deshabilitar CSRF globalmente ni cambiar autenticación JWT/tenant. Evidencia y criterios completos en [SEC-001-H3.md](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/SEC-001-H3.md). PDFs: [informe Sonar](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/sonarqube-report-2026-11-23.pdf) y [formato diligenciado](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/formato-sonar-qube-2026-11-23.pdf).
-
-    '
+  body: "<!-- managed-task-id: SEC-001-H3 -->\n\n- **Feature:** Identity / seguridad\n- **Responsable:** @BruceRodri\n- **Revisión:** @EMLarco, limitada al diff y evidencia de H3 cuando Bruce publique el cambio\n- **Prioridad:** P1 provisional; SonarQube reporta Security High. Reclasificar tras el triage manual.\n- **Estado:** Todo, sin bloqueadores.\n\n## Corrección inmediata\nRevisar y corregir la excepción CSRF de `/api/v1/crm/customers` y sus subrutas en `SecurityConfiguration.java:25`. Mantener JWT requerido, sesión `STATELESS`, HTTP Basic/form login deshabilitados y autorización tenant. No desactivar CSRF globalmente. Probar la cadena efectiva de seguridad; retirar la excepción amplia o documentar una excepción mínima con evidencia reproducible.\n\n## Evidencia adjunta\n- [Instructivo completo y criterios de aceptación](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/SEC-001-H3.md)\n- [Informe SonarQube QA-005 (PDF)](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/sonarqube-report-2026-11-23.pdf)\n\
+    - [Formato SonarQube diligenciado (PDF)](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/formato-sonar-qube-2026-11-23.pdf)\n\nLos documentos fueron revisados y no contienen secretos ni datos reales de clientes/tenants. Jennifer realizó el análisis; Bruce es responsable del código. No hay bloqueadores.\r\n"
   state: open
   assignees:
   - BruceRodri
-  labels:
-  - backend
-  - testing
+  labels: []
 project:
   Repository: jeffersonmejia/app-distribuidas
   Title: '[SEC-001-H3] Corregir excepción CSRF de rutas CRM'
