@@ -9,6 +9,8 @@ requerimientos_iniciales.md
 
 # Java / Spring Boot
 target/
+# OBS-003: logs JSON generados por el perfil observability
+logs/
 *.class
 
 # Node.js / React
