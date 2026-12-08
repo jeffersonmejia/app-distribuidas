@@ -137,9 +137,9 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Integra `develop` en `main` mediante un Pull Request con al menos una aprobación. `main` requiere revisión manual; no hagas push ni merge directo a esa rama.
 - No cierres, fusiones ni modifiques PRs sin instrucción explícita del solicitante.
 
-## Entorno de desarrollo de alto rendimiento (Rust CLI y Windows)
+## Entorno de desarrollo de alto rendimiento (agnóstico de lenguaje y Windows)
 
-Este proyecto utiliza herramientas nativas compiladas en Rust para minimizar la latencia de ejecución, evitar la sobrecarga de iniciar instancias pesadas de PowerShell, reducir el consumo de tokens y mejorar la precisión al leer, buscar y refactorizar código.
+Este proyecto utiliza herramientas nativas ultrarrápidas (compiladas en Rust) para minimizar la latencia de ejecución en Windows, evitar la sobrecarga de iniciar instancias pesadas de PowerShell, reducir drásticamente el consumo de tokens y mejorar la precisión al leer, buscar y refactorizar código en **cualquier lenguaje**.
 
 ### 1. Verificación e instalación de herramientas
 
@@ -150,7 +150,6 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 | **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` | `cargo install ripgrep` |
 | **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` | `cargo install fd-find` |
 | **ast-grep** | `sg` | `sg --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
-| **cargo-nextest** | `cargo nextest` | `cargo nextest --version` | `winget install nextest.cargo-nextest` | `cargo install cargo-nextest` |
 | **rtk** | `rtk` | `rtk --version` | *No disponible en winget* | `cargo install rtk` |
 | **yek** | `yek` | `yek --version` | *No disponible en winget* | `cargo install yek` |
 
@@ -161,34 +160,34 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 #### Evitar PowerShell innecesario
 
 - **Prioridad MCP:** Si tienes acceso a herramientas MCP nativas de lectura/edición de archivos (como `rust-mcp-filesystem`), úsalas siempre antes de invocar comandos de shell.
-- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios directamente (`cargo`, `git`, `rg`, `fd`, `sg`).
+- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios y runtimes directamente (`git`, `rg`, `fd`, `sg`, `node`, `python`, `dotnet`, `go`, `cargo`, etc.).
 
 #### Búsqueda de texto y archivos
 
 - **SIEMPRE usa `rg` (ripgrep)** en lugar de `Select-String`, `findstr` o `grep`.
-  - *Ejemplo:* `rg "nombre_funcion" --type rust`
+  - *Ejemplo:* `rg "nombre_funcion"` (soporta filtros por lenguaje como `-t py`, `-t ts`, `-t cs`, `-t go`, `-t rust`).
 - **SIEMPRE usa `fd`** en lugar de `Get-ChildItem -Recurse` o `dir /s`.
-  - *Ejemplo:* `fd -e rs` (busca todos los archivos `.rs` ignorando `target/` y `.git/`).
+  - *Ejemplo:* `fd -e ts -e tsx` (busca archivos por extensión ignorando `node_modules/`, `.git/`, `target/`, `venv/`, etc.).
 
 #### Refactorización y análisis estructural
 
-- **Usa `ast-grep` (`sg`)** cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos.
-  - *Ejemplo:* `sg -p 'fn $NAME($$$ARGS) { $$$BODY }' -l rust`
+- **Usa `ast-grep` (`sg`)** cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos. Soporta Python, JS/TS, C#, Java, Go, Rust, C++, etc.
+  - *Ejemplo:* `sg -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)'`
 
 ### 3. Optimización estricta de tokens y contexto
 
-- **Compresión de terminal (`rtk`):** Usa `rtk` (si está instalado) como prefijo para comandos con salidas largas (`rtk git diff`, `rtk cargo test`, `rtk git status`) para filtrar ruido y mantener limpio el contexto.
+- **Compresión de terminal (`rtk`):** Usa `rtk` (si está instalado) como prefijo para comandos con salidas largas (`rtk git diff`, `rtk git status`, suites de pruebas o logs de compilación) para filtrar ruido y mantener limpio el contexto.
 - **Empaquetado inteligente (`yek`):** Si necesitas contexto global de varios módulos a la vez, usa `yek` (si está instalado) para serializar solo los archivos relevantes respetando `.gitignore`.
 - **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
-- **Solo firmas primero:** Al explorar un módulo nuevo, extrae primero sus firmas (`rg "^(pub )?(fn|struct|enum|trait|impl)" archivo.rs`) antes de leer la implementación interna.
+- **Solo firmas/estructuras primero:** Al explorar un archivo nuevo, extrae primero las definiciones de clases, funciones o rutas con `rg` antes de leer la implementación interna completa.
 - **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa herramientas de parcheo/reemplazo parcial o `ast-grep` (`sg`).
-- **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`, y `--nocapture` solo cuando falle un test puntual).
-- **Ignorar ruido:** Nunca leas archivos lock (`Cargo.lock`, `package-lock.json`), carpetas `target/`, `dist/` ni archivos minificados o binarios.
+- **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`).
+- **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `poetry.lock`), carpetas de dependencias/build (`node_modules/`, `target/`, `dist/`, `build/`, `.venv/`, `bin/`, `obj/`) ni archivos minificados.
 
 ### 4. Flujo de verificación de código (calidad)
 
-Después de realizar cambios en código Rust, ejecuta este ciclo rápido antes de dar por terminada la tarea:
+Después de realizar cambios, detecta el stack del proyecto (`package.json`, `pyproject.toml`, `Cargo.toml`, `*.csproj`, `go.mod`, etc.) y ejecuta sus verificaciones nativas antes de dar por terminada la tarea:
 
-1. **Formateo:** `cargo fmt --check` (o `cargo fmt` para aplicar).
-2. **Análisis estático y lints:** `cargo clippy --all-targets -- -D warnings`
-3. **Pruebas rápidas:** Usa `rtk cargo nextest run` (o `cargo nextest run`) si está disponible; de lo contrario, usa `cargo test`.
+1. **Formateo y linter:** Ejecuta el formateador/linter propio del proyecto (ej. `npm run lint`, `ruff check`, `dotnet format`, `cargo clippy`).
+2. **Compilación / chequeo de tipos:** Verifica que no haya errores de tipos o compilación (ej. `tsc --noEmit`, `mypy`, `dotnet build`, `cargo check`).
+3. **Pruebas:** Ejecuta solo los tests afectados usando `rtk` como prefijo si la salida es extensa.
