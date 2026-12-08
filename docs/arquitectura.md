@@ -13,7 +13,7 @@ El backend se organiza como un monolito modular Java/Spring Boot con módulos po
 | `crm` | Clientes y sus operaciones propias. Publica contratos para consumidores autorizados. |
 | `pos` | Flujo de ventas. Solicita operaciones de inventario mediante el contrato público de `inventory`. |
 | `inventory` | Productos, existencias y movimientos. Es dueño de sus reglas y ofrece el contrato requerido por POS. |
-| `accounting` | Cuentas y movimientos contables. Sus integraciones con otros módulos quedan pendientes de acordar en su tarea. |
+| `accounting` | Registra los asientos de ventas que solicita POS mediante `AccountingEntries`; la integración, los permisos y la atomicidad están definidos en `docs/tasks/ACC-002.md`. |
 | `projects` | Proyectos, tareas y estados, sin acceso a datos internos de otras features. |
 | `marketing` | Campañas y contactos; su integración con clientes utiliza el contrato público de `crm`. |
 | `shared` | Tipos técnicos realmente transversales. No debe contener reglas, entidades ni repositorios de negocio. |
