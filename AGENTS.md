@@ -136,3 +136,59 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - La integración de cambios a `develop` debe seguir el workflow autorizado y sus checks; no hagas push directo a `develop`.
 - Integra `develop` en `main` mediante un Pull Request con al menos una aprobación. `main` requiere revisión manual; no hagas push ni merge directo a esa rama.
 - No cierres, fusiones ni modifiques PRs sin instrucción explícita del solicitante.
+
+## Entorno de desarrollo de alto rendimiento (Rust CLI y Windows)
+
+Este proyecto utiliza herramientas nativas compiladas en Rust para minimizar la latencia de ejecución, evitar la sobrecarga de iniciar instancias pesadas de PowerShell, reducir el consumo de tokens y mejorar la precisión al leer, buscar y refactorizar código.
+
+### 1. Verificación e instalación de herramientas
+
+Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herramientas están disponibles en el `PATH`. Si alguna falta y necesitas usarla, instálala automáticamente usando `winget` (preferido en Windows por velocidad al descargar binarios precompilados) o `cargo install` como alternativa.
+
+| Herramienta | Comando | Comprobación | Instalación rápida (`winget`) | Alternativa (`cargo`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` | `cargo install ripgrep` |
+| **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` | `cargo install fd-find` |
+| **ast-grep** | `sg` | `sg --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
+| **cargo-nextest** | `cargo nextest` | `cargo nextest --version` | `winget install nextest.cargo-nextest` | `cargo install cargo-nextest` |
+| **rtk** | `rtk` | `rtk --version` | *No disponible en winget* | `cargo install rtk` |
+| **yek** | `yek` | `yek --version` | *No disponible en winget* | `cargo install yek` |
+
+> **Nota para el agente:** Si una herramienta no está instalada y la instalación falla o requiere permisos de administrador, continúa usando las herramientas nativas del entorno (MCP de archivos o comandos estándar) sin detener el flujo de trabajo.
+
+### 2. Reglas de ejecución y preferencia de herramientas
+
+#### Evitar PowerShell innecesario
+
+- **Prioridad MCP:** Si tienes acceso a herramientas MCP nativas de lectura/edición de archivos (como `rust-mcp-filesystem`), úsalas siempre antes de invocar comandos de shell.
+- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios directamente (`cargo`, `git`, `rg`, `fd`, `sg`).
+
+#### Búsqueda de texto y archivos
+
+- **SIEMPRE usa `rg` (ripgrep)** en lugar de `Select-String`, `findstr` o `grep`.
+  - *Ejemplo:* `rg "nombre_funcion" --type rust`
+- **SIEMPRE usa `fd`** en lugar de `Get-ChildItem -Recurse` o `dir /s`.
+  - *Ejemplo:* `fd -e rs` (busca todos los archivos `.rs` ignorando `target/` y `.git/`).
+
+#### Refactorización y análisis estructural
+
+- **Usa `ast-grep` (`sg`)** cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos.
+  - *Ejemplo:* `sg -p 'fn $NAME($$$ARGS) { $$$BODY }' -l rust`
+
+### 3. Optimización estricta de tokens y contexto
+
+- **Compresión de terminal (`rtk`):** Usa `rtk` (si está instalado) como prefijo para comandos con salidas largas (`rtk git diff`, `rtk cargo test`, `rtk git status`) para filtrar ruido y mantener limpio el contexto.
+- **Empaquetado inteligente (`yek`):** Si necesitas contexto global de varios módulos a la vez, usa `yek` (si está instalado) para serializar solo los archivos relevantes respetando `.gitignore`.
+- **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
+- **Solo firmas primero:** Al explorar un módulo nuevo, extrae primero sus firmas (`rg "^(pub )?(fn|struct|enum|trait|impl)" archivo.rs`) antes de leer la implementación interna.
+- **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa herramientas de parcheo/reemplazo parcial o `ast-grep` (`sg`).
+- **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`, y `--nocapture` solo cuando falle un test puntual).
+- **Ignorar ruido:** Nunca leas archivos lock (`Cargo.lock`, `package-lock.json`), carpetas `target/`, `dist/` ni archivos minificados o binarios.
+
+### 4. Flujo de verificación de código (calidad)
+
+Después de realizar cambios en código Rust, ejecuta este ciclo rápido antes de dar por terminada la tarea:
+
+1. **Formateo:** `cargo fmt --check` (o `cargo fmt` para aplicar).
+2. **Análisis estático y lints:** `cargo clippy --all-targets -- -D warnings`
+3. **Pruebas rápidas:** Usa `rtk cargo nextest run` (o `cargo nextest run`) si está disponible; de lo contrario, usa `cargo test`.
