@@ -33,7 +33,6 @@ Jefferson (`jeffersonmejia`) define el alcance y los criterios. Jennifer (`Jntor
 
 ## Referencias
 
-- [Requisitos iniciales](../requerimientos_iniciales.md): los análisis y gates estaban excluidos del scaffolding inicial; esta configuración corresponde a la etapa posterior autorizada.
 - [CodeQL con GitHub Actions](https://docs.github.com/en/code-security/how-tos/scan-code-for-vulnerabilities/configure-code-scanning/advanced-setup-for-code-scanning): análisis de código integrado en workflows.
 - [Protección de merges con Code Scanning](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/set-merge-protection): reglas para bloquear alertas por herramienta y severidad.
 - [`diff-cover`](https://github.com/Bachmann1234/diff_cover): cobertura diferencial compatible con JaCoCo XML y LCOV.
