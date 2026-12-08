@@ -23,7 +23,7 @@ La cobertura diferencial se calcula con JaCoCo XML y LCOV usando ejecuciones sep
 
 El ruleset `Protect develop` aplica estas reglas en `develop`: exige Pull Request, los checks de Conventional Commits, pruebas/cobertura y CodeQL, además de bloquear hallazgos nuevos de CodeQL con severidad de seguridad High o Critical y severidad general Error. Los pushes directos se rechazan, incluso para administradores. Los PR elegibles se integran automáticamente con squash cuando no tienen conflictos y todos los requisitos se cumplen.
 
-El workflow `auto-develop.yml` abre PRs desde las ramas personales hacia `develop`, activa auto-merge solo cuando no hay conflictos y deja que los checks requeridos decidan cuándo integrar. Si algo bloquea la integración, comenta en el PR mencionando a su responsable. Como usa `pull_request_target` para responder a PR de colaboradores con permisos de escritura, no descarga ni ejecuta el código del PR. Cada actualización de `develop` abre o actualiza un PR hacia `main`; ese PR no se fusiona automáticamente y `Protect main` exige una aprobación.
+El workflow `auto-develop.yml` abre PRs desde las ramas personales hacia `develop`, activa auto-merge solo cuando no hay conflictos y deja que los checks requeridos decidan cuándo integrar. Si algo bloquea la integración, comenta en el PR mencionando a su responsable. Como usa `pull_request_target` para responder a PR de colaboradores con permisos de escritura, no descarga ni ejecuta el código del PR. Cada actualización de `develop` abre o actualiza un PR hacia `main` y activa su auto-merge con merge commit; `Protect main` exige una aprobación antes de integrarlo y solo permite merge commit. No se usa squash en `main` porque rompe la ascendencia común con `develop` y provoca conflictos en cada promoción; por eso tampoco hace falta un PR de sincronización de `main` hacia `develop`.
 
 El gate de calidad sigue ejecutándose con `pull_request`, permisos mínimos de lectura para el contenido y `security-events: write` para publicar SARIF. No ejecuta código de PR con un runner propio.
 
@@ -33,7 +33,6 @@ Jefferson (`jeffersonmejia`) define el alcance y los criterios. Jennifer (`Jntor
 
 ## Referencias
 
-- [Requisitos iniciales](../requerimientos_iniciales.md): los análisis y gates estaban excluidos del scaffolding inicial; esta configuración corresponde a la etapa posterior autorizada.
 - [CodeQL con GitHub Actions](https://docs.github.com/en/code-security/how-tos/scan-code-for-vulnerabilities/configure-code-scanning/advanced-setup-for-code-scanning): análisis de código integrado en workflows.
 - [Protección de merges con Code Scanning](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/set-merge-protection): reglas para bloquear alertas por herramienta y severidad.
 - [`diff-cover`](https://github.com/Bachmann1234/diff_cover): cobertura diferencial compatible con JaCoCo XML y LCOV.
