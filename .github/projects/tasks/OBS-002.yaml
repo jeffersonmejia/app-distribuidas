@@ -1,0 +1,51 @@
+id: OBS-002
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 215
+issue:
+  title: '[OBS-002] Provisionar Prometheus y Grafana locales para ERP-CRM'
+  body: '<!-- managed-task-id: OBS-002 -->
+
+
+    Owner: @BruceRodri · Due: 2026-12-02 · Depends on: OBS-001.
+
+
+    Provision local Prometheus 3.16.0 and Grafana OSS 13.3.1 with the existing PowerShell lifecycle script. Bind Prometheus/Grafana to 127.0.0.1:9090/3000, scrape 127.0.0.1:8081 every 15 seconds, and provision the five approved real-metric panels. No automatic binary downloads or committed secrets.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-002.md).'
+  state: closed
+  assignees:
+  - BruceRodri
+  labels:
+  - backend
+  - devops
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-002] Provisionar Prometheus y Grafana locales para ERP-CRM'
+  Status: Done
+  Bloqueado por: Nadie
+  Estado: Done
+  Fecha objetivo: '2026-12-02'
+  Identificador de tarea: OBS-002
+  Prioridad: Media
+  Área: Calidad
+planning:
+  area: Calidad
+  assignee: BruceRodri
+  paths:
+  - infra/observability/prometheus/
+  - infra/observability/grafana/
+  - infra/scripts/observability.ps1
+  - docs/tasks/OBS-002.md
+  dependencies:
+  - OBS-001
+  targetDate: '2026-12-02'
+  state: Todo
+  priority: Media
+  blocked_by: []
+  description: Provisionar Prometheus y Grafana locales con consultas basadas en métricas reales del backend y un ciclo de vida PowerShell seguro.
+  acceptanceCriteria:
+  - Prometheus 3.16.0 y Grafana 13.3.1 se enlazan solo a loopback y no se descargan automáticamente.
+  - El dashboard contiene los cinco paneles indicados y las consultas usan series observadas.
+  - El script conserva datos, no termina procesos ajenos y no guarda secretos en Git.

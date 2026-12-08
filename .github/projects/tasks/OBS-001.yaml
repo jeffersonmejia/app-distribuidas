@@ -1,0 +1,49 @@
+id: OBS-001
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 214
+issue:
+  title: '[OBS-001] Exponer métricas locales del backend para Prometheus'
+  body: '<!-- managed-task-id: OBS-001 -->
+
+
+    Owner: @BruceRodri · Due: 2026-12-02 · Depends on: none.
+
+
+    Add Spring Boot Actuator and the Prometheus registry to the ERP-CRM backend. In the dev profile only, expose health and Prometheus on 127.0.0.1:8081; preserve business API security and do not export tenant/customer data. Acceptance requires real HTTP/JVM series, route templates, and evidence from the local endpoint.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-001.md).'
+  state: closed
+  assignees:
+  - BruceRodri
+  labels:
+  - backend
+  - devops
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-001] Exponer métricas locales del backend para Prometheus'
+  Status: Done
+  Bloqueado por: Nadie
+  Estado: Done
+  Fecha objetivo: '2026-12-02'
+  Identificador de tarea: OBS-001
+  Prioridad: Media
+  Área: Calidad
+planning:
+  area: Calidad
+  assignee: BruceRodri
+  paths:
+  - backend/pom.xml
+  - backend/src/main/resources/application-dev.properties
+  - docs/tasks/OBS-001.md
+  dependencies: []
+  targetDate: '2026-12-02'
+  state: Todo
+  priority: Media
+  blocked_by: []
+  description: Exponer métricas HTTP y JVM reales del backend en el listener de gestión local, sin alterar autorización ni añadir datos tenant-scoped a labels.
+  acceptanceCriteria:
+  - El perfil dev publica solo health y prometheus en 127.0.0.1:8081.
+  - El endpoint contiene métricas HTTP/JVM reales con rutas parametrizadas.
+  - No se cambian permisos de API ni se exponen identificadores o datos sensibles.

@@ -1,5 +1,5 @@
 version: 1
-refreshed_at: '2026-11-15T17:30:14+00:00'
+refreshed_at: '2026-11-29T04:53:46+00:00'
 project:
   id: PVT_kwHOBAk3Fs4BrVCX
   number: 5
@@ -175,7 +175,13 @@ items:
 
       - Rutas: backend/, docs/arquitectura.md
 
-      - Dependencias: Ninguna'
+      - Dependencias: Ninguna
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/ARC-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/ARC-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/1
     repository:
@@ -247,7 +253,13 @@ items:
 
       - Rutas: docs/multitenancy.md
 
-      - Dependencias: Ninguna'
+      - Dependencias: Ninguna
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/ARC-002.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/ARC-002.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/2
     repository:
@@ -316,7 +328,7 @@ items:
 
       - Prioridad: Alta
 
-      - Estado: En progreso
+      - Estado: Completado
 
       - Responsable: @Dayanarablb
 
@@ -331,13 +343,13 @@ items:
 
       - Los tokens y componentes reutilizables con pruebas se integraron a develop mediante el PR #97.
 
-      - Falta completar o evidenciar estilos responsivos para distintos tamaños de pantalla.
+      - FRONT-001 completada por Dayanara, según confirmación del responsable.
 
 
       ## Especificación de lógica
 
       [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-001.md).'
-    state: OPEN
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/3
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -356,9 +368,9 @@ items:
   - fieldName: Title
     value: '[FRONT-001] Implementar sistema de diseño global'
   - fieldName: Status
-    value: In Progress
+    value: Done
   - fieldName: Estado
-    value: In Progress
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -416,7 +428,13 @@ items:
 
       ## Especificación de lógica
 
-      [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/crm/requerimientos.md).'
+      [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/crm/requerimientos.md).
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/CRM-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/CRM-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/4
     repository:
@@ -653,7 +671,7 @@ items:
 
       - Prioridad: Alta
 
-      - Estado: Bloqueado
+      - Estado: Todo
 
       - Responsable: @Dayanarablb
 
@@ -663,13 +681,13 @@ items:
 
       - Dependencias: FRONT-001
 
-      - Bloqueo actual: FRONT-001 está en progreso; su adaptación responsiva sigue pendiente y este layout aún no inicia.
+      - Preparación: FRONT-001 completada; tokens y componentes base integrados mediante el PR #97. Puede iniciar layout, navegación y rutas en frontend/src/app/; el layout debe validar sus propios tamaños de pantalla.
 
 
       ## Especificación de lógica
 
       [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-002.md).'
-    state: OPEN
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/7
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -688,9 +706,9 @@ items:
   - fieldName: Title
     value: '[FRONT-002] Implementar layout y navegación principal'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -700,7 +718,7 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-16'
   - fieldName: Bloqueado por
-    value: '@Dayanarablb (FRONT-001)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIMKTA
   content:
     __typename: Issue
@@ -743,7 +761,13 @@ items:
 
       ## Estado
 
-      Completada; el Issue está cerrado y el Project registra Done. Los detalles de reglas y precisión monetaria deben localizarse/aprobarse antes de implementar ACC-002.'
+      Completada; el Issue está cerrado y el Project registra Done. Los detalles de reglas y precisión monetaria deben localizarse/aprobarse antes de implementar ACC-002.
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/ACC-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/ACC-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/8
     repository:
@@ -871,7 +895,13 @@ items:
 
       - Dependencias: ARC-001, ARC-002
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/QUALITY-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QUALITY-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/10
     repository:
@@ -946,7 +976,13 @@ items:
 
       - Rutas: backend/.../features/marketing/
 
-      - Dependencias: CRM-001'
+      - Dependencias: CRM-001
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/MKT-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/MKT-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/11
     repository:
@@ -1021,7 +1057,13 @@ items:
 
       - Rutas: backend/.../features/pos/
 
-      - Dependencias: INV-002'
+      - Dependencias: INV-002
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/POS-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/POS-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/12
     repository:
@@ -1109,7 +1151,13 @@ items:
 
       - Rutas: docs/testing.md
 
-      - Dependencias: Funcionalidades implementadas por feature'
+      - Dependencias: Funcionalidades implementadas por feature
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/QA-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QA-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/13
     repository:
@@ -1183,7 +1231,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/CI-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/CI-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/14
     repository:
@@ -1257,7 +1311,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/APP-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/APP-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/15
     repository:
@@ -1331,7 +1391,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/OPS-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OPS-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/16
     repository:
@@ -1405,7 +1471,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/PM-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/PM-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/17
     repository:
@@ -1479,7 +1551,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/GOV-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/GOV-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/18
     repository:
@@ -1550,7 +1628,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/QA-002.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QA-002.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/19
     repository:
@@ -1625,7 +1709,13 @@ items:
 
       - Dependencias: Ninguna
 
-      - Fecha de completado: 2026-11-12'
+      - Fecha de completado: 2026-11-12
+
+
+      ## Instructivo de tarea
+
+
+      Consulta [`docs/tasks/WIKI-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/WIKI-001.md) para objetivo, alcance y criterios de aceptación.'
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/21
     repository:
@@ -1717,7 +1807,7 @@ items:
     id: I_kwDOVrRmwc8AAAABe0dRQQ
     number: 26
     title: '[AUTH-001] Acordar autenticación y permisos del MVP'
-    body: "<!-- managed-task-id: AUTH-001 -->\n\n**Feature:** Multitenancy  \n**Responsable:** @jeffersonmejia  \n**Rutas:** docs/multitenancy.md, docs/autenticacion.md  \n**Dependencias:** ARC-002  \n**Fecha objetivo:** 2026-11-13\n\n## Alcance\nAcordar el contrato de autenticación y permisos aprobado para el MVP: JWT bearer, actor UUID, selector de tenant no confiable y permisos explícitos por membresía.\n\n## Criterios de aceptación\n- [x] Documentar mecanismo y ciclo de credenciales.\n- [x] Definir que no hay roles implícitos, permisos explícitos y selector tenant como dato no confiable.\n- [x] Especificar rechazos sin actor, membresía o permiso.\n- [x] No aceptar actor_id ni permisos del cliente como autorización."
+    body: "<!-- managed-task-id: AUTH-001 -->\n\n**Feature:** Multitenancy  \n**Responsable:** @jeffersonmejia  \n**Rutas:** docs/multitenancy.md, docs/autenticacion.md  \n**Dependencias:** ARC-002  \n**Fecha objetivo:** 2026-11-13\n\n## Alcance\nAcordar el contrato de autenticación y permisos aprobado para el MVP: JWT bearer, actor UUID, selector de tenant no confiable y permisos explícitos por membresía.\n\n## Criterios de aceptación\n- [x] Documentar mecanismo y ciclo de credenciales.\n- [x] Definir que no hay roles implícitos, permisos explícitos y selector tenant como dato no confiable.\n- [x] Especificar rechazos sin actor, membresía o permiso.\n- [x] No aceptar actor_id ni permisos del cliente como autorización.\n\n## Instructivo de tarea\n\nConsulta [`docs/tasks/AUTH-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/AUTH-001.md) para objetivo, alcance y criterios de aceptación."
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/26
     repository:
@@ -1758,7 +1848,8 @@ items:
     id: I_kwDOVrRmwc8AAAABe0dSiw
     number: 27
     title: '[AUTH-002] Implementar identidad y autorización del backend'
-    body: "<!-- managed-task-id: AUTH-002 -->\n\n**Feature:** Multitenancy  \n**Responsable:** @jeffersonmejia  \n**Rutas:** backend/pom.xml, backend/src/main/java/com/erp/features/identity/, backend/src/test/java/com/erp/features/identity/  \n**Dependencias:** AUTH-001  \n**Fecha objetivo:** 2026-11-16\n\n## Alcance\nImplementar identidad autenticada y protección stateless del backend según el contrato JWT de AUTH-001.\n\n## Criterios de aceptación\n- [x] El actor proviene de credenciales validadas y de `sub` UUID.\n- [x] Las rutas privadas rechazan solicitudes no autenticadas; tenancy valida membresía/permisos antes de datos tenant-scoped.\n- [x] Credenciales y errores no aparecen en logs ni respuestas.\n- [x] Pruebas cubren acceso permitido, token ausente/inválido y validación de audiencia/actor."
+    body: "<!-- managed-task-id: AUTH-002 -->\n\n**Feature:** Multitenancy  \n**Responsable:** @jeffersonmejia  \n**Rutas:** backend/pom.xml, backend/src/main/java/com/erp/features/identity/, backend/src/test/java/com/erp/features/identity/  \n**Dependencias:** AUTH-001  \n**Fecha objetivo:** 2026-11-16\n\n## Alcance\nImplementar identidad autenticada y protección stateless del backend según el contrato JWT de AUTH-001.\n\n## Criterios de aceptación\n- [x] El actor proviene de credenciales validadas y de `sub` UUID.\n- [x] Las rutas privadas rechazan solicitudes no autenticadas; tenancy valida membresía/permisos antes de datos tenant-scoped.\n- [x] Credenciales y errores no aparecen en logs ni respuestas.\n- [x] Pruebas cubren acceso permitido, token ausente/inválido y validación de audiencia/actor.\n\n## Instructivo de tarea\n\nConsulta [`docs/tasks/AUTH-002.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/AUTH-002.md) para objetivo, alcance y criterios\
+      \ de aceptación."
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/27
     repository:
@@ -1800,7 +1891,7 @@ items:
     number: 28
     title: '[TEN-001] Implementar tenants, membresías y contexto por solicitud'
     body: "<!-- managed-task-id: TEN-001 -->\n\n**Feature:** Multitenancy  \n**Responsable:** @jeffersonmejia  \n**Rutas:** backend/src/main/java/com/erp/features/tenancy/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/tenancy/, docs/multitenancy.md, docs/tenancy-operacion.md  \n**Dependencias:** AUTH-002  \n**Fecha objetivo:** 2026-11-17\n\n## Alcance\nImplementar ciclo tenant/membresía y contexto tenant/actor validado con persistencia Code First, RLS y migraciones. El tenant inicial y su primera membresía se provisionan operacionalmente; no hay alta pública.\n\n## Criterios de aceptación\n- [x] Validar membresía activa y permisos antes del acceso a datos.\n- [x] Propagar contexto explícito sin reutilizarlo entre solicitudes.\n- [x] Tablas tenant-scoped usan tenant_id NOT NULL y constraints tenant-scoped; tenant es una excepción global documentada.\n- [x] RLS falla cerrada; runtime no es superusuario, propietario de tablas ni BYPASSRLS.\n- [x] Pruebas\
-      \ PostgreSQL cubren acceso cruzado, falta de contexto, rollback y limpieza del contexto.\n\n## Verificación\n11 pruebas backend pasaron. PostgreSQL 16 aplicó la migración desde una base vacía; Hibernate validó el esquema."
+      \ PostgreSQL cubren acceso cruzado, falta de contexto, rollback y limpieza del contexto.\n\n## Verificación\n11 pruebas backend pasaron. PostgreSQL 16 aplicó la migración desde una base vacía; Hibernate validó el esquema.\n\n## Instructivo de tarea\n\nConsulta [`docs/tasks/TEN-001.md`](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/TEN-001.md) para objetivo, alcance y criterios de aceptación."
     state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/28
     repository:
@@ -1844,9 +1935,9 @@ items:
     id: I_kwDOVrRmwc8AAAABe0dVoQ
     number: 29
     title: '[INV-003] Implementar movimientos y disponibilidad de inventario'
-    body: "<!-- managed-task-id: INV-003 -->\n\n**Feature:** Inventario  \n**Responsable:** @Sahid-B  \n**Rutas:** backend/src/main/java/com/erp/features/inventory/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/inventory/  \n**Dependencias:** TEN-001, INV-001, INV-002  \n**Fecha objetivo:** 2026-11-18\n\n## Alcance\nImplementar entradas, salidas, reservas y consulta de disponibilidad usando el contrato acordado y límites transaccionales explícitos.\n\n## Criterios de aceptación\n- [ ] Cada movimiento pertenece al tenant validado y conserva trazabilidad.\n- [ ] La actualización de existencias es transaccional y evita stock inconsistente.\n- [ ] POS consume API pública sin acceder a repositorios internos.\n- [ ] Migraciones y pruebas cubren disponibilidad, rollback y errores.\n\n## Estado de bloqueo\nDependencias completadas: TEN-001, INV-001 e INV-002. La tarea queda lista para ejecución.\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/INV-003.md).\r\
-      \n"
-    state: OPEN
+    body: "<!-- managed-task-id: INV-003 -->\n\n**Feature:** Inventario  \n**Responsable:** @Sahid-B  \n**Rutas:** backend/src/main/java/com/erp/features/inventory/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/inventory/  \n**Dependencias:** TEN-001, INV-001, INV-002  \n**Fecha objetivo:** 2026-11-18\n\n## Alcance\nImplementar entradas, salidas, reservas y consulta de disponibilidad usando el contrato acordado y límites transaccionales explícitos.\n\n## Criterios de aceptación\n- [x] Cada movimiento pertenece al tenant validado y conserva trazabilidad.\n- [x] La actualización de existencias es transaccional y evita stock inconsistente.\n- [x] POS consume API pública sin acceder a repositorios internos.\n- [x] Migraciones y pruebas cubren disponibilidad, rollback y errores.\n\n## Estado\nCompletada mediante el PR #108, integrado en `develop`. El workflow de calidad pasó; el PR reporta 87 pruebas backend aprobadas, incluidas 27 de Inventory, y 98,68 % de\
+      \ cobertura del módulo.\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/INV-003.md).\r\n"
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/29
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -1868,9 +1959,9 @@ items:
   - fieldName: Title
     value: '[INV-003] Implementar movimientos y disponibilidad de inventario'
   - fieldName: Status
-    value: Todo
+    value: Done
   - fieldName: Estado
-    value: Todo
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -1881,14 +1972,17 @@ items:
     value: '2026-11-18'
   - fieldName: Bloqueado por
     value: Nadie
+  - fieldName: Fecha de completado
+    value: '2026-11-15'
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVS_0
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0dXIg
     number: 30
     title: '[POS-002] Implementar registro transaccional de ventas'
-    body: "<!-- managed-task-id: POS-002 -->\n\n**Feature:** POS  \n**Responsable:** @BruceRodri  \n**Rutas:** backend/src/main/java/com/erp/features/pos/, backend/src/test/java/com/erp/features/pos/  \n**Dependencias:** TEN-001, INV-003, POS-001  \n**Fecha objetivo:** 2026-11-19\n\n## Alcance\nImplementar flujo de venta del MVP y consumir el contrato de Inventory para validar y descontar existencias.\n\n## Criterios de aceptación\n- [ ] Validar tenant, datos y disponibilidad antes de confirmar.\n- [ ] Venta y movimiento de inventario respetan atomicidad.\n- [ ] No consultar tablas, entidades ni repositorios de Inventory.\n- [ ] Probar éxito, stock insuficiente, duplicidad y rollback.\n\n## Bloqueo actual\nBloqueada por: INV-003 (@Sahid-B).\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/POS-002.md)."
-    state: OPEN
+    body: "<!-- managed-task-id: POS-002 -->\n\n**Feature:** POS  \n**Responsable:** @BruceRodri  \n**Rutas:** backend/src/main/java/com/erp/features/pos/, backend/src/test/java/com/erp/features/pos/  \n**Dependencias:** TEN-001, INV-003, POS-001  \n**Fecha objetivo:** 2026-11-19\n\n## Alcance\nImplementar flujo de venta del MVP y consumir el contrato de Inventory para validar y descontar existencias.\n\n## Criterios de aceptación\n- [ ] Validar tenant, datos y disponibilidad antes de confirmar.\n- [ ] Venta y movimiento de inventario respetan atomicidad.\n- [ ] No consultar tablas, entidades ni repositorios de Inventory.\n- [ ] Probar éxito, stock insuficiente, duplicidad y rollback.\n\n## Decisiones aprobadas\n- `saleId` es un UUID del cliente, único por tenant; reintento con mismo payload devuelve la venta y payload distinto con la misma clave se rechaza.\n- Cada línea incluye `productId`, `unit`, `quantity`, `unitPrice` e `taxAmount`; precio e impuesto son snapshots del request en USD\
+      \ y escala 2. El neto se redondea HALF_UP; POS entrega impuesto por línea a Accounting sin calcular tasas.\n- POS guarda la venta dentro del callback `InventoryMovements.issueAndExecute`, con PostgreSQL y `PlatformTransactionManager` compartidos.\n\n## Estado\nINV-003 está completada en el PR #108. POS-002 completada por Bruce; su contrato está disponible para las tareas dependientes.\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/POS-002.md)."
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/30
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -1910,9 +2004,9 @@ items:
   - fieldName: Title
     value: '[POS-002] Implementar registro transaccional de ventas'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -1922,21 +2016,21 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-19'
   - fieldName: Bloqueado por
-    value: '@Sahid-B (INV-003)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTAE
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0dYuw
     number: 31
     title: '[ACC-002] Implementar registro contable'
-    body: '<!-- managed-task-id: ACC-002 --> **Feature:** Contabilidad **Responsable:** @EMLarco **Rutas:** backend/src/main/java/com/erp/features/accounting/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/accounting/ **Dependencias:** ACC-001, TEN-001, POS-002 **Fecha objetivo:** 2026-11-20 ## Alcance Registrar los asientos de venta según las reglas aprobadas en `docs/tasks/ACC-002.md`. ## Criterios de aceptación - [ ] Usar USD y dos decimales; mostrar miles con coma y decimales con punto. - [ ] Usar Caja/Bancos, Ventas e Impuestos por pagar sin códigos contables. - [ ] Debitar el total cobrado, acreditar ventas netas e impuesto por línea recibido de POS. - [ ] Una venta genera un asiento por `(tenant_id, sale_id)`; devoluciones/cancelaciones generan reverso sin borrar el original. - [ ] Operaciones tenant-scoped son idempotentes y transaccionales; migraciones y verificaciones cubren rollback y aislamiento. ## Bloqueo actual Bloqueada por POS-002 (@BruceRodri),
-      pendiente del contrato de venta con identificador estable e impuesto por línea. Las decisiones contables ya están aprobadas. ## Especificación de lógica [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/ACC-002.md).'
-    state: OPEN
+    body: '<!-- managed-task-id: ACC-002 --> **Feature:** Contabilidad **Responsable:** @BruceRodri **Rutas:** backend/src/main/java/com/erp/features/accounting/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/accounting/ **Dependencias:** ACC-001, TEN-001, POS-002 **Fecha objetivo:** 2026-11-20 ## Alcance Registrar los asientos de venta según las reglas aprobadas en `docs/tasks/ACC-002.md`. ## Criterios de aceptación - [ ] Usar USD y dos decimales; mostrar miles con coma y decimales con punto. - [ ] Usar Caja/Bancos, Ventas e Impuestos por pagar sin códigos contables. - [ ] Debitar el total cobrado, acreditar ventas netas e impuesto por línea recibido de POS. - [ ] Una venta genera un asiento por `(tenant_id, sale_id)`; devoluciones/cancelaciones generan reverso sin borrar el original. - [ ] Operaciones tenant-scoped son idempotentes y transaccionales; migraciones y verificaciones cubren rollback y aislamiento. ## Estado Sin bloqueos: POS-002 completada
+      por Bruce. ACC-002 queda lista para ejecución; las decisiones contables están aprobadas. ## Especificación de lógica [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/ACC-002.md).'
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/31
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
     assignees:
-    - login: EMLarco
+    - login: BruceRodri
     labels:
     - id: LA_kwDOVrRmwc8AAAADCkyT8A
       name: backend
@@ -1953,9 +2047,9 @@ items:
   - fieldName: Title
     value: '[ACC-002] Implementar registro contable'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Media
   - fieldName: Área
@@ -1965,7 +2059,7 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-20'
   - fieldName: Bloqueado por
-    value: '@BruceRodri (POS-002)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTAU
   content:
     __typename: Issue
@@ -1974,7 +2068,7 @@ items:
     title: '[MKT-002] Implementar campañas y contactos de Marketing'
     body: '<!-- managed-task-id: MKT-002 --> **Feature:** Marketing **Responsable:** @EMLarco **Rutas:** backend/src/main/java/com/erp/features/marketing/, backend/src/main/resources/db/migration/, backend/src/test/java/com/erp/features/marketing/ **Dependencias:** TEN-001, MKT-001, CRM-001 **Fecha objetivo:** 2026-11-19 ## Alcance Implementar campañas del sistema completo con contactos de CRM, consentimiento administrado por Marketing y envío manual de correo por Gmail SMTP. ## Criterios de aceptación - [ ] Nombre, descripción, fecha de inicio y fecha de fin son obligatorios. - [ ] Estados manuales: Borrador → Programada → Activa → Finalizada; Cancelada desde cualquier estado no terminal. - [ ] Consentimiento y bajas se guardan tenant-scoped en Marketing, vinculados al UUID del cliente CRM; excluir bajas y contactos sin consentimiento. - [ ] Plantillas reutilizables con asunto, cuerpo HTML enriquecido con estilo/iconografía de la app y versión texto. - [ ] Envío manual por Gmail SMTP; fechas
       no disparan envíos automáticos. - [ ] Límite de pruebas: 20 destinatarios por día; secretos SMTP no se guardan en Git ni aparecen en logs. - [ ] Consumir CRM solo por API pública; validar tenant, permisos, aislamiento y paginación máxima de 5. ## Bloqueo actual Ninguno. Las decisiones de alcance están aprobadas. ## Especificación de lógica [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/MKT-002.md).'
-    state: OPEN
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/32
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -1996,9 +2090,9 @@ items:
   - fieldName: Title
     value: '[MKT-002] Implementar campañas y contactos de Marketing'
   - fieldName: Status
-    value: Todo
+    value: Done
   - fieldName: Estado
-    value: Todo
+    value: Done
   - fieldName: Prioridad
     value: Media
   - fieldName: Área
@@ -2016,8 +2110,8 @@ items:
     number: 33
     title: '[FRONT-003] Completar interfaz de clientes y sesión'
     body: "<!-- managed-task-id: FRONT-003 -->\n\n**Feature:** Frontend  \n**Responsable:** @Dayanarablb  \n**Rutas:** frontend/src/features/identity/, frontend/src/features/tenancy/, frontend/src/features/crm/, frontend/src/app/  \n**Dependencias:** FRONT-001, FRONT-002, AUTH-002, TEN-001, CRM-001  \n**Fecha objetivo:** 2026-11-19\n\n## Alcance\nImplementar acceso, selección de tenant y gestión de clientes sobre contratos backend aprobados. El backend valida identidad, membresía activa y permisos; el tenant elegido por el usuario es solo un selector y nunca una prueba de autorización.\n\n## Criterios de aceptación\n- [ ] Sesión, selección de tenant y CRUD consumen APIs reales.\n- [ ] La interfaz no usa actor_id, tenant_id ni permisos del cliente como autorización.\n- [ ] Errores no filtran detalles sensibles.\n- [ ] Listas usan máximo 5 y muestran estados de carga, vacío y error.\n- [ ] Navegación se adapta a tamaños de pantalla acordados.\n- [ ] Pruebas de componentes cubren los flujos\
-      \ y estados implementados.\n\n## Bloqueo actual\nBloqueada por: FRONT-001 y FRONT-002 (@Dayanarablb). CRM-001 está completada.\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-003.md)."
-    state: OPEN
+      \ y estados implementados.\n\n## Bloqueo actual\nSin bloqueos: FRONT-001, FRONT-002, AUTH-002, TEN-001 y CRM-001 están completadas.\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-003.md)."
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/33
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -2036,9 +2130,9 @@ items:
   - fieldName: Title
     value: '[FRONT-003] Completar interfaz de clientes y sesión'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -2048,15 +2142,15 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-19'
   - fieldName: Bloqueado por
-    value: '@Dayanarablb (FRONT-001, FRONT-002)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTBU
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0deNQ
     number: 34
     title: '[FRONT-004] Completar interfaz de inventario y ventas'
-    body: "<!-- managed-task-id: FRONT-004 -->\n\n**Feature:** Frontend  \n**Responsable:** @Dayanarablb  \n**Rutas:** frontend/src/features/inventory/, frontend/src/features/pos/  \n**Dependencias:** FRONT-001, FRONT-002, INV-003, POS-002  \n**Fecha objetivo:** 2026-11-20\n\n## Alcance\nImplementar consulta de disponibilidad y registro de venta usando APIs aprobadas de Inventory y POS. El backend autoriza cada operación para el tenant activo.\n\n## Criterios de aceptación\n- [ ] Consultar disponibilidad y registrar ventas mediante APIs tenant-scoped autorizadas por el backend.\n- [ ] La interfaz no usa tenant_id ni permisos del cliente como autorización.\n- [ ] Stock insuficiente y errores se muestran claramente.\n- [ ] No mostrar venta confirmada antes de responder el backend.\n- [ ] Incluye estados de carga, error y éxito.\n- [ ] Pruebas de componentes cubren validación, éxito y errores de API.\n\n## Bloqueo actual\nBloqueada por: FRONT-001 (@Dayanarablb), FRONT-002 (@Dayanarablb), INV-003\
-      \ (@Sahid-B), POS-002 (@BruceRodri).\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-004.md)."
+    body: "<!-- managed-task-id: FRONT-004 -->\n\n**Feature:** Frontend  \n**Responsable:** @Dayanarablb  \n**Rutas:** frontend/src/features/inventory/, frontend/src/features/pos/  \n**Dependencias:** FRONT-001, FRONT-002, INV-003, POS-002  \n**Fecha objetivo:** 2026-11-20\n\n## Alcance\nImplementar consulta de disponibilidad y registro de venta usando APIs aprobadas de Inventory y POS. El backend autoriza cada operación para el tenant activo.\n\n## Criterios de aceptación\n- [ ] Consultar disponibilidad y registrar ventas mediante APIs tenant-scoped autorizadas por el backend.\n- [ ] La interfaz no usa tenant_id ni permisos del cliente como autorización.\n- [ ] Stock insuficiente y errores se muestran claramente.\n- [ ] No mostrar venta confirmada antes de responder el backend.\n- [ ] Incluye estados de carga, error y éxito.\n- [ ] Pruebas de componentes cubren validación, éxito y errores de API.\n\n## Bloqueo actual\nDesbloqueada: las APIs tenant-scoped de Inventory y POS, sus rutas/DTOs\
+      \ y adaptadores HTTP ya están integrados en develop (INT-001, PR #185). Pendiente implementar la interfaz y sus pruebas.\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-004.md)."
     state: OPEN
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/34
     repository:
@@ -2076,9 +2170,9 @@ items:
   - fieldName: Title
     value: '[FRONT-004] Completar interfaz de inventario y ventas'
   - fieldName: Status
-    value: Blocked
+    value: Todo
   - fieldName: Estado
-    value: Blocked
+    value: Todo
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -2088,15 +2182,15 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-20'
   - fieldName: Bloqueado por
-    value: '@Dayanarablb (FRONT-001, FRONT-002), @Sahid-B (INV-003), @BruceRodri (POS-002)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTBw
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0dgTw
     number: 35
     title: '[FRONT-005] Completar interfaces de proyectos, marketing y contabilidad'
-    body: "<!-- managed-task-id: FRONT-005 -->\n\n**Feature:** Frontend  \n**Responsable:** @Dayanarablb  \n**Rutas:** frontend/src/features/projects/, frontend/src/features/marketing/, frontend/src/features/accounting/  \n**Dependencias:** FRONT-001, FRONT-002, PROJ-001, MKT-002, ACC-002  \n**Fecha objetivo:** 2026-11-21\n\n## Alcance\nImplementar las pantallas acordadas para proyectos/tareas, campañas y consulta contable usando APIs aprobadas. El backend autoriza el acceso a los datos tenant-scoped.\n\n## Criterios de aceptación\n- [ ] Cada pantalla consume su API; el cliente no autoriza con tenant_id, actor_id ni permisos enviados por el usuario.\n- [ ] Listas paginan en servidor y respetan máximo 5.\n- [ ] Formularios muestran carga, error y confirmación.\n- [ ] No se inventan reglas contables no aprobadas.\n- [ ] Pruebas de componentes cubren estados de lista y formularios.\n\n## Bloqueo actual\nBloqueada por: FRONT-001 (@Dayanarablb), FRONT-002 (@Dayanarablb), PROJ-001 (@EMLarco),\
-      \ MKT-002 (@EMLarco), ACC-002 (@EMLarco).\n\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-005.md)."
+    body: "<!-- managed-task-id: FRONT-005 -->\n\n**Feature:** Frontend  \n**Responsable:** @Dayanarablb  \n**Rutas:** frontend/src/features/projects/, frontend/src/features/marketing/, frontend/src/features/accounting/  \n**Dependencias:** FRONT-001, FRONT-002, PROJ-001, MKT-002, ACC-002  \n**Fecha objetivo:** 2026-11-21\n\n## Alcance\nImplementar las pantallas acordadas para proyectos/tareas, campañas y consulta contable usando APIs aprobadas. El backend autoriza el acceso a los datos tenant-scoped.\n\n## Criterios de aceptación\n- [ ] Cada pantalla consume su API; el cliente no autoriza con tenant_id, actor_id ni permisos enviados por el usuario.\n- [ ] Listas paginan en servidor y respetan máximo 5.\n- [ ] Formularios muestran carga, error y confirmación.\n- [ ] No se inventan reglas contables no aprobadas.\n- [ ] Pruebas de componentes cubren estados de lista y formularios.\n\n## Bloqueo actual\nDesbloqueada: las APIs y adaptadores HTTP de Projects, Marketing y Accounting están integrados\
+      \ en develop (INT-001, PR #185). Pendiente implementar las pantallas, conectar los adaptadores y completar sus pruebas.\n## Especificación de lógica\n[Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/FRONT-005.md)."
     state: OPEN
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/35
     repository:
@@ -2116,9 +2210,9 @@ items:
   - fieldName: Title
     value: '[FRONT-005] Completar interfaces de proyectos, marketing y contabilidad'
   - fieldName: Status
-    value: Blocked
+    value: Todo
   - fieldName: Estado
-    value: Blocked
+    value: Todo
   - fieldName: Prioridad
     value: Media
   - fieldName: Área
@@ -2128,57 +2222,53 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-21'
   - fieldName: Bloqueado por
-    value: '@Dayanarablb (FRONT-001, FRONT-002), @EMLarco (PROJ-001, MKT-002, ACC-002)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTCI
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0dh_Q
     number: 36
-    title: '[INT-001] Integrar features y validar construcción completa'
+    title: '[INT-001] Integrar features y validar compatibilidad'
     body: '<!-- managed-task-id: INT-001 -->
 
 
       - **Feature:** Arquitectura
 
-      - **Responsable:** @EMLarco
+      - **Responsable:** @jeffersonmejia
 
-      - **Rutas:** backend/, frontend/, docs/arquitectura.md
-
-      - **Dependencias:** AUTH-002, TEN-001, CRM-001, INV-003, POS-002, ACC-002, PROJ-001, MKT-002, FRONT-001, FRONT-002, FRONT-003, FRONT-004, FRONT-005
-
-      - **Fecha objetivo:** 2026-11-20
+      - **Rutas:** backend/, frontend/, docs/arquitectura.md, docs/tasks/INT-001.md
 
 
       ## Alcance
 
-      Integrar Pull Requests en develop y resolver incompatibilidades entre límites de módulo, contratos, migraciones y frontend.
+      Validar compatibilidad de las features integradas, sus contratos UI/API, migraciones y aislamiento tenant.
 
 
       ## Criterios de aceptación
 
-      - [ ] Build y checks backend/frontend pasan desde develop.
+      - [x] Quality Gate requerido pasó en develop.
 
-      - [ ] No se agregan dependencias internas ni ciclos entre features.
+      - [x] Features respetan límites Feature-First y dependen de APIs públicas.
 
-      - [ ] Migraciones aplican desde una base limpia y Hibernate valida esquema.
+      - [x] Migraciones Flyway aplican desde esquema vacío y Hibernate valida el esquema.
 
-      - [ ] Rutas, DTOs, errores y permisos coinciden en frontend/backend.
+      - [x] Rutas, DTOs, errores y permisos HTTP son compatibles y tenant-scoped.
 
-
-      ## Bloqueo actual
-
-      Bloqueada por: INV-003 (@Sahid-B), POS-002 (@BruceRodri), ACC-002 (@EMLarco), PROJ-001 (@EMLarco), MKT-002 (@EMLarco), FRONT-001 (@Dayanarablb), FRONT-002 (@Dayanarablb), FRONT-003 (@Dayanarablb), FRONT-004 (@Dayanarablb), FRONT-005 (@Dayanarablb).
+      - [x] Correcciones integradas; sin conflictos de integración pendientes.
 
 
-      ## Especificación de lógica
+      ## Resultado
 
-      [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/INT-001.md).'
-    state: OPEN
+      Completada mediante PR #185, merge commit 64eb5ff. El Quality Gate del commit integrado pasó: backend 128 pruebas, frontend 342 pruebas, cobertura diferencial 93% y CodeQL Java/TypeScript exitosos. Ver evidencia en [docs/tasks/INT-001.md](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/INT-001.md).
+
+
+      FRONT-004 y FRONT-005 quedan desbloqueadas para completar el trabajo de interfaz y pruebas, que permanece en sus respectivos alcances.'
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/36
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
     assignees:
-    - login: EMLarco
+    - login: jeffersonmejia
     labels:
     - id: LA_kwDOVrRmwc8AAAADCkyT8A
       name: backend
@@ -2193,11 +2283,11 @@ items:
   - fieldName: Repository
     value: jeffersonmejia/app-distribuidas
   - fieldName: Title
-    value: '[INT-001] Integrar features y validar construcción completa'
+    value: '[INT-001] Integrar features y validar compatibilidad'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -2207,7 +2297,7 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-20'
   - fieldName: Bloqueado por
-    value: '@Sahid-B (INV-003), @BruceRodri (POS-002), @EMLarco (ACC-002, PROJ-001, MKT-002), @Dayanarablb (FRONT-001, FRONT-002, FRONT-003, FRONT-004, FRONT-005)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTCo
   content:
     __typename: Issue
@@ -2246,7 +2336,7 @@ items:
 
       ## Bloqueo actual
 
-      Bloqueada por: INT-001 (@EMLarco).
+      Desbloqueada: INT-001 quedó completada; las dependencias TEN-001 y AUTH-002 también están Done. Puede comenzar la verificación multitenant.
 
 
       ## Especificación de lógica
@@ -2274,9 +2364,9 @@ items:
   - fieldName: Title
     value: '[QA-003] Verificar integración y aislamiento multitenant'
   - fieldName: Status
-    value: Blocked
+    value: Todo
   - fieldName: Estado
-    value: Blocked
+    value: Todo
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -2284,9 +2374,9 @@ items:
   - fieldName: Identificador de tarea
     value: QA-003
   - fieldName: Fecha objetivo
-    value: '2026-11-21'
+    value: '2026-11-30'
   - fieldName: Bloqueado por
-    value: '@EMLarco (INT-001)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTDE
   content:
     __typename: Issue
@@ -2325,7 +2415,7 @@ items:
 
       ## Bloqueo actual
 
-      Bloqueada por: QA-003 (@Jntorres2001), POS-002 (@BruceRodri) e INV-003 (@Sahid-B). CRM-001 está completada.
+      Dependencias completadas: INV-003, CRM-001, POS-002. Bloqueada por: @Jntorres2001 (QA-003).
 
 
       ## Especificación de lógica
@@ -2359,7 +2449,7 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-21'
   - fieldName: Bloqueado por
-    value: '@Jntorres2001 (QA-003), @BruceRodri (POS-002), @Sahid-B (INV-003)'
+    value: '@Jntorres2001 (QA-003)'
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTDY
   content:
     __typename: Issue
@@ -2398,13 +2488,13 @@ items:
 
       ## Bloqueo actual
 
-      Bloqueada por: INT-001 (@EMLarco).
+      Desbloqueada: INT-001 quedó completada. Puede comenzar la preparación reproducible del entorno.
 
 
       ## Especificación de lógica
 
       [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OPS-002.md).'
-    state: OPEN
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/39
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -2423,9 +2513,9 @@ items:
   - fieldName: Title
     value: '[OPS-002] Preparar ejecución reproducible y seguridad del entorno'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Media
   - fieldName: Área
@@ -2435,57 +2525,20 @@ items:
   - fieldName: Fecha objetivo
     value: '2026-11-21'
   - fieldName: Bloqueado por
-    value: '@EMLarco (INT-001)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTD4
   content:
     __typename: Issue
     id: I_kwDOVrRmwc8AAAABe0dzuA
     number: 40
     title: '[SEC-001] Revisar seguridad y cerrar hallazgos del MVP'
-    body: '<!-- managed-task-id: SEC-001 -->
-
-
-      - **Feature:** Calidad
-
-      - **Responsable:** @EMLarco
-
-      - **Rutas:** backend/, frontend/, .github/workflows/, docs/
-
-      - **Dependencias:** AUTH-002, TEN-001, INT-001
-
-      - **Fecha objetivo:** 2026-11-21
-
-
-      ## Alcance
-
-      Revisar flujos implementados frente a OWASP Top 10:2025, autorización tenant, validación, secretos, dependencias y errores.
-
-
-      ## Criterios de aceptación
-
-      - [ ] No quedan alertas High/Critical ni errores sin triage.
-
-      - [ ] Cada hallazgo de seguridad se revisa manualmente.
-
-      - [ ] Logs y respuestas no exponen secretos ni datos de otros tenants.
-
-      - [ ] Hallazgos bloqueantes se corrigen y verifican antes de aceptar.
-
-
-      ## Bloqueo actual
-
-      Bloqueada por: INT-001 (@EMLarco).
-
-
-      ## Especificación de lógica
-
-      [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/SEC-001.md).'
-    state: OPEN
+    body: "<!-- managed-task-id: SEC-001 -->\n\n- **Feature:** Seguridad y calidad\n- **Coordinación/cierre:** @jeffersonmejia\n- **Estado:** Done. La revisión general de seguridad de Larco y Jefferson quedó completada.\n\n## Resultado\nLa auditoría base de SEC-001 quedó revisada por Larco y Jefferson. No hace falta que Larco repita esa actividad. Las correcciones específicas y pendientes se siguen por separado:\n\n- H1, límites de texto: [#196](https://github.com/jeffersonmejia/app-distribuidas/issues/196), asignado a Larco solo para revisar el diff integrado de Bruce y reportar conteos agregados pendientes.\n- H3, excepción CSRF reportada por Sonar: [#202](https://github.com/jeffersonmejia/app-distribuidas/issues/202), asignado a Bruce para corregir; Larco revisará únicamente ese diff cuando exista.\n- H2 permanece como decisión de Jefferson registrada en `docs/tasks/SEC-001.md`.\n\nLa actividad del padre no bloquea ni duplica las tareas de seguimiento.\r\n"
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/40
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
     assignees:
-    - login: EMLarco
+    - login: jeffersonmejia
     labels:
     - id: LA_kwDOVrRmwc8AAAADCkyT8A
       name: backend
@@ -2502,9 +2555,9 @@ items:
   - fieldName: Title
     value: '[SEC-001] Revisar seguridad y cerrar hallazgos del MVP'
   - fieldName: Status
-    value: Blocked
+    value: Done
   - fieldName: Estado
-    value: Blocked
+    value: Done
   - fieldName: Prioridad
     value: Alta
   - fieldName: Área
@@ -2512,9 +2565,9 @@ items:
   - fieldName: Identificador de tarea
     value: SEC-001
   - fieldName: Fecha objetivo
-    value: '2026-11-21'
+    value: '2026-11-25'
   - fieldName: Bloqueado por
-    value: '@EMLarco (INT-001)'
+    value: Nadie
 - id: PVTI_lAHOBAk3Fs4BrVCXzhIVTEM
   content:
     __typename: Issue
@@ -2527,7 +2580,7 @@ items:
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
     assignees:
-    - login: EMLarco
+    - login: jeffersonmejia
     labels:
     - id: LA_kwDOVrRmwc8AAAADCbVYYw
       name: documentation
@@ -2608,7 +2661,7 @@ items:
       ## Especificación de lógica
 
       [Consultar documento](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QA-005.md).'
-    state: OPEN
+    state: CLOSED
     url: https://github.com/jeffersonmejia/app-distribuidas/issues/44
     repository:
       nameWithOwner: jeffersonmejia/app-distribuidas
@@ -2627,9 +2680,9 @@ items:
   - fieldName: Title
     value: '[QA-005] Revisar calidad continua con SonarQube local'
   - fieldName: Status
-    value: Todo
+    value: Done
   - fieldName: Estado
-    value: Todo
+    value: Done
   - fieldName: Identificador de tarea
     value: QA-005
   - fieldName: Prioridad
@@ -2640,6 +2693,738 @@ items:
     value: '2026-11-22'
   - fieldName: Bloqueado por
     value: Nadie
+- id: PVTI_lAHOBAk3Fs4BrVCXzhK5yPU
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABhgd-cg
+    number: 183
+    title: '[FRONT-006] Estabilizar prueba de métricas de inventario'
+    body: '<!-- managed-task-id: FRONT-006 -->
+
+
+      - **Feature:** Frontend / Inventario
+
+      - **Responsable:** @Dayanarablb
+
+      - **Rama:** Dayanara
+
+      - **Rutas:** frontend/src/features/inventory/pages/InventoryPage.test.tsx
+
+      - **Dependencias:** Ninguna
+
+      - **Origen:** Hallazgo de INT-001 en la suite local del 22 de noviembre de 2026.
+
+
+      ## Alcance
+
+      Estabilizar la prueba de InventoryPage que verifica las métricas KPI y la tabla de productos. En la suite completa, `getByText(''Stock bajo'')` encontró el título KPI y varias insignias de productos; al correr la prueba aislada pasó. El pipeline de develop también pasó, así que el fallo requiere reproducirse y corregirse sin cambiar el comportamiento de negocio.
+
+
+      ## Criterios de aceptación
+
+      - [ ] La prueba identifica la métrica KPI de forma inequívoca y verifica las insignias por separado.
+
+      - [ ] La prueba pasa aislada y al ejecutar la suite frontend completa.
+
+      - [ ] `npm run test:coverage` termina sin fallos repetidos.
+
+
+      ## Instructivo
+
+      Consulta `docs/tasks/FRONT-006.md` para el alcance y los criterios de aceptación.'
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/183
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: Dayanarablb
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyUbQ
+      name: frontend
+      color: 7057FF
+    - id: LA_kwDOVrRmwc8AAAADCkyWIg
+      name: testing
+      color: FBCA04
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[FRONT-006] Estabilizar prueba de métricas de inventario'
+  - fieldName: Status
+    value: Todo
+  - fieldName: Estado
+    value: Todo
+  - fieldName: Identificador de tarea
+    value: FRONT-006
+  - fieldName: Prioridad
+    value: Media
+  - fieldName: Área
+    value: Frontend
+  - fieldName: Fecha objetivo
+    value: '2026-11-24'
+  - fieldName: Bloqueado por
+    value: Nadie
+- id: PVTI_lAHOBAk3Fs4BrVCXzhLMLhM
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABhzx9kw
+    number: 196
+    title: '[SEC-001-H1] Limitar longitud de campos de texto'
+    body: "<!-- managed-task-id: SEC-001-H1 -->\r\n\r\n# SEC-001-H1 — Definir y aplicar límites a campos de texto\r\n\r\nIssue de seguimiento: [#196](https://github.com/jeffersonmejia/app-distribuidas/issues/196)\r\n\r\nIssue relacionada: [SEC-001, #40](https://github.com/jeffersonmejia/app-distribuidas/issues/40)\r\nHallazgo: `SEC-001-H1`\r\nSeveridad asignada por la revisión: P2 (media, no bloqueante)\r\nResponsable de implementación: Bruce (`BruceRodri`)\r\nResponsable de decisiones y aceptación: Jefferson (`jeffersonmejia`)\r\nEstado: Todo y lista para ejecución. Jefferson aprobó los límites y el tratamiento de datos el 2026-11-23; Bruce puede implementar según la decisión registrada abajo.\r\n\r\n## 1. Contexto y evidencia\r\n\r\nLa revisión manual de seguridad registrada por Esteban (`EMLarco`) en `docs/tasks/SEC-001.md`, el 22 de noviembre de 2026, encontró campos de texto sin un límite explícito en backend y base de datos. Un actor autenticado y autorizado podría almacenar valores\
+      \ muy grandes y aumentar el consumo de memoria, almacenamiento y procesamiento.\r\n\r\nCampos observados por la revisión:\r\n\r\n| Feature | Campo / dato persistido | Tabla o agregado indicado por la revisión |\r\n| --- | --- | --- |\r\n| CRM | Nombre completo del cliente | `crm_customer.full_name` |\r\n| Projects | Nombre y descripción del proyecto | Proyecto |\r\n| Projects | Título de tarea | Tarea |\r\n| Marketing | Nombre y descripción de campaña | Campaña |\r\n| Marketing | Cuerpo HTML y texto de plantilla | Plantilla |\r\n\r\nLa lista debe contrastarse con las entidades, DTOs, adaptadores y migraciones actuales antes de editar. No ampliar el alcance a campos adicionales sin registrar por qué y obtener aprobación de Jefferson.\r\n\r\n## 2. Objetivo\r\n\r\nAplicar límites máximos explícitos y consistentes en las entradas HTTP, validación del backend, persistencia JPA y restricciones PostgreSQL para los campos aprobados. Rechazar datos demasiado largos de forma segura y documentar\
+      \ la decisión, la migración y la verificación.\r\n\r\nLa implementación debe preservar el aislamiento tenant existente, los contratos públicos salvo el rechazo documentado de entradas inválidas y la política Code First de `docs/orm-code-first.md` junto con `docs/multitenancy.md`.\r\n\r\n## 3. Alcance\r\n\r\n### Incluido\r\n\r\n- Confirmar los campos afectados contra el código y esquema actuales.\r\n- Aplicar las decisiones aprobadas del apartado 4.\r\n- Añadir validación de entrada en los límites HTTP y restricciones persistentes compatibles.\r\n- Crear una migración Flyway nueva; nunca editar una migración aplicada.\r\n- Mantener entidades/adaptadores en `infrastructure/persistence`; no exponer entidades JPA en APIs.\r\n- Responder a entradas fuera de límite con el formato de error público ya establecido, sin incluir el contenido enviado ni datos internos.\r\n- Añadir o actualizar pruebas pertinentes de validación, persistencia y compatibilidad.\r\n- Registrar resultados y actualizar\
+      \ este documento y `docs/tasks/SEC-001.md` después de confirmar la corrección.\r\n\r\n### Fuera de alcance\r\n\r\n- Cambiar reglas de negocio, truncar silenciosamente texto o eliminar datos existentes.\r\n- Cambiar permisos, membresías, RLS, contexto tenant o roles.\r\n- Cambiar contratos de POS, precios, impuestos o el hallazgo informativo `SEC-001-H2`.\r\n- Incorporar límites para campos no listados sin decisión de Jefferson.\r\n- Usar SonarQube como gate de PR o requerir licencias/servicios pagos.\r\n\r\n## 4. Decisiones aprobadas antes de implementar\r\n\r\nBruce implementa los valores y reglas aprobados abajo. Cualquier campo o condición nueva fuera de este alcance se consulta antes de incluirla.\r\n\r\n| ID | Decisión | Resolución aprobada | Aprobación de Jefferson |\r\n| --- | --- | --- | --- |\r\n| D1 | Longitud máxima CRM `full_name` | 200 puntos de código Unicode. | Aprobado, 2026-11-23 |\r\n| D2 | Longitud máxima de proyecto | `name`: 150; `description`: 2.000 puntos de\
+      \ código Unicode. | Aprobado, 2026-11-23 |\r\n| D3 | Longitud máxima de tarea | `title`: 200 puntos de código Unicode. | Aprobado, 2026-11-23 |\r\n| D4 | Longitud máxima de campaña | `name`: 150; `description`: 2.000 puntos de código Unicode. | Aprobado, 2026-11-23 |\r\n| D5 | Longitud máxima de plantilla | `html_body`: 100.000; `text_body`: 50.000 puntos de código Unicode. | Aprobado, 2026-11-23 |\r\n| D6 | Unidad de longitud | Puntos de código Unicode; Java debe contar con `String.codePointCount`, PostgreSQL con `char_length`. | Aprobado, 2026-11-23 |\r\n| D7 | Datos existentes por encima del límite | No truncar ni borrar. Reportar conteos agregados por campo, sin contenido ni datos identificables; acordar remediación manual antes de validar constraints. | Aprobado, 2026-11-23 |\r\n| D8 | Respuesta HTTP para exceso | Usar el contrato de validación existente, con código estable y mensaje genérico; no incluir el valor enviado, tenant ni detalles internos. | Aprobado, 2026-11-23 |\r\
+      \n| D9 | Restricciones persistentes | Mantener columnas `TEXT` y agregar `CHECK (char_length(columna) <= límite)` en una migración Flyway nueva. Agregar inicialmente `NOT VALID` para preservar filas heredadas y hacer que PostgreSQL aplique la condición a nuevas escrituras/actualizaciones; validar después de la remediación aprobada. | Aprobado, 2026-11-23 |\r\n| D10 | Campos adicionales | Ninguno autorizado. Si la inspección detecta otro campo del mismo problema, Bruce lo reporta para aprobación antes de incluirlo. | Aprobado, 2026-11-23 |\r\n\r\nLa aprobación quedó registrada el 2026-11-23 en la respuesta de Jefferson a la consulta de decisión. Los valores, la unidad, la política de datos existentes y la estrategia de esquema aprobados están consolidados en esta tabla.\r\n\r\n## 5. Dependencias y estado\r\n\r\n- Dependencias técnicas: ninguna; SEC-001 está registrada y los módulos/migraciones existen. Las decisiones D1–D10 están aprobadas por Jefferson.\r\n- Decisiones de alcance:\
+      \ aprobadas por Jefferson (`jeffersonmejia`) el 2026-11-23.\r\n- Responsable de implementación: Bruce (`BruceRodri`).\r\n- Estado: lista para ejecución; no hay bloqueo pendiente. Si los conteos encuentran filas fuera de límite, reportar los totales agregados y solicitar la decisión manual de remediación antes de validar las constraints.\r\n\r\n## 6. Rutas previstas\r\n\r\nBruce debe confirmar las rutas concretas tras revisar la estructura real. La lista orientativa, sujeta a Code First y a las entidades actuales, es:\r\n\r\n- `backend/src/main/java/com/erp/features/crm/`\r\n- `backend/src/main/java/com/erp/features/projects/`\r\n- `backend/src/main/java/com/erp/features/marketing/`\r\n- `backend/src/main/resources/db/migration/` para una migración nueva versionada.\r\n- Pruebas correspondientes bajo `backend/src/test/java/com/erp/features/`.\r\n- `docs/tasks/SEC-001-H1.md` y el registro de hallazgos en `docs/tasks/SEC-001.md`.\r\n\r\nEvitar tocar archivos de otros módulos o features\
+      \ salvo que una dependencia técnica demostrada lo exija y Jefferson apruebe el alcance.\r\n\r\n## 7. Plan de implementación\r\n\r\n1. Leer `docs/quality.md`, `docs/multitenancy.md` y `docs/orm-code-first.md` antes de analizar o cambiar validación/esquema.\r\n2. Revisar el estado de GitHub Projects y las tareas relacionadas; comprobar que no haya trabajo concurrente sobre CRM, Projects, Marketing o migraciones.\r\n3. Contrastar los campos del hallazgo con DTOs, validaciones, entidades JPA, columnas, constraints y migraciones existentes. Informar diferencias sin modificar alcance.\r\n4. Usar D1–D10 de este documento como alcance aprobado; consultar a Jefferson solo si el inventario evidencia una condición nueva no cubierta por estas decisiones.\r\n5. Implementar límites consistentes en request validation y persistencia. No confiar solo en validación frontend.\r\n6. Crear migración Flyway nueva, tenant-scoped cuando aplique; conservar `tenant_id NOT NULL`, constraints tenant-scoped y\
+      \ las reglas RLS existentes.\r\n7. Manejar datos existentes de acuerdo con D7. No truncar, borrar ni modificar filas silenciosamente.\r\n8. Asegurar que el error use el handler/formato público existente y no registre el texto enviado.\r\n9. Agregar pruebas para límite exacto, un carácter por encima, texto Unicode y persistencia/migración según lo decidido. Añadir pruebas de aislamiento solo si el cambio afecta una ruta tenant-scoped, sin debilitar las existentes.\r\n10. Ejecutar las verificaciones relevantes definidas por el proyecto y reportar comandos/resultados reales. No declarar verificación de CodeQL ni Quality Gate sin evidencia del workflow.\r\n11. Revisar diff para confirmar que solo estén los archivos de la tarea; actualizar la tabla de hallazgo con commit, migración y evidencia.\r\n12. Preparar un commit Conventional Commit y publicarlo en la rama personal existente `Bruce`, según `AGENTS.md`, cuando la tarea esté desbloqueada y completada.\r\n\r\n## 8. Criterios de aceptación\r\
+      \n\r\n- [x] Jefferson aprobó todos los límites concretos y decisiones de D1–D10 el 2026-11-23.\r\n- [ ] La validación del backend rechaza el exceso de longitud con el contrato aprobado; no trunca.\r\n- [ ] La base de datos protege los límites aprobados con el tipo/constraint definido.\r\n- [ ] Una migración Flyway nueva aplica al esquema esperado; no se alteran migraciones previas.\r\n- [ ] Hibernate valida el esquema; no se usa `ddl-auto=update`, `create` ni `create-drop`.\r\n- [ ] Los datos existentes se trataron conforme a D7, sin pérdida no aprobada.\r\n- [ ] Las rutas tenant-scoped mantienen actor, tenant, membresía activa, transacción y RLS actuales.\r\n- [ ] Pruebas cubren límite permitido, exceso, Unicode y manejo de error.\r\n- [ ] No se registra ni devuelve el contenido completo rechazado.\r\n- [ ] Las verificaciones ejecutadas y sus resultados están documentados con evidencia.\r\n- [ ] `docs/tasks/SEC-001.md` marca H1 como corregido solo después de integrar y verificar el\
+      \ commit.\r\n- [ ] El trabajo se publica en la rama personal existente `Bruce` con commit Conventional Commit.\r\n\r\n## 9. Registro de decisiones\r\n\r\nDecisiones aprobadas antes de iniciar la implementación:\r\n\r\n| Campo | Máximo aprobado | Unidad | Aprobado por / fecha |\r\n| --- | ---: | --- | --- |\r\n| CRM `full_name` | 200 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Projects nombre | 150 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Projects descripción | 2.000 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Projects título de tarea | 200 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Marketing nombre de campaña | 150 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Marketing descripción de campaña | 2.000 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Marketing HTML de plantilla | 100.000 | Puntos de código Unicode | Jefferson, 2026-11-23 |\r\n| Marketing texto de plantilla | 50.000 | Puntos de código Unicode\
+      \ | Jefferson, 2026-11-23 |\r\n\r\n| Decisión | Resultado aprobado | Evidencia |\r\n| --- | --- | --- |\r\n| Unidad para longitud | Puntos de código Unicode (`codePointCount` / `char_length`) | Jefferson, 2026-11-23 |\r\n| Filas existentes que excedan | No truncar ni borrar; conteos agregados por campo y remediación manual antes de validar | Jefferson, 2026-11-23 |\r\n| Respuesta API | Error de validación existente, estable y genérico | Jefferson, 2026-11-23 |\r\n| Tipo y constraint de esquema | Conservar `TEXT`; `CHECK char_length <= límite`, migración Flyway nueva, primero `NOT VALID` | Jefferson, 2026-11-23 |\r\n| Campos adicionales aprobados | Ninguno | Jefferson, 2026-11-23 |\r\n\r\n## 10. Registro de corrección y cierre\r\n\r\nCompletar después de implementar:\r\n\r\n- Commit de Bruce: pendiente.\r\n- Pull Request hacia `develop`: pendiente.\r\n- Migración Flyway: pendiente.\r\n- Verificaciones ejecutadas y resultados: pendiente.\r\n- Evidencia de CodeQL/alertas cuando corresponda:\
+      \ pendiente.\r\n- Datos existentes revisados y tratamiento: pendiente.\r\n- Confirmación manual de que no hay truncamiento, exposición en logs ni regresión tenant: pendiente.\r\n- Fecha de corrección verificada: pendiente.\r\n- Aprobación de Jefferson: pendiente.\r\n\r\nActualizar el resultado de `SEC-001-H1` en `docs/tasks/SEC-001.md` después de revisar la integración y la evidencia. No declarar SEC-001 completamente cerrada mientras queden decisiones o hallazgos que requieran triage.\r\n\r\n## 11. Revisión por Larco tras nueva actividad\r\n\r\nLarco (`EMLarco`) revisará la corrección de Bruce cuando aparezca el nuevo commit/PR de H1. La revisión se limita a:\r\n\r\n- Campos y límites aprobados en D1–D10, incluida la misma medición Unicode en backend y PostgreSQL.\r\n- Constraints Flyway y comportamiento `NOT VALID`/validación posterior, sin modificar migraciones aplicadas.\r\n- Conteos agregados de filas heredadas, sin inspeccionar ni compartir valores reales.\r\n- Errores y logs\
+      \ seguros, además de las pruebas y verificaciones del cambio.\r\n\r\nNo repetir la auditoría de todas las features ni ampliar la revisión a los cambios de Bruce que no correspondan a H1. Registrar resultado y evidencia en este documento y en `docs/tasks/SEC-001.md`. A fecha 2026-11-23, `origin/Bruce` aún no contiene un commit de corrección H1; la revisión queda pendiente de esa actividad nueva.\r\n"
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/196
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: EMLarco
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCbVYYw
+      name: documentation
+      color: 0075ca
+    - id: LA_kwDOVrRmwc8AAAADCkyT8A
+      name: backend
+      color: 1D76DB
+    - id: LA_kwDOVrRmwc8AAAADCkyWIg
+      name: testing
+      color: FBCA04
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[SEC-001-H1] Limitar longitud de campos de texto'
+  - fieldName: Status
+    value: In Progress
+  - fieldName: Estado
+    value: In Progress
+  - fieldName: Bloqueado por
+    value: Nadie
+  - fieldName: Identificador de tarea
+    value: SEC-001-H1
+  - fieldName: Prioridad
+    value: Media
+  - fieldName: Área
+    value: Calidad
+  - fieldName: Fecha objetivo
+    value: '2026-11-23'
+- id: PVTI_lAHOBAk3Fs4BrVCXzhLNPRE
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABh03n3A
+    number: 202
+    title: '[SEC-001-H3] Corregir excepción CSRF de rutas CRM'
+    body: "<!-- managed-task-id: SEC-001-H3 -->\n\n- **Feature:** Identity / seguridad\n- **Responsable:** @BruceRodri\n- **Revisión:** @EMLarco, limitada al diff y evidencia de H3 cuando Bruce publique el cambio\n- **Prioridad:** P1 provisional; SonarQube reporta Security High. Reclasificar tras el triage manual.\n- **Estado:** Todo, sin bloqueadores.\n\n## Corrección inmediata\nRevisar y corregir la excepción CSRF de `/api/v1/crm/customers` y sus subrutas en `SecurityConfiguration.java:25`. Mantener JWT requerido, sesión `STATELESS`, HTTP Basic/form login deshabilitados y autorización tenant. No desactivar CSRF globalmente. Probar la cadena efectiva de seguridad; retirar la excepción amplia o documentar una excepción mínima con evidencia reproducible.\n\n## Evidencia adjunta\n- [Instructivo completo y criterios de aceptación](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/SEC-001-H3.md)\n- [Informe SonarQube QA-005 (PDF)](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/sonarqube-report-2026-11-23.pdf)\n\
+      - [Formato SonarQube diligenciado (PDF)](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/quality-templates/evidence/SEC-001-H3-2026-11-23/formato-sonar-qube-2026-11-23.pdf)\n\nLos documentos fueron revisados y no contienen secretos ni datos reales de clientes/tenants. Jennifer realizó el análisis; Bruce es responsable del código. No hay bloqueadores.\r\n"
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/202
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: BruceRodri
+    labels: []
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[SEC-001-H3] Corregir excepción CSRF de rutas CRM'
+  - fieldName: Status
+    value: In Progress
+  - fieldName: Estado
+    value: In Progress
+  - fieldName: Prioridad
+    value: Alta
+  - fieldName: Área
+    value: Calidad
+  - fieldName: Identificador de tarea
+    value: SEC-001-H3
+  - fieldName: Bloqueado por
+    value: Nadie
+  - fieldName: Fecha objetivo
+    value: '2026-11-24'
+- id: PVTI_lAHOBAk3Fs4BrVCXzhLNTFc
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABh0-NgA
+    number: 204
+    title: '[QA-006] Automatizar flujos E2E con Playwright'
+    body: "<!-- managed-task-id: QA-006 -->\n\n- **Feature:** Testing E2E frontend\n- **Responsable:** @Jntorres2001\n- **Definición de alcance:** @jeffersonmejia\n- **Rutas:** frontend/e2e/, frontend/playwright.config.ts, docker/compose.playwright.yml, docs/testing.md, docs/ejecucion-local.md\n- **Dependencias:** POS-002, INV-003, CRM-001 (verificar integración); QA-003/QA-004 son tareas separadas y no bloquean preparar Playwright.\n- **Estado:** Todo; sin bloqueadores.\n\n## Decisiones aprobadas\n\n- Primera fase: POS (venta y cambio observable de stock), Inventario (consulta de disponibilidad) y CRM (búsqueda/listado).\n- Entorno: backend local real, OIDC efímero Keycloak, base/tenant/usuarios/datos sintéticos aislados.\n- Playwright no se ejecuta en CI ni es gate de PR inicialmente. Tras estabilizarlo, recordar a Jefferson decidir si se añade un check futuro no bloqueante. Hacerlo requerido exige decisión posterior.\n- Playwright se separa de Vitest bajo `frontend/e2e/{fixtures,specs/{auth,pos,inventory,crm},support}`.\
+      \ No duplicar reglas, migraciones, pruebas de aislamiento backend ni k6.\n- El login real de producto queda fuera mientras FRONT-003 use login simulado; los flujos usan JWT OIDC de prueba local, nunca credenciales de producción.\n\n## Instructivo completo\n\nConsultar [QA-006.md](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/QA-006.md). La tarea ya contiene objetivos, decisiones aprobadas, alcance, rutas, seguridad, flujo de trabajo, dependencias y criterios de aceptación.\r\n"
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/204
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: Jntorres2001
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyUbQ
+      name: frontend
+      color: 7057FF
+    - id: LA_kwDOVrRmwc8AAAADCkyWIg
+      name: testing
+      color: FBCA04
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[QA-006] Automatizar flujos E2E con Playwright'
+  - fieldName: Status
+    value: Todo
+  - fieldName: Estado
+    value: Todo
+  - fieldName: Prioridad
+    value: Media
+  - fieldName: Área
+    value: Testing
+  - fieldName: Identificador de tarea
+    value: QA-006
+  - fieldName: Bloqueado por
+    value: Nadie
+  - fieldName: Fecha objetivo
+    value: '2026-11-24'
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHGs
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdwxHQ
+    number: 214
+    title: '[OBS-001] Exponer métricas locales del backend para Prometheus'
+    body: '<!-- managed-task-id: OBS-001 -->
+
+
+      # OBS-001 — Expose safe backend metrics for Prometheus
+
+
+      **Owner:** Bruce (`BruceRodri`) · **Due:** 2026-12-02 · **Status:** Todo · **Dependencies:** none.
+
+
+      ## Goal
+
+
+      Expose the real ERP-CRM Spring Boot HTTP and JVM metrics to the local observability stack without exposing management endpoints to the network or adding tenant/customer data to metric labels.
+
+
+      ## Exact scope and paths
+
+
+      - Read this file and `examples_observabilidad/README.md` completely before editing.
+
+      - Change only `backend/pom.xml`, `backend/src/main/resources/application-dev.properties`, and the existing backend security configuration if required to allow the local scrape. Add no endpoint beyond `health` and `prometheus`.
+
+      - Add Spring Boot Actuator and `micrometer-registry-prometheus` using the version managed by the existing Spring Boot parent `3.5.6`.
+
+      - Configure the management listener on `127.0.0.1:8081`; expose only `/actuator/health` and `/actuator/prometheus` in the `dev` profile. Keep health details hidden. Never alter the application API listener or weaken authorization on business routes.
+
+      - Keep the default profile unchanged. Do not add custom tenant, actor, customer, email, request-body, token, credential, or financial-value tags. Preserve route-template tags; do not export raw path values.
+
+
+      ## Procedure
+
+
+      1. Inspect the current Spring Security filter chains and backend properties. Add the two Actuator dependencies with the existing BOM; do not pin separate Micrometer versions.
+
+      2. Bind the management server to loopback port `8081` and configure only `health,prometheus` for HTTP exposure in the `dev` profile.
+
+      3. Permit unauthenticated access only to the management listener''s health and Prometheus scrape endpoints if the current security setup requires it. Leave all business API authentication and authorization unchanged.
+
+      4. Start the backend in the `dev` profile. Verify health at `http://127.0.0.1:8081/actuator/health` and inspect `http://127.0.0.1:8081/actuator/prometheus` for `http_server_requests_seconds_count`, its histogram buckets, and JVM metrics.
+
+      5. Verify the listener is not reachable through a non-loopback host address. Inspect exported labels and confirm no tenant, actor, customer, email, token, raw path, or financial data is present.
+
+      6. Record commands and observed evidence in the GitHub issue. Do not add a new report file or change routes outside this brief.
+
+
+      ## Acceptance criteria
+
+
+      - The `dev` profile publishes only health and Prometheus metrics on `127.0.0.1:8081`.
+
+      - The Prometheus format contains real backend HTTP and JVM metrics and uses route templates.
+
+      - No production profile, business API authorization, tenant isolation, secrets, or customer data is weakened or exposed.
+
+      - Relevant backend tests pass; attach their exact command and result to the issue.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-001.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/214
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: BruceRodri
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyT8A
+      name: backend
+      color: 1D76DB
+    - id: LA_kwDOVrRmwc8AAAADCkyVlA
+      name: devops
+      color: 5319E7
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-001] Exponer métricas locales del backend para Prometheus'
+  - fieldName: Status
+    value: Todo
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHHk
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdwy-A
+    number: 215
+    title: '[OBS-002] Provisionar Prometheus y Grafana locales para ERP-CRM'
+    body: '<!-- managed-task-id: OBS-002 -->
+
+
+      # OBS-002 — Provision local Prometheus and Grafana
+
+
+      **Owner:** Bruce (`BruceRodri`) · **Due:** 2026-12-02 · **Status:** Todo · **Dependency:** OBS-001.
+
+
+      ## Goal
+
+
+      Provide a reproducible, local-only Prometheus/Grafana view of the real ERP-CRM backend metrics from OBS-001.
+
+
+      ## Exact scope and paths
+
+
+      - Read this file and `examples_observabilidad/README.md` completely before editing.
+
+      - Create `infra/observability/prometheus/prometheus.yml`, `infra/observability/grafana/aiops-overview.json`, and Grafana datasource/dashboard provisioning files under `infra/observability/grafana/provisioning/`.
+
+      - Use the shared `infra/scripts/observability.ps1` for the `prometheus` and `grafana` actions. Do not change that shared script or Larco''s Compose/Logstash files; report any script defect to Jefferson.
+
+      - Use Prometheus `3.16.0` and Grafana OSS `13.3.1`, supplied as local executables by the operator. Never download binaries automatically. Store TSDB, Grafana data, logs, provisioning, and the generated admin password under `%LOCALAPPDATA%\ERP-CRM\observability`; do not write secrets to Git.
+
+      - Bind Prometheus to `127.0.0.1:9090`, Grafana to `127.0.0.1:3000`, and scrape only `127.0.0.1:8081/actuator/prometheus` every 15 seconds. Retain local Prometheus data for 7 days.
+
+      - The dashboard must have panels for scrape health, HTTP request rate by status, HTTP 5xx percentage, p95 request duration, and JVM heap usage. Use metric names and labels observed at the OBS-001 endpoint; do not invent series or add customer/tenant dimensions.
+
+
+      ## Procedure
+
+
+      1. Wait for OBS-001 to be completed and review its actual metric output before writing any PromQL.
+
+      2. Write the Prometheus config with one backend scrape target and local retention of seven days. Validate it with the supplied `promtool` executable before starting Prometheus.
+
+      3. Provision the Prometheus datasource with UID `erp-crm-prometheus` and provision the dashboard from JSON. Keep Grafana authentication enabled and its password outside the repository.
+
+      4. Run `infra/scripts/observability.ps1 -Action start -Stack prometheus -PrometheusExecutable <path>` and then `infra/scripts/observability.ps1 -Action start -Stack grafana -GrafanaExecutable <path>`. Use the script''s `stop` and `status` actions as needed; do not download binaries, kill unrelated processes, or delete local data.
+
+      5. Confirm each listener binds to loopback. Open the provisioned dashboard, verify real samples and units, and leave panels empty when no samples exist; never substitute fake data.
+
+      6. Record the exact executable versions, commands, panel queries, and observed results in issue OBS-002.
+
+
+      ## Acceptance criteria
+
+
+      - Prometheus scrapes only the local backend management endpoint; all ports and data paths match this brief.
+
+      - Grafana provisions the datasource and five required panels from versioned files; queries match real metric names.
+
+      - The PowerShell actions are idempotent, report errors to the console, preserve process ownership, and never remove TSDB/Grafana data.
+
+      - The startup and dashboard evidence is attached to the issue; no secrets or real customer data are committed.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-002.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/215
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: BruceRodri
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyT8A
+      name: backend
+      color: 1D76DB
+    - id: LA_kwDOVrRmwc8AAAADCkyVlA
+      name: devops
+      color: 5319E7
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-002] Provisionar Prometheus y Grafana locales para ERP-CRM'
+  - fieldName: Status
+    value: Todo
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHIo
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdw06A
+    number: 216
+    title: '[OBS-003] Habilitar logs ECS JSON seguros en perfil de desarrollo'
+    body: '<!-- managed-task-id: OBS-003 -->
+
+
+      # OBS-003 — Write safe ECS JSON logs in the development profile
+
+
+      **Owner:** Esteban Larco (`EMLarco`) · **Due:** 2026-12-02 · **Status:** Todo · **Dependencies:** none.
+
+
+      ## Goal
+
+
+      Make the ERP-CRM backend''s real development logs machine-readable for local Kibana ingestion while keeping production configuration and sensitive data unchanged.
+
+
+      ## Exact scope and paths
+
+
+      - Read this file and `examples_observabilidad/README.md` completely before editing.
+
+      - Add `backend/src/main/resources/application-observability.properties` and update `.gitignore` only to exclude the generated local `logs/` directory. Do not change `application.properties`, `application-dev.properties`, Java business code, database schemas, or the instructor''s Kibana dataset.
+
+      - Use the structured ECS JSON logging built into Spring Boot `3.5.6`; add no logging dependency.
+
+      - Write application logs to `logs/erp-crm-backend.jsonl` only when the `observability` profile is explicitly enabled together with `dev`. Keep normal console logging and the default/production profiles unchanged.
+
+      - Include the timestamp, log level, service name `erp-crm-backend`, logger name, thread name, and message. Do not add tenant ID, actor ID, customer data, emails, credentials, tokens, request/response bodies, or financial values. Do not enable HTTP access logging.
+
+
+      ## Procedure
+
+
+      1. Verify the exact Spring Boot structured logging property names against the existing `3.5.6` project configuration and the official Spring Boot 3.5 reference.
+
+      2. Configure ECS JSON file output and the fixed development log path in `application-observability.properties`; do not change application logging unless both `dev` and `observability` profiles are active.
+
+      3. Add only the generated `logs/` output path to `.gitignore`; do not ignore the sample source packages or configuration.
+
+      4. Start the backend with `dev,observability` active, produce requests using synthetic data, and confirm every log line parses as one JSON object with the approved fields.
+
+      5. Inspect representative success and error lines for secrets, request bodies, emails, tenant/actor IDs, and financial values. If any appear, stop and report the exact source and sample with sensitive values redacted.
+
+      6. Record the command and evidence in issue OBS-003; do not commit generated log files.
+
+
+      ## Acceptance criteria
+
+
+      - The profile writes valid ECS JSON lines to the stated local path and is opt-in.
+
+      - Default and production log formats remain unchanged; no extra dependency or application behavior is introduced.
+
+      - No protected or tenant-scoped data appears in logs, and generated files are excluded from Git.
+
+      - The issue contains the exact profile command and redacted sample confirming the schema.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-003.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/216
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: EMLarco
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyT8A
+      name: backend
+      color: 1D76DB
+    - id: LA_kwDOVrRmwc8AAAADCkyVlA
+      name: devops
+      color: 5319E7
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-003] Habilitar logs ECS JSON seguros en perfil de desarrollo'
+  - fieldName: Status
+    value: Todo
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHJw
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdw3Aw
+    number: 217
+    title: '[OBS-004] Ingerir logs reales de desarrollo en Kibana local'
+    body: '<!-- managed-task-id: OBS-004 -->
+
+
+      # OBS-004 — Ingest real development logs into local Kibana
+
+
+      **Owner:** Esteban Larco (`EMLarco`) · **Due:** 2026-12-02 · **Dependency:** OBS-003.
+
+
+      ## Goal
+
+
+      Configure a local Elasticsearch/Kibana/Logstash stack that ingests only the ERP-CRM development JSON logs created by OBS-003.
+
+
+      ## Exact scope and paths
+
+
+      - Read this file, `examples_observabilidad/README.md`, and the Kibana instructor README completely before editing.
+
+      - Create `docker/compose.observability.yml` and `infra/observability/logstash/pipeline.conf`. Use the shared `infra/scripts/observability.ps1` for Kibana lifecycle; do not edit that script or Bruce''s Prometheus/Grafana config.
+
+      - Pin Elasticsearch, Kibana, and Logstash to `9.5.7`, matching the instructor package. This is an unauthenticated local development stack only: publish Elasticsearch at `127.0.0.1:9200` and Kibana at `127.0.0.1:5601`; publish no Logstash port. Keep Elasticsearch security disabled only in this local Compose file.
+
+      - Logstash reads `logs/erp-crm-backend.jsonl` read-only and indexes JSON events as `erp-crm-dev-logs-YYYY.MM.dd`. Use `@timestamp` as the event time. Do not ingest the ESPE dataset, database contents, Docker logs from other services, or any real customer data.
+
+      - Add health checks and healthy dependency ordering. Use a dedicated volume for the local Elasticsearch data. Stop with `docker compose stop`; never use `down -v` or delete a volume.
+
+      - PowerShell interface: `infra/scripts/kibana.ps1 start|stop|status`. It must invoke the Compose file from the repository root regardless of caller working directory and must return a nonzero exit on failure.
+
+
+      ## Procedure
+
+
+      1. Wait for OBS-003 to produce the JSON log path and confirm its sample has only approved fields.
+
+      2. Define Elasticsearch, Kibana, and Logstash in the separate Compose file. Bind only the two UI/API host ports to loopback; do not change the existing `docker/compose.yml` or database services.
+
+      3. Configure Logstash JSON-lines input for the read-only log file and Elasticsearch output to the fixed `erp-crm-dev-logs-%{+YYYY.MM.dd}` index pattern. Do not mutate the original log file or send it to an external host.
+
+      4. Use `infra/scripts/observability.ps1 -Action start|stop|status -Stack kibana` to manage the new stack. The shared script runs `docker compose up -d --wait`, `docker compose stop`, and `docker compose ps`; do not pull, reset, or delete unrelated services/data.
+
+      5. Start the backend with `dev,observability`, generate requests using synthetic records, then start this stack. Create Kibana data view `erp-crm-dev-logs-*` with `@timestamp`; use an absolute range covering the generated records.
+
+      6. Verify the index has documents from the backend and search `service.name: "erp-crm-backend"` and `log.level: "ERROR"`. Record counts as observed; do not make up expected event totals.
+
+      7. Stop services with the script''s `stop` action. Record commands, versions, index pattern, observed counts, and redacted evidence in the issue.
+
+
+      ## Acceptance criteria
+
+
+      - Elasticsearch, Kibana, and Logstash all use version `9.5.7`; ports and data paths match the approved local-only design.
+
+      - Only real backend development JSON logs enter the `erp-crm-dev-logs-*` index; the ESPE example data is never imported into this index.
+
+      - Kibana can filter the indexed backend records by service and log level using `@timestamp`.
+
+      - The shared PowerShell lifecycle script starts, reports, and stops the stack from any working directory without removing volumes.
+
+      - No secrets, tenant/customer data, or production configuration are committed.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-004.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/217
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: EMLarco
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCkyT8A
+      name: backend
+      color: 1D76DB
+    - id: LA_kwDOVrRmwc8AAAADCkyVlA
+      name: devops
+      color: 5319E7
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-004] Ingerir logs reales de desarrollo en Kibana local'
+  - fieldName: Status
+    value: Todo
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHKc
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdw5Jw
+    number: 218
+    title: '[OBS-005] Observar y verificar la configuración local de Kibana'
+    body: '<!-- managed-task-id: OBS-005 -->
+
+
+      # OBS-005 — Observe and verify Larco''s Kibana setup
+
+
+      **Owner:** Sahid (`Sahid-B`) · **Due:** 2026-12-02 · **Status:** Blocked · **Blocked by:** OBS-004 (Larco; which depends on OBS-003).
+
+
+      ## Goal
+
+
+      Observe the approved Kibana configuration and independently verify its local service boundaries after Larco has completed both setup tasks.
+
+
+      ## Exact scope and paths
+
+
+      - This task is read-only. Do not edit source, configuration, scripts, task docs, or the instructor packages.
+
+      - Do not start before OBS-004 is marked Done and its issue contains successful startup evidence.
+
+      - Follow OBS-004 exactly. Use only `infra/scripts/observability.ps1 -Action status -Stack kibana`, local HTTP health endpoints, and `docker compose ps`; never run a delete, reset, volume removal, or import of the ESPE dataset.
+
+      - Record the observed commands, service versions, bind addresses, health results, and any discrepancy as a comment on OBS-005. Do not create a separate report or alter criteria.
+
+
+      ## Procedure
+
+
+      1. After OBS-004 is done, review Larco''s issue evidence and the final Compose/pipeline diff.
+
+      2. Confirm Elasticsearch and Kibana report version `9.5.7`, their host listeners are loopback-only, Logstash has no published host port, and all services are healthy.
+
+      3. Confirm the current index pattern is only `erp-crm-dev-logs-*`; do not import or query the instructor''s ESPE data.
+
+      4. If any endpoint is exposed beyond loopback, unexpected data source is configured, or secrets/customer data appear, stop and report it to Jefferson before continuing.
+
+      5. Add the verification evidence to the OBS-005 issue and leave all services/data unchanged.
+
+
+      ## Acceptance criteria
+
+
+      - The task remains Blocked until OBS-004 is Done.
+
+      - The final issue comment records observed versions, loopback bindings, health, and any discrepancy.
+
+      - No files, services, indices, or volumes are changed by this task.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-005.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/218
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: Sahid-B
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCbVYYw
+      name: documentation
+      color: 0075ca
+    - id: LA_kwDOVrRmwc8AAAADCkyWIg
+      name: testing
+      color: FBCA04
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-005] Observar y verificar la configuración local de Kibana'
+  - fieldName: Status
+    value: Todo
+- id: PVTI_lAHOBAk3Fs4BrVCXzhMwHLU
+  content:
+    __typename: Issue
+    id: I_kwDOVrRmwc8AAAABjdw7KQ
+    number: 219
+    title: '[OBS-006] Reproducir consultas aprobadas sobre logs en Kibana'
+    body: '<!-- managed-task-id: OBS-006 -->
+
+
+      # OBS-006 — Reproduce the approved Kibana log queries
+
+
+      **Owner:** Sahid (`Sahid-B`) · **Due:** 2026-12-02 · **Status:** Blocked · **Blocked by:** OBS-004 (Larco; which depends on OBS-003).
+
+
+      ## Goal
+
+
+      Independently reproduce a small fixed set of Kibana queries against real, synthetic-only ERP-CRM development logs after Larco''s stack and ingestion are complete.
+
+
+      ## Exact scope and paths
+
+
+      - This task is read-only and has no code or configuration changes.
+
+      - Do not start before OBS-004 is marked Done. If OBS-004 is incomplete, leave this task Blocked.
+
+      - Use the data view `erp-crm-dev-logs-*`, time field `@timestamp`, and a time range containing the synthetic requests generated in OBS-004.
+
+      - Run only these KQL filters: `service.name: "erp-crm-backend"`; `log.level: "ERROR"`; and `service.name: "erp-crm-backend" and log.level: "ERROR"`.
+
+      - Do not query, copy, or import the teacher''s ESPE dataset. Do not expose log contents containing secrets, tenant/customer data, or financial information; redact evidence before posting.
+
+
+      ## Procedure
+
+
+      1. Review OBS-004''s evidence and wait until its issue is Done.
+
+      2. In Kibana Discover, run each of the three KQL filters from this brief with the selected absolute time range.
+
+      3. Record the observed count for each filter, confirm returned documents have `@timestamp`, service name, level, and message, and check that the combined filter narrows the results.
+
+      4. Report the three queries, observed counts, and redacted evidence as a comment on OBS-006. Do not state predetermined counts; counts depend on the local requests generated during OBS-004.
+
+      5. Leave Elasticsearch, Kibana, Logstash, indices, and volumes unchanged.
+
+
+      ## Acceptance criteria
+
+
+      - The task remains Blocked until OBS-004 is Done.
+
+      - All three KQL filters are reproduced on the real ERP-CRM dev log index and results are reported without invented counts.
+
+      - No files, service state, indices, or volumes are changed.
+
+
+      ## Repository copy
+
+
+      [Open this task''s repository copy](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-006.md).
+
+      '
+    state: OPEN
+    url: https://github.com/jeffersonmejia/app-distribuidas/issues/219
+    repository:
+      nameWithOwner: jeffersonmejia/app-distribuidas
+    assignees:
+    - login: Sahid-B
+    labels:
+    - id: LA_kwDOVrRmwc8AAAADCbVYYw
+      name: documentation
+      color: 0075ca
+    - id: LA_kwDOVrRmwc8AAAADCkyWIg
+      name: testing
+      color: FBCA04
+  fieldValues:
+  - fieldName: Repository
+    value: jeffersonmejia/app-distribuidas
+  - fieldName: Title
+    value: '[OBS-006] Reproducir consultas aprobadas sobre logs en Kibana'
+  - fieldName: Status
+    value: Todo
 labels:
 - id: LA_kwDOVrRmwc8AAAADCbVYVQ
   name: accessibility
@@ -2653,6 +3438,9 @@ labels:
 - id: LA_kwDOVrRmwc8AAAADCkyVBQ
   name: database
   color: 006B75
+- id: LA_kwDOVrRmwc8AAAADDHgRoA
+  name: dependencies
+  color: 0366d6
 - id: LA_kwDOVrRmwc8AAAADCkyVlA
   name: devops
   color: 5319E7
@@ -2677,6 +3465,9 @@ labels:
 - id: LA_kwDOVrRmwc8AAAADCbVYww
   name: invalid
   color: e4e669
+- id: LA_kwDOVrRmwc8AAAADDHgRvA
+  name: python
+  color: 2b67c6
 - id: LA_kwDOVrRmwc8AAAADCbVY2A
   name: question
   color: d876e3

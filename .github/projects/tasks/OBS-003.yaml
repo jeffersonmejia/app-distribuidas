@@ -1,0 +1,49 @@
+id: OBS-003
+github:
+  repository: jeffersonmejia/app-distribuidas
+  issue_number: 216
+issue:
+  title: '[OBS-003] Habilitar logs ECS JSON seguros en perfil de desarrollo'
+  body: '<!-- managed-task-id: OBS-003 -->
+
+
+    Owner: @EMLarco · Due: 2026-12-02 · Depends on: none.
+
+
+    Enable built-in Spring Boot 3.5.6 ECS JSON file logging only when dev and observability profiles are active. Write `logs/erp-crm-backend.jsonl`, set service name `erp-crm-backend`, and exclude tenant/customer identifiers, secrets, request bodies, and financial values. Leave default/production logging unchanged.
+
+
+    [Full scope, exact paths, procedure, and acceptance criteria](https://github.com/jeffersonmejia/app-distribuidas/blob/Jefferson/docs/tasks/OBS-003.md).'
+  state: open
+  assignees:
+  - EMLarco
+  labels:
+  - backend
+  - devops
+project:
+  Repository: jeffersonmejia/app-distribuidas
+  Title: '[OBS-003] Habilitar logs ECS JSON seguros en perfil de desarrollo'
+  Status: Todo
+  Estado: Todo
+  Prioridad: Media
+  Área: Calidad
+  Identificador de tarea: OBS-003
+  Fecha objetivo: '2026-12-02'
+  Bloqueado por: Nadie
+planning:
+  area: Calidad
+  assignee: EMLarco
+  paths:
+  - backend/src/main/resources/application-observability.properties
+  - .gitignore
+  - docs/tasks/OBS-003.md
+  dependencies: []
+  targetDate: '2026-12-02'
+  state: Todo
+  priority: Media
+  blocked_by: []
+  description: Configurar logs ECS JSON opt-in en desarrollo para el backend real, excluyendo datos de tenants/clientes y secretos.
+  acceptanceCriteria:
+  - El perfil observability escribe JSON válido a logs/erp-crm-backend.jsonl y no cambia perfiles normales.
+  - Los logs solo contienen los campos aprobados y el directorio de salida queda fuera de Git.
+  - La evidencia contiene una muestra redactada y no se añaden dependencias.

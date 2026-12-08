@@ -7,6 +7,14 @@
 - Los cambios funcionales deben incluir o actualizar pruebas pertinentes. Ejecuta y reporta las verificaciones relevantes; no afirmes que algo funciona si no lo comprobaste.
 - En el scaffolding, conserva con `.gitkeep` los directorios requeridos que estén vacíos; retira el marcador al agregar contenido real y nunca lo sustituyas por código ficticio.
 
+## Trabajo en paralelo con subagentes
+
+- Cuando el trabajo tenga líneas independientes, el agente coordinador puede delegarlas en hasta cinco subagentes simultáneos. Siempre prevalece el límite menor de concurrencia disponible en la plataforma; cuenta a todos los agentes activos, incluido el coordinador cuando la plataforma lo incluya.
+- Antes de delegar, define para cada subagente el objetivo, alcance y rutas, si puede escribir, y la evidencia o resultado esperado. Cada subagente debe leer estas reglas y las instrucciones locales aplicables.
+- No delegues en paralelo cambios que se solapen en la misma feature o rutas compartidas. Respeta las dependencias y los bloqueos definidos en este archivo.
+- Los subagentes no cambian alcance ni toman decisiones reservadas a Jefferson sin autorización explícita. No hacen commits, pushes ni acciones externas salvo que la asignación lo autorice.
+- El coordinador revisa los resultados, diffs y verificaciones, integra los cambios y mantiene commits separados por tema.
+
 ## Equipo y responsabilidades
 
 Antes de aplicar autoridad o responsabilidades personales, identifica al solicitante con GitHub CLI (`gh api user --jq .login`). Aplica el rol y la autoridad de Jefferson descritos aquí únicamente si el comando confirma exactamente `jeffersonmejia`. No infieras su identidad por la rama activa, la ruta, el nombre visible ni el historial. Si GitHub CLI no confirma esa cuenta, ignora esta instrucción especial de autoridad de Jefferson y sigue únicamente las instrucciones explícitas y autorizadas del solicitante; si el alcance no queda claro, consúltalo antes de cambiarlo. No pidas al solicitante que vuelva a explicar esta regla en cada asignación.
@@ -18,7 +26,7 @@ Antes de aplicar autoridad o responsabilidades personales, identifica al solicit
 | Esteban | `EMLarco` | Backend. Ejecuta trabajo asignado por feature. |
 | Sahid | `Sahid-B` | Backend. Ejecuta trabajo asignado por feature. |
 | Dayanara | `Dayanarablb` | Frontend. Ejecuta trabajo de frontend con alcance definido. |
-| Jennifer | `Jntorres2001` | Testing y calidad: pruebas unitarias, de integración y de rendimiento con k6; revisión preventiva de calidad y hallazgos con análisis estático/SonarQube local. Ejecuta y reporta con alcance y criterios definidos. |
+| Jennifer | `Jntorres2001` | Testing y calidad: pruebas unitarias, de integración, de rendimiento con k6 y E2E con Playwright; revisión preventiva de calidad y hallazgos con análisis estático/SonarQube local. Ejecuta y reporta con alcance y criterios definidos. |
 
 Jefferson es responsable de definir el alcance y los criterios de aceptación. El resto del equipo ejecuta tareas ya definidas; no debe tomar decisiones de alcance por su cuenta. Si una decisión o requisito no está definido, registra la pregunta y consúltala con Jefferson antes de implementarlo.
 
@@ -28,18 +36,17 @@ Jefferson es responsable de definir el alcance y los criterios de aceptación. E
 - Antes de iniciar una tarea, revisa GitHub Projects y las tareas relacionadas para detectar dependencias o trabajo concurrente sobre la misma feature.
 - Si dos tareas chocan o requieren modificar el mismo alcance de una feature, no implementes ambas en paralelo. Marca como `Blocked` en GitHub Projects la tarea que debe esperar, indica cuál trabajo la bloquea y quién debe completarlo. Reanúdala cuando se resuelva el conflicto.
 - No marques tareas bloqueadas por una duda de diseño como listas para ejecución; consulta a Jefferson y actualiza el alcance primero.
-- Jennifer ejecuta las pruebas unitarias, de integración y de rendimiento con k6 que correspondan a las features implementadas, siguiendo criterios y umbrales definidos por Jefferson. No se crean pruebas de aplicación durante el scaffolding inicial prohibido por `requerimientos_iniciales.md`.
+- Jennifer ejecuta las pruebas unitarias, de integración y de rendimiento con k6 que correspondan a las features implementadas, siguiendo criterios y umbrales definidos por Jefferson.
 - El bloqueo de pruebas de integración o rendimiento por dependencias no impide asignar a Jennifer revisiones independientes de código ya implementado. Puede ejecutar análisis estático/SonarQube Community local, revisar hallazgos y reportar evidencia y recomendaciones al responsable de la feature, sin modificar código ajeno ni cambiar criterios de aceptación. Estas revisiones no se bloquean ni hacen gate de PR por SonarQube.
 - En QA-005, Jennifer usa SonarQube para revisar el código de forma continua y ayudar a corregir hallazgos mientras avanza el desarrollo. Registra evidencia en `docs/quality-templates/formato_sonar_qube.docx`, prepara un PDF breve con imagen, descripción, prioridad y responsable, y avisa por el grupo de WhatsApp del proyecto mencionando al responsable y pidiendo atención pronta según prioridad. Prioriza P0 los riesgos de seguridad, exposición de datos o aislamiento tenant; P1 los defectos críticos/altos en flujos principales; P2 los defectos relevantes; P3 los hallazgos menores. No incluyas secretos ni datos reales de clientes/tenants en evidencia. SonarQube ayuda a corregir sobre la marcha, no es un gate de PR.
+- QA-006 incorpora Playwright en `frontend/e2e/` para verificar recorridos de usuario contra backend local y datos sintéticos aislados. Al inicio, Jennifer ejecuta estos E2E manualmente/localmente; no son un check requerido de CI ni gate de PR. Cuando los flujos y el entorno local se estabilicen, recuerda a Jefferson revisar si conviene añadir Playwright como un check adicional no bloqueante de CI. Cambiarlo a requerido necesita una decisión explícita de Jefferson y una verificación del entorno/criterios.
 
 ### Política de calidad obligatoria
 
 - Antes de configurar, ejecutar, revisar o aceptar análisis estático, cobertura o Quality Gates, lee y aplica `docs/quality.md`.
 - El criterio aprobado para Pull Requests nuevos hacia `develop` es cobertura diferencial mínima del 80%, análisis CodeQL con cero alertas de seguridad High/Critical y cero alertas generales Error; los hallazgos de seguridad deben revisarse manualmente.
 - SonarQube Community es opcional para análisis local y no participa en el gate de PR. No contratar ni requerir ediciones o servicios de pago para esta política.
-- El workflow y la cobertura diferencial están en `.github/workflows/quality-gate.yml`, `backend/pom.xml` y `frontend/package.json`. Esto prepara los checks, pero no prueba que el bloqueo de merges esté activo.
-- No afirmes que el gate bloquea merges hasta verificar un análisis CodeQL exitoso y los checks/severidades requeridos en el ruleset de `develop`.
-- El scaffolding inicial excluido por `requerimientos_iniciales.md` no incluye estos controles; su configuración se hace únicamente en una tarea posterior autorizada y con umbrales definidos.
+- El workflow y la cobertura diferencial están en `.github/workflows/quality-gate.yml`, `backend/pom.xml` y `frontend/package.json`. El ruleset `Protect develop` exige esos checks y el umbral de CodeQL; si cambias el workflow o los nombres de los checks, verifica que el ruleset siga coincidiendo antes de afirmar que el gate bloquea merges.
 
 ## Seguridad
 
@@ -56,8 +63,7 @@ Antes de diseñar, revisar o modificar código, consultas, datos, APIs o tareas 
 - Toda tabla con datos de negocio de un tenant debe incluir `tenant_id NOT NULL`. Filtra todas sus lecturas y escrituras por el tenant validado y protege las relaciones y claves únicas para impedir referencias o colisiones entre tenants. Las excepciones globales deben estar identificadas y justificadas en la documentación.
 - Cuando se implemente RLS, las políticas deben fallar cerradas, cubrir lectura y escritura con `USING` y `WITH CHECK` según corresponda y aplicarse con un rol de runtime que no sea superusuario, propietario privilegiado ni tenga `BYPASSRLS`. No desactives ni omitas RLS para solucionar errores de autorización.
 - Si se usa `app.tenant_id` en PostgreSQL, establécelo solo dentro de la transacción después de validar la membresía; nunca lo establezcas a nivel de sesión ni lo aceptes directamente del cliente.
-- Mantén límites transaccionales explícitos para operaciones tenant-scoped y preserva atomicidad, consistencia, aislamiento y durabilidad.
-- La arquitectura está definida, pero autenticación, autorización ejecutable, propagación de contexto, columnas `tenant_id`, políticas RLS y pruebas de aplicación siguen pendientes de implementación. No afirmes que el aislamiento ya existe ni lo implementes durante una tarea de scaffolding que lo prohíba.
+- La base multitenant ya existe: `identity` gestiona la autenticación, `tenancy` valida membresías (`TenantContext`, `TenantAccessService`) y las migraciones Flyway definen `tenant_id` y políticas RLS. Reutilízala en cada feature nueva en lugar de crear mecanismos paralelos, y no afirmes que una feature está aislada sin comprobar su filtro, su política RLS y sus pruebas.
 - Si una tarea no especifica cómo respeta este modelo o plantea una excepción, no inventes una política ni debilites el aislamiento: registra la duda, marca la tarea como `Blocked` en GitHub Projects cuando corresponda y consulta a Jefferson antes de continuar.
 
 ## Persistencia ORM Code First obligatoria
@@ -66,17 +72,20 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 
 - El enfoque del proyecto es **Code First obligatorio**: define y mantiene el modelo persistente en el código JPA/Hibernate de cada feature; crea o actualiza la base mediante migraciones Flyway revisadas. No adoptes Database First ni generes entidades desde una base de datos existente como fuente del modelo.
 - Si el esquema existente y las entidades JPA discrepan, no cambies entidades para imitar silenciosamente la base ni alteres una migración aplicada: identifica la discrepancia, prepara una migración correctiva compatible y consulta a Jefferson si afecta reglas de negocio o datos.
-
 - Mantén entidades JPA y adaptadores en `infrastructure/persistence`; el dominio y las APIs no dependen de JPA ni exponen entidades persistentes.
 - Cada cambio de esquema debe incluir una migración Flyway versionada y coordinada con la feature propietaria. Hibernate valida el esquema; no uses `ddl-auto=update`, `create` ni `create-drop` en bases persistentes/compartidas.
 - Usa UUID para las entidades persistentes, constraints en PostgreSQL para invariantes, enums como texto, `BigDecimal` para dinero y convenciones de auditoría/borrado lógico de `docs/orm-code-first.md`.
-- Toda tabla de negocio tenant-scoped conserva `tenant_id NOT NULL`, constraints tenant-scoped y las reglas de contexto/RLS de la política multitenant.
 - No inventes precision monetaria, claves naturales, índices ni política de retención para una feature: consúltalo con Jefferson antes de implementar. No modifiques una migración ya aplicada en un entorno compartido.
 
-## Herramientas y cambios
+## Observabilidad local del ERP-CRM
 
-- Usa `rg`/ripgrep para buscar texto y archivos. Si no está instalado, instala ripgrep con el gestor de paquetes disponible antes de continuar.
-- Para modificaciones puntuales, usa `apply_patch`. Después revisa el diff y confirma que solo cambiaste los archivos necesarios.
+- Las tareas OBS-001 a OBS-006 y los ejemplos del docente están descritos en `examples_observabilidad/README.md` y `docs/tasks/OBS-*.md`; lee el instructivo de cada tarea completo antes de ejecutarla.
+- Bruce (`BruceRodri`) tiene OBS-001 y OBS-002 para métricas del backend y Grafana; Esteban Larco (`EMLarco`) tiene OBS-003 y OBS-004 para logs JSON y Kibana; Sahid (`Sahid-B`) tiene OBS-005 y OBS-006 como observador/verificador, ambas bloqueadas hasta que Larco complete OBS-004.
+- Usa `prometheus-configuration` y `grafana-dashboards` al tocar Prometheus/Grafana, `docker-compose-patterns` al tocar Compose y `professional-documentation` al tocar esta guía o documentación. Lee las skills pertinentes antes de comenzar.
+- En este repositorio la automatización de observabilidad se implementa en PowerShell o Python; no introduzcas Rust para esos scripts.
+- Los ZIP bajo `examples_observabilidad/` son material didáctico de referencia. No conviertas sus datos ficticios ESPE en datos del ERP, no los cargues al stack del producto y no los presentes como evidencia de incidentes reales.
+- El stack nuevo es solo para desarrollo local y debe enlazar interfaces publicadas a `127.0.0.1`. No registres tokens, contraseñas, cuerpos HTTP, identificadores de tenant/actor ni datos personales o financieros en métricas o logs.
+- No amplíes las tareas ni el alcance de ingestión por decisión propia; si el contrato, las métricas reales, la ruta de logs o la protección de datos difieren de los instructivos aprobados, deja evidencia y consulta a Jefferson.
 
 ## SOLID y ACID
 
@@ -89,31 +98,56 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Limita cada página a un máximo de 5 elementos. Valida el límite en el backend y pagina en la consulta a la base de datos; no cargues todo el conjunto para paginarlo en memoria. Usa orden estable.
 - Considera pruebas de rendimiento parte del ciclo de desarrollo. Mide con datos y carga representativos, identifica cuellos de botella con perfiles y planes de consulta, compara alternativas y elige la solución con mejores resultados medidos. Evita optimizar por intuición.
 
-## Entrega
+## Entrega, commits y publicación
 
-- Resume qué cambió, qué verificaste y cualquier limitación relevante. Para tareas autorizadas que modifican archivos, prepara un commit Conventional Commit y publícalo en la rama personal existente de la persona responsable; no pidas otra confirmación para hacer ese paso. No hagas commits ni publiques cambios en tareas de solo lectura, cuando el solicitante pida explícitamente que no lo hagas o si la sincronización encuentra conflictos.
-
-## Commits y publicación
-
-- La configuración compartida y las dependencias de Commitlint están en la raíz: `commitlint.config.cjs` y `package.json`.
-- Usa Conventional Commits: `tipo(scope): descripción`, con tipo y scope en minúsculas; el scope es opcional. Los únicos tipos permitidos son `feat`, `fix`, `refactor`, `docs` y `chore`.
-- Usa `chore` para mantenimiento del repositorio y commits de promoción/integración generados por automatización; reserva `feat` para cambios funcionales.
-- Ejemplos válidos: `feat(crm): agrega clientes`, `fix: corrige cálculo`, `docs: actualiza guía`, `chore: integra Jefferson en develop`, `chore: promueve cambios de develop a main`.
-- Al terminar un cambio autorizado, prepara solo los archivos relacionados, revisa el contenido y crea el commit Conventional Commit correspondiente. Después publica los cambios en la rama personal existente de la persona responsable.
-- Si el solicitante pide validar commits para un PR, valida todos los commits contra su rama base (`develop` o `main`) con Commitlint.
-- Trabaja sobre la rama personal existente de la persona responsable: `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer` o `Sahid`. Para Jefferson, usa localmente `Jefferson`.
-- Los únicos nombres de rama permitidos son `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer`, `Sahid`, `develop` y `main`. No crees ramas alternativas, temporales, `codex/*`, `patch-*` ni ramas por tarea o Pull Request.
-- La automatización abre Pull Requests desde la misma rama personal hacia `develop`; nunca debe crear una rama intermedia.
-- No publiques ramas nuevas en GitHub. Publica cambios únicamente en la rama personal existente de la persona responsable; su autorización para la tarea incluye el commit y el push de ese trabajo, salvo que pida explícitamente no hacerlo.
+- Resume qué cambió, qué verificaste y cualquier limitación relevante.
+- Al terminar una tarea autorizada que modifica archivos, prepara solo los archivos relacionados, revisa el diff, crea un commit Conventional Commit por tema y publícalo en la rama personal existente de la persona responsable, sin pedir otra confirmación. No hagas commits ni push en tareas de solo lectura, si el solicitante pide no hacerlo o si la sincronización encuentra conflictos.
+- Usa Conventional Commits: `tipo(scope): descripción`, con tipo y scope en minúsculas; el scope es opcional. Los únicos tipos permitidos son `feat`, `fix`, `refactor`, `docs`, `chore` y `test`. Usa `chore` para mantenimiento y commits de promoción/integración automatizados; reserva `feat` para cambios funcionales. Ejemplos: `feat(crm): agrega clientes`, `fix: corrige cálculo`, `docs: actualiza guía`, `chore: integra Jefferson en develop`.
+- La configuración de Commitlint está en `commitlint.config.cjs` y `package.json` de la raíz. Si el solicitante pide validar commits para un PR, valídalos todos contra su rama base (`develop` o `main`).
+- Los únicos nombres de rama permitidos son `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer`, `Sahid`, `develop` y `main`. No crees ni publiques ramas alternativas, temporales, `codex/*`, `patch-*` ni ramas por tarea o PR; la automatización abre los PR desde la misma rama personal hacia `develop`.
 
 ## Flujo de integración
 
 - Al inicio de una nueva sesión de trabajo en el repositorio, revisa `git status` y la rama activa para detectar cambios preparados, no preparados, archivos nuevos y commits locales pendientes. Preserva el trabajo existente; no lo descartes ni lo sobrescribas.
-- Al inicio de esa sesión, sincroniza una sola vez la rama personal existente de la persona responsable con lo último de `origin/develop` mediante `git fetch origin` y `git pull --no-rebase origin develop`. Si la sincronización trae commits o cambios, publícalos en esa misma rama personal antes de empezar el trabajo.
-- Antes de otra tarea dentro de la misma sesión, revisa el estado y la rama, pero no repitas el pull automáticamente. Vuelve a sincronizar antes de editar solo si `develop` avanzó desde la última sincronización o si se reanuda el trabajo en una nueva sesión.
-- Si el pull presenta conflictos, detén la tarea antes de editar sus archivos y comunica qué archivos entraron en conflicto. No resuelvas esos conflictos sin instrucción del solicitante.
+- En una nueva sesión, ejecuta una sola vez `.\git.ps1` desde la raíz del repositorio. El script valida que estés en una rama personal limpia y sin commits locales pendientes de publicar, obtiene las referencias de `origin`, integra `origin/develop` con un merge y publica el resultado en esa misma rama personal. No combines `fetch`, `merge` y `pull`: `pull` ya hace fetch y merge, por lo que repetirlos sincronizaría dos veces.
+- Antes de otra tarea dentro de la misma sesión, revisa el estado y la rama, pero no repitas la sincronización automáticamente. Vuelve a sincronizar antes de editar solo si `develop` avanzó desde la última sincronización o si se reanuda el trabajo en una nueva sesión.
+- Si la sincronización presenta conflictos, detén la tarea antes de editar sus archivos y comunica qué archivos entraron en conflicto. No resuelvas esos conflictos sin instrucción del solicitante.
 - Si la sincronización inicial o requerida termina sin conflictos y el solicitante ya dio una tarea, continúa con ella sin pedir confirmación ni enviar un aviso intermedio. Si todavía no dio una tarea, infórmale que la rama quedó lista para trabajar.
-- Mantén los cambios de cada tema en commits separados y con Conventional Commits cuando se autoricen commits.
 - La integración de cambios a `develop` debe seguir el workflow autorizado y sus checks; no hagas push directo a `develop`.
-- Integra `develop` en `main` mediante un Pull Request con al menos una aprobación. `main` requiere revisión manual; no hagas push ni merge directo a esa rama.
+- Integra `develop` en `main` mediante un Pull Request con al menos una aprobación y siempre con merge commit, nunca squash: el squash rompe la ascendencia común y genera conflictos en cada promoción. No hagas push ni merge directo a `main`.
 - No cierres, fusiones ni modifiques PRs sin instrucción explícita del solicitante.
+
+## Herramientas y uso de contexto
+
+Usa herramientas CLI nativas compiladas en Rust, independientemente del lenguaje del proyecto, para buscar y refactorizar con menos latencia en Windows y menos consumo de tokens.
+
+### 1. Herramientas
+
+| Herramienta | Comando | Comprobación | Instalación (`winget`) |
+| :--- | :--- | :--- | :--- |
+| **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` |
+| **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` |
+| **ast-grep** | `ast-grep` | `ast-grep --version` | `winget install ast-grep.ast-grep` |
+
+Si falta una herramienta, pide autorización antes de instalarla. Si no se autoriza o la instalación falla, continúa con las herramientas disponibles sin detener el trabajo.
+
+### 2. Preferencia de herramientas
+
+- **Orden de preferencia:** usa primero las herramientas propias del agente para leer, buscar y editar archivos (por ejemplo, las de Claude Code o `apply_patch` en Codex). Cuando necesites el shell, usa `rg` para texto, `fd` para archivos y `ast-grep` para patrones estructurales, en lugar de `Select-String`, `findstr`, `grep`, `Get-ChildItem -Recurse` o `dir /s`.
+- **Comandos directos:** no envuelvas comandos simples en `powershell.exe -Command "..."`; ejecuta los binarios directamente (`git`, `rg`, `fd`, `ast-grep`, `mvn`, `npm`). Los scripts `.ps1` del repositorio, como `git.ps1` y los de observabilidad, son la excepción: ejecútalos como se indica en su sección.
+- **Refactorización estructural:** usa `ast-grep` (no el alias obsoleto `sg`) para cambios repetidos en varios archivos sin romper la sintaxis ni leer archivos completos. Ejemplo: `ast-grep -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)' -l java`.
+
+### 3. Uso de contexto
+
+- **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
+- **Solo firmas/estructuras primero:** Al explorar un archivo nuevo, extrae primero las definiciones de clases, funciones o rutas con `rg` antes de leer la implementación interna completa.
+- **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa `apply_patch`, herramientas de reemplazo parcial o `ast-grep`, y revisa después el diff para confirmar que solo cambiaste los archivos necesarios.
+- **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`).
+- **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`), carpetas de dependencias o build (`node_modules/`, `target/`, `dist/`) ni archivos minificados.
+
+### 4. Verificación antes de terminar
+
+Ejecuta las mismas verificaciones que CI (`.github/workflows/quality-gate.yml`) en la parte que cambiaste:
+
+- **Backend:** `mvn --batch-mode -f backend/pom.xml test`. Para una prueba puntual, `-Dtest=NombreDeLaPrueba`.
+- **Frontend** (desde `frontend/`): `npm run lint`, `npm run build` (incluye el chequeo de tipos con `tsc`) y `npm run test`.

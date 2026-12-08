@@ -1,0 +1,72 @@
+# OBS-004: Elasticsearch, Kibana y Logstash solo para desarrollo local.
+# La seguridad de Elasticsearch está deshabilitada únicamente aquí; los puertos publicados son de loopback.
+# Detener con `docker compose stop` (o infra/scripts/observability.ps1 -Action stop -Stack kibana); nunca `down -v`.
+name: erp-crm-observability
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - erp_elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 25
+    networks:
+      - erp_observability
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.5.7
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_NAME=erp-crm-kibana
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+    networks:
+      - erp_observability
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:9.5.7
+    environment:
+      - LS_JAVA_OPTS=-Xms512m -Xmx512m
+      - XPACK_MONITORING_ENABLED=false
+    # Sin puertos publicados. Solo lee el log JSON del backend (OBS-003), en modo de solo lectura.
+    volumes:
+      - ../infra/observability/logstash/pipeline.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - ../backend/logs:/erp-crm-logs:ro
+      - erp_logstash_data:/usr/share/logstash/data
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9600/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+    networks:
+      - erp_observability
+
+volumes:
+  erp_elasticsearch_data:
+  # Conserva la posición de lectura (sincedb) para no reindexar líneas al reiniciar.
+  erp_logstash_data:
+
+networks:
+  erp_observability:
+    driver: bridge
