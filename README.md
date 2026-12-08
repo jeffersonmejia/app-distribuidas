@@ -25,7 +25,7 @@ Applicación de multitenant contabilidad
 
 ## Descripción general
 
-Este repositorio contiene la **base del MVP** de una plataforma ERP + CRM multitenant: la base técnica multitenant y modular, la estructura de cada módulo de negocio, un frontend inicial y los servicios locales de desarrollo. La funcionalidad completa del ERP y del CRM se incorpora por etapas.
+Este repositorio contiene una plataforma ERP + CRM multitenant en desarrollo: su base técnica modular, las features de negocio, el frontend y los servicios de desarrollo. La fecha objetivo para completar y aceptar el producto listo para producción es el domingo 13 de diciembre de 2026; el despliegue productivo es una etapa posterior y no forma parte de este cierre. El alcance y las condiciones de aceptación están en [`docs/tasks/REL-001.md`](docs/tasks/REL-001.md).
 
 ## Módulos
 

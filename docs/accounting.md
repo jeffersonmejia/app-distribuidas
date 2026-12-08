@@ -1,14 +1,15 @@
 # ACC-001 — Diseño inicial del módulo contable
 
+> **Estado:** documento exploratorio histórico. Las decisiones P-1 a P-4 y preguntas Q-1 a Q-10 fueron sustituidas por el contrato aprobado en [`tasks/ACC-002.md`](tasks/ACC-002.md) y la implementación vigente. La sección final registra su resolución; este diseño genérico de plan de cuentas no es el modelo autorizado del producto.
+
 ## Estado y alcance
 
-Documento de diseño de la feature `accounting` (`backend/src/main/java/com/erp/features/accounting/`). Define cuentas, asientos y movimientos, los contratos del módulo y las reglas y pruebas unitarias iniciales. **No implementa código, migraciones ni pruebas ejecutables**; esas piezas se harán en tareas posteriores autorizadas.
+El documento conserva el diseño inicial de la feature `accounting` (`backend/src/main/java/com/erp/features/accounting/`). El módulo sí está implementado; su contrato real y sus límites se describen en ACC-002 y en el código vigente.
 
 Convención de este documento:
 
 - **Definido**: se deriva de políticas ya aprobadas (`arquitectura.md`, `multitenancy.md`, `orm-code-first.md`, `testing.md`).
-- **Propuesta (P-n)**: decisión de diseño sugerida que requiere aprobación de Jefferson antes de implementarse.
-- **Pregunta abierta (Q-n)**: dato que no se puede suponer; se lista en la sección final.
+- Las etiquetas P-n y Q-n son referencias históricas del diseño inicial y no representan decisiones pendientes del producto.
 
 Responsable: Esteban (`EMLarco`). Aprobación de alcance y criterios: Jefferson (`jeffersonmejia`).
 
@@ -30,10 +31,10 @@ Account 1 ───── * JournalLine * ───── 1 JournalEntry
 | --- | --- | --- |
 | `id` | UUID | PK. |
 | `tenant_id` | UUID NOT NULL | Tenant propietario. |
-| `code` | texto | Código contable. Único por tenant: `UNIQUE (tenant_id, code)` (Q-2 sobre formato). |
+| `code` | texto | No forma parte del modelo de producto: ACC-002 usa cuentas contables fijas sin códigos. |
 | `name` | texto | Nombre visible. |
 | `type` | enum texto | `ASSET`, `LIABILITY`, `EQUITY`, `INCOME`, `EXPENSE` (P-1). |
-| `parent_id` | UUID nullable | Jerarquía dentro del mismo tenant (FK compuesta `(tenant_id, parent_id)`). Q-3: si el plan es jerárquico. |
+| `parent_id` | UUID nullable | Propuesta histórica; el plan de producto es fijo y no jerárquico. |
 | `postable` | boolean | Solo las cuentas imputables reciben movimientos (P-2). |
 | `active` | boolean | Una cuenta inactiva no recibe movimientos nuevos. |
 | auditoría | — | `created_at`, `updated_at`, `created_by`, `updated_by` (`orm-code-first.md`). |
@@ -48,8 +49,8 @@ Las cuentas con movimientos contabilizados no se eliminan físicamente (definido
 | --- | --- | --- |
 | `id` | UUID | PK. |
 | `tenant_id` | UUID NOT NULL | Tenant propietario. |
-| `entry_number` | texto/secuencia | Número correlativo por tenant, `UNIQUE (tenant_id, entry_number)` (Q-4: formato y si admite huecos). |
-| `entry_date` | fecha | Fecha contable (Q-5: zona horaria / período). |
+| `entry_number` | texto/secuencia | Propuesta histórica; el producto identifica la venta por UUID y no asigna numeración contable adicional. |
+| `entry_date` | fecha | El contrato implementado registra `createdAt` en UTC; no define períodos contables ni cierres de período. |
 | `description` | texto | Concepto. |
 | `status` | enum texto | `DRAFT`, `POSTED`, `REVERSED` (P-3). |
 | `reverses_entry_id` | UUID nullable | Si es un asiento de reversa, apunta al original (mismo tenant). |
@@ -75,7 +76,7 @@ Un asiento `POSTED` es inmutable y no se borra físicamente. Corregir un error i
 | `entry_id` | UUID | FK compuesta `(tenant_id, entry_id)` → asiento. |
 | `account_id` | UUID | FK compuesta `(tenant_id, account_id)` → cuenta. |
 | `side` | enum texto | `DEBIT` o `CREDIT`. |
-| `amount` | `NUMERIC`/`BigDecimal` | Siempre > 0. El signo lo da `side`. Precisión y escala: Q-1. |
+| `amount` | `NUMERIC`/`BigDecimal` | Siempre > 0. El signo lo da `side`; USD con dos decimales. |
 | `description` | texto nullable | Detalle del movimiento. |
 | `line_number` | entero | Orden estable dentro del asiento. |
 
@@ -98,10 +99,10 @@ Cada regla se refuerza en el dominio y, cuando aplica, con constraints de Postgr
 | R-09 | Un asiento solo puede revertirse una vez. | `UNIQUE (tenant_id, reverses_entry_id)` parcial. |
 | R-10 | No se cambia `type` ni se reasigna el `tenant_id` de una cuenta con movimientos contabilizados. | Dominio + constraint. |
 | R-11 | Todos los movimientos de un asiento pertenecen al mismo tenant que el asiento. | FK compuesta. |
-| R-12 | Toda operación recibe el contexto validado (`tenant_id`, `actor_id`) y filtra por él. | Caso de uso + RLS futura. |
+| R-12 | Toda operación recibe el contexto validado (`tenant_id`, `actor_id`) y filtra por él. | Caso de uso + RLS. |
 | R-13 | Los listados paginan en la consulta con un máximo de 5 elementos y orden estable. | Validación en backend. |
 
-Moneda: se asume una única moneda por tenant y asiento hasta que se decida lo contrario (Q-6). No se modela tipo de cambio en esta fase.
+Moneda: el contrato vigente usa únicamente USD con dos decimales; no hay multimoneda ni conversión de tipo de cambio.
 
 ## Contratos del módulo
 
@@ -109,7 +110,7 @@ Los contratos siguen `arquitectura.md`: el dominio no depende de Spring/JPA; `pr
 
 ### Puertos de entrada (`application/port/in`)
 
-Todos reciben un contexto validado `TenantContext(tenantId, actorId)` como primer parámetro. Su tipo concreto lo publicará `tenancy.api` (pendiente, Q-7); hasta entonces se documenta solo como valor de entrada.
+Todos los casos de uso reciben el contexto tenant/actor validado publicado por `tenancy.api`; las operaciones requieren `accounting:entry:read`, `accounting:entry:create` o `accounting:entry:reverse` según corresponda.
 
 | Puerto | Entrada | Salida | Errores de negocio |
 | --- | --- | --- | --- |
@@ -131,27 +132,27 @@ Todos reciben un contexto validado `TenantContext(tenantId, actorId)` como prime
 | --- | --- |
 | `AccountRepository` | Guardar y buscar cuentas por `(tenantId, id)` o `(tenantId, code)`; listar paginado en la consulta. |
 | `JournalEntryRepository` | Guardar el asiento con sus líneas como una unidad; buscar por `(tenantId, id)`; listar paginado. |
-| `EntryNumberGenerator` | Asignar el siguiente número correlativo por tenant dentro de la transacción (Q-4). |
+| `EntryNumberGenerator` | No existe en el contrato de producto; se usa el UUID estable `saleId` y la clave idempotente `(tenant_id, sale_id)`. |
 | `Clock` | Fuente de tiempo para `posted_at` y auditoría, para poder probar con tiempo fijo. |
 
 Todos los métodos de repositorio reciben `tenantId` de forma explícita.
 
 ### Contrato público (`accounting.api`)
 
-**Sin contrato público por ahora.** `arquitectura.md` indica que las integraciones de `accounting` con otros módulos se acuerdan en sus tareas y que, hasta entonces, permanece aislado. No se publican eventos ni interfaces en `api` hasta que se defina qué módulo consume qué (Q-8). Una integración futura típica (por ejemplo, que `pos` registre ventas) debería publicarse aquí, definida por `accounting`, y acordarse en las tareas de ambas features.
+El contrato público implementado es `AccountingEntries`. POS invoca `recordSale` dentro de la transacción compartida de Inventory/POS/Accounting; el asiento derivado de una venta se persiste de forma idempotente. No se publican eventos en esta integración.
 
 ### Límite transaccional
 
 - `PostEntryUseCase`, `ReverseEntryUseCase` y `CreateDraftEntryUseCase` ejecutan en una sola transacción: validar, asignar número, guardar asiento y líneas; sin escrituras parciales.
 - Contabilizar y revertir deben ser seguros ante concurrencia: dos solicitudes sobre el mismo asiento no pueden producir dos reversas (R-09) ni contabilizar dos veces.
 
-## Persistencia (resumen para la implementación posterior)
+## Persistencia del diseño inicial
 
-Cumple `orm-code-first.md`: entidades JPA solo en `infrastructure/persistence`, UUID como PK, enums como texto, `NUMERIC` para importes, migración Flyway por cambio de esquema (por ejemplo `V<fecha>_001__accounting_create_accounts.sql`), `tenant_id NOT NULL`, claves únicas y FK compuestas con `tenant_id`, y RLS según `multitenancy.md`. Índices y retención: Q-9.
+Esta descripción corresponde al modelo exploratorio anterior y no documenta el esquema actual ni su estado de implementación. Para el contrato vigente de Accounting, consultar [`tasks/ACC-002.md`](tasks/ACC-002.md) y el código del módulo.
 
-## Plan de pruebas unitarias iniciales
+## Plan de pruebas unitarias del diseño inicial
 
-Pruebas del dominio y de los casos de uso con puertos simulados, sin base de datos ni Spring. Las implementa y ejecuta quien corresponda según `testing.md` una vez exista el código.
+Los escenarios siguientes corresponden al modelo exploratorio sustituido; no son criterios pendientes de implementación ni describen las pruebas actuales del producto. Las verificaciones vigentes se rigen por las tareas de aceptación y `testing.md`.
 
 | ID | Escenario | Resultado esperado | Regla |
 | --- | --- | --- | --- |
@@ -176,19 +177,21 @@ Pruebas del dominio y de los casos de uso con puertos simulados, sin base de dat
 
 Cobertura objetivo: la política de `docs/quality.md` (cobertura diferencial mínima del 80% en PR hacia `develop`). Las pruebas de integración (constraints, FK compuestas, concurrencia sobre reversa, RLS) y de aislamiento tenant quedan para la implementación y las ejecuta Jennifer con los criterios que defina Jefferson.
 
-## Preguntas abiertas para Jefferson
+## Resolución de preguntas de diseño inicial
 
-| ID | Pregunta |
+Las preguntas de la primera versión del diseño quedaron resueltas por el contrato de ACC-002 y la implementación existente; no bloquean el producto:
+
+| Referencia | Resolución vigente |
 | --- | --- |
-| Q-1 | ¿Precisión y escala monetaria (`NUMERIC(p, s)`) y política de redondeo? |
-| Q-2 | ¿Formato del código de cuenta (longitud, numérico/alfanumérico, separadores)? |
-| Q-3 | ¿El plan de cuentas es jerárquico (`parent_id`) o plano? ¿Se incluye un plan base por defecto al crear un tenant? |
-| Q-4 | ¿Formato de `entry_number` (por tenant, por año)? ¿Se aceptan huecos de numeración? |
-| Q-5 | ¿Existen períodos contables con cierre? ¿Se permiten asientos con fecha en períodos cerrados? |
-| Q-6 | ¿Una sola moneda por tenant en el MVP o multimoneda? |
-| Q-7 | ¿Qué tipo publicará `tenancy.api` para el contexto validado, y qué permisos se exigen (por ejemplo para contabilizar o revertir)? |
-| Q-8 | ¿Qué módulos generarán asientos (por ejemplo `pos`) y mediante interfaz o evento? ¿Los asientos automáticos nacen directamente `POSTED`? |
-| Q-9 | ¿Retención de datos contables e índices requeridos según consultas reales? |
-| Q-10 | ¿Se confirman las propuestas P-1 a P-4 (tipos de cuenta, cuentas imputables, ciclo de vida del asiento y modelo `side` + `amount`)? |
+| Q-1 | `BigDecimal`/`NUMERIC` con escala de dos decimales, en USD; no se usa `float` ni `double`. |
+| Q-2 | No hay códigos contables configurables por tenant; se usan las cuentas fijas Caja/Bancos, Ventas e Impuestos por pagar. |
+| Q-3 | No existe plan jerárquico ni plan de cuentas configurable; el producto usa las cuentas fijas aprobadas. |
+| Q-4 | No hay `entry_number` ni secuencia con huecos; el `saleId` UUID identifica la venta y la idempotencia es `(tenant_id, sale_id)`. |
+| Q-5 | No se modelan períodos contables cerrables en el alcance actual; la fecha expuesta es `createdAt` UTC. |
+| Q-6 | Solo USD; no hay multimoneda ni conversión de tipo de cambio. |
+| Q-7 | Se usa el contexto validado publicado por `tenancy.api`; permisos `accounting:entry:read`, `accounting:entry:create` y `accounting:entry:reverse`. |
+| Q-8 | POS es el único productor de asientos de venta y llama a `AccountingEntries.recordSale` dentro de la transacción compartida; la venta aceptada crea directamente el asiento contabilizado. |
+| Q-9 | Los asientos no se purgan automáticamente. Los índices se basan en los filtros/paginación implementados; no se inventa una política de borrado o retención automática. |
+| Q-10 | Las propuestas genéricas de cuenta jerárquica y configuración por tenant quedan sustituidas por el modelo fijo y los estados implementados en ACC-002. |
 
-Hasta resolver estas preguntas, la implementación (entidades, migraciones, casos de uso) no debe iniciar.
+Para cualquier expansión futura (multimoneda, períodos cerrados, plan de cuentas configurable o retención legal diferenciada), se requiere una tarea nueva; ninguna es necesaria para cerrar las decisiones del producto actual.
