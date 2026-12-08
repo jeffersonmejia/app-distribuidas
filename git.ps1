@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
-Clear-Host
+# Los agentes ejecutan el script sin consola interactiva, donde Clear-Host falla.
+if (-not [Console]::IsOutputRedirected) {
+    try { Clear-Host } catch { }
+}
 
 $PersonalBranches = @('Bruce', 'Dayanara', 'Esteban', 'Jefferson', 'Jennifer', 'Sahid')
 
