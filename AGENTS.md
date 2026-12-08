@@ -131,7 +131,7 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 | :--- | :--- | :--- | :--- | :--- |
 | **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` | `cargo install ripgrep` |
 | **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` | `cargo install fd-find` |
-| **ast-grep** | `sg` | `sg --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
+| **ast-grep** | `ast-grep` | `ast-grep --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
 | **rtk** | `rtk` | `rtk --version` | *No disponible en winget* | `cargo install rtk` |
 | **yek** | `yek` | `yek --version` | *No disponible en winget* | `cargo install yek` |
 
@@ -142,7 +142,7 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 #### Evitar PowerShell innecesario
 
 - **Prioridad MCP:** Si tienes acceso a herramientas MCP nativas de lectura/edición de archivos (como `rust-mcp-filesystem`), úsalas siempre antes de invocar comandos de shell.
-- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios y runtimes directamente (`git`, `rg`, `fd`, `sg`, `node`, `python`, `dotnet`, `go`, `cargo`, etc.).
+- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios y runtimes directamente (`git`, `rg`, `fd`, `ast-grep`, `node`, `python`, `dotnet`, `go`, `cargo`, etc.).
 
 #### Búsqueda de texto y archivos
 
@@ -153,8 +153,8 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 
 #### Refactorización y análisis estructural
 
-- **Usa `ast-grep` (`sg`)** cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos. Soporta Python, JS/TS, C#, Java, Go, Rust, C++, etc.
-  - *Ejemplo:* `sg -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)'`
+- **Usa `ast-grep`** (no el alias `sg`, que está obsoleto) cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos. Soporta Python, JS/TS, C#, Java, Go, Rust, C++, etc.
+  - *Ejemplo:* `ast-grep -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)'`
 
 ### 3. Optimización estricta de tokens y contexto
 
@@ -162,7 +162,7 @@ Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herram
 - **Empaquetado inteligente (`yek`):** Si necesitas contexto global de varios módulos a la vez, usa `yek` (si está instalado) para serializar solo los archivos relevantes respetando `.gitignore`.
 - **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
 - **Solo firmas/estructuras primero:** Al explorar un archivo nuevo, extrae primero las definiciones de clases, funciones o rutas con `rg` antes de leer la implementación interna completa.
-- **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa `apply_patch`, herramientas de reemplazo parcial o `ast-grep` (`sg`), y revisa después el diff para confirmar que solo cambiaste los archivos necesarios.
+- **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa `apply_patch`, herramientas de reemplazo parcial o `ast-grep`, y revisa después el diff para confirmar que solo cambiaste los archivos necesarios.
 - **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`).
 - **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `poetry.lock`), carpetas de dependencias/build (`node_modules/`, `target/`, `dist/`, `build/`, `.venv/`, `bin/`, `obj/`) ni archivos minificados.
 
