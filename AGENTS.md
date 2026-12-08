@@ -65,7 +65,6 @@ Antes de diseñar, revisar o modificar código, consultas, datos, APIs o tareas 
 - Toda tabla con datos de negocio de un tenant debe incluir `tenant_id NOT NULL`. Filtra todas sus lecturas y escrituras por el tenant validado y protege las relaciones y claves únicas para impedir referencias o colisiones entre tenants. Las excepciones globales deben estar identificadas y justificadas en la documentación.
 - Cuando se implemente RLS, las políticas deben fallar cerradas, cubrir lectura y escritura con `USING` y `WITH CHECK` según corresponda y aplicarse con un rol de runtime que no sea superusuario, propietario privilegiado ni tenga `BYPASSRLS`. No desactives ni omitas RLS para solucionar errores de autorización.
 - Si se usa `app.tenant_id` en PostgreSQL, establécelo solo dentro de la transacción después de validar la membresía; nunca lo establezcas a nivel de sesión ni lo aceptes directamente del cliente.
-- Mantén límites transaccionales explícitos para operaciones tenant-scoped y preserva atomicidad, consistencia, aislamiento y durabilidad.
 - La arquitectura está definida, pero autenticación, autorización ejecutable, propagación de contexto, columnas `tenant_id`, políticas RLS y pruebas de aplicación siguen pendientes de implementación. No afirmes que el aislamiento ya existe ni lo implementes durante una tarea de scaffolding que lo prohíba.
 - Si una tarea no especifica cómo respeta este modelo o plantea una excepción, no inventes una política ni debilites el aislamiento: registra la duda, marca la tarea como `Blocked` en GitHub Projects cuando corresponda y consulta a Jefferson antes de continuar.
 
@@ -75,17 +74,10 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 
 - El enfoque del proyecto es **Code First obligatorio**: define y mantiene el modelo persistente en el código JPA/Hibernate de cada feature; crea o actualiza la base mediante migraciones Flyway revisadas. No adoptes Database First ni generes entidades desde una base de datos existente como fuente del modelo.
 - Si el esquema existente y las entidades JPA discrepan, no cambies entidades para imitar silenciosamente la base ni alteres una migración aplicada: identifica la discrepancia, prepara una migración correctiva compatible y consulta a Jefferson si afecta reglas de negocio o datos.
-
 - Mantén entidades JPA y adaptadores en `infrastructure/persistence`; el dominio y las APIs no dependen de JPA ni exponen entidades persistentes.
 - Cada cambio de esquema debe incluir una migración Flyway versionada y coordinada con la feature propietaria. Hibernate valida el esquema; no uses `ddl-auto=update`, `create` ni `create-drop` en bases persistentes/compartidas.
 - Usa UUID para las entidades persistentes, constraints en PostgreSQL para invariantes, enums como texto, `BigDecimal` para dinero y convenciones de auditoría/borrado lógico de `docs/orm-code-first.md`.
-- Toda tabla de negocio tenant-scoped conserva `tenant_id NOT NULL`, constraints tenant-scoped y las reglas de contexto/RLS de la política multitenant.
 - No inventes precision monetaria, claves naturales, índices ni política de retención para una feature: consúltalo con Jefferson antes de implementar. No modifiques una migración ya aplicada en un entorno compartido.
-
-## Herramientas y cambios
-
-- Usa `rg`/ripgrep para buscar texto y archivos. Si no está instalado, instala ripgrep con el gestor de paquetes disponible antes de continuar.
-- Para modificaciones puntuales, usa `apply_patch`. Después revisa el diff y confirma que solo cambiaste los archivos necesarios.
 
 ## Observabilidad local del ERP-CRM
 
@@ -108,22 +100,13 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Limita cada página a un máximo de 5 elementos. Valida el límite en el backend y pagina en la consulta a la base de datos; no cargues todo el conjunto para paginarlo en memoria. Usa orden estable.
 - Considera pruebas de rendimiento parte del ciclo de desarrollo. Mide con datos y carga representativos, identifica cuellos de botella con perfiles y planes de consulta, compara alternativas y elige la solución con mejores resultados medidos. Evita optimizar por intuición.
 
-## Entrega
+## Entrega, commits y publicación
 
-- Resume qué cambió, qué verificaste y cualquier limitación relevante. Para tareas autorizadas que modifican archivos, prepara un commit Conventional Commit y publícalo en la rama personal existente de la persona responsable; no pidas otra confirmación para hacer ese paso. No hagas commits ni publiques cambios en tareas de solo lectura, cuando el solicitante pida explícitamente que no lo hagas o si la sincronización encuentra conflictos.
-
-## Commits y publicación
-
-- La configuración compartida y las dependencias de Commitlint están en la raíz: `commitlint.config.cjs` y `package.json`.
-- Usa Conventional Commits: `tipo(scope): descripción`, con tipo y scope en minúsculas; el scope es opcional. Los únicos tipos permitidos son `feat`, `fix`, `refactor`, `docs`, `chore` y `test`.
-- Usa `chore` para mantenimiento del repositorio y commits de promoción/integración generados por automatización; reserva `feat` para cambios funcionales.
-- Ejemplos válidos: `feat(crm): agrega clientes`, `fix: corrige cálculo`, `docs: actualiza guía`, `chore: integra Jefferson en develop`, `chore: promueve cambios de develop a main`.
-- Al terminar un cambio autorizado, prepara solo los archivos relacionados, revisa el contenido y crea el commit Conventional Commit correspondiente. Después publica los cambios en la rama personal existente de la persona responsable.
-- Si el solicitante pide validar commits para un PR, valida todos los commits contra su rama base (`develop` o `main`) con Commitlint.
-- Trabaja sobre la rama personal existente de la persona responsable: `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer` o `Sahid`. Para Jefferson, usa localmente `Jefferson`.
-- Los únicos nombres de rama permitidos son `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer`, `Sahid`, `develop` y `main`. No crees ramas alternativas, temporales, `codex/*`, `patch-*` ni ramas por tarea o Pull Request.
-- La automatización abre Pull Requests desde la misma rama personal hacia `develop`; nunca debe crear una rama intermedia.
-- No publiques ramas nuevas en GitHub. Publica cambios únicamente en la rama personal existente de la persona responsable; su autorización para la tarea incluye el commit y el push de ese trabajo, salvo que pida explícitamente no hacerlo.
+- Resume qué cambió, qué verificaste y cualquier limitación relevante.
+- Al terminar una tarea autorizada que modifica archivos, prepara solo los archivos relacionados, revisa el diff, crea un commit Conventional Commit por tema y publícalo en la rama personal existente de la persona responsable, sin pedir otra confirmación. No hagas commits ni push en tareas de solo lectura, si el solicitante pide no hacerlo o si la sincronización encuentra conflictos.
+- Usa Conventional Commits: `tipo(scope): descripción`, con tipo y scope en minúsculas; el scope es opcional. Los únicos tipos permitidos son `feat`, `fix`, `refactor`, `docs`, `chore` y `test`. Usa `chore` para mantenimiento y commits de promoción/integración automatizados; reserva `feat` para cambios funcionales. Ejemplos: `feat(crm): agrega clientes`, `fix: corrige cálculo`, `docs: actualiza guía`, `chore: integra Jefferson en develop`.
+- La configuración de Commitlint está en `commitlint.config.cjs` y `package.json` de la raíz. Si el solicitante pide validar commits para un PR, valídalos todos contra su rama base (`develop` o `main`).
+- Los únicos nombres de rama permitidos son `Bruce`, `Dayanara`, `Esteban`, `Jefferson`, `Jennifer`, `Sahid`, `develop` y `main`. No crees ni publiques ramas alternativas, temporales, `codex/*`, `patch-*` ni ramas por tarea o PR; la automatización abre los PR desde la misma rama personal hacia `develop`.
 
 ## Flujo de integración
 
@@ -132,7 +115,61 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Antes de otra tarea dentro de la misma sesión, revisa el estado y la rama, pero no repitas la sincronización automáticamente. Vuelve a sincronizar antes de editar solo si `develop` avanzó desde la última sincronización o si se reanuda el trabajo en una nueva sesión.
 - Si la sincronización presenta conflictos, detén la tarea antes de editar sus archivos y comunica qué archivos entraron en conflicto. No resuelvas esos conflictos sin instrucción del solicitante.
 - Si la sincronización inicial o requerida termina sin conflictos y el solicitante ya dio una tarea, continúa con ella sin pedir confirmación ni enviar un aviso intermedio. Si todavía no dio una tarea, infórmale que la rama quedó lista para trabajar.
-- Mantén los cambios de cada tema en commits separados y con Conventional Commits cuando se autoricen commits.
 - La integración de cambios a `develop` debe seguir el workflow autorizado y sus checks; no hagas push directo a `develop`.
-- Integra `develop` en `main` mediante un Pull Request con al menos una aprobación. `main` requiere revisión manual; no hagas push ni merge directo a esa rama.
+- Integra `develop` en `main` mediante un Pull Request con al menos una aprobación y siempre con merge commit, nunca squash: el squash rompe la ascendencia común y genera conflictos en cada promoción. No hagas push ni merge directo a `main`.
 - No cierres, fusiones ni modifiques PRs sin instrucción explícita del solicitante.
+
+## Entorno de desarrollo de alto rendimiento (agnóstico de lenguaje y Windows)
+
+Usa herramientas CLI nativas compiladas en Rust, independientemente del lenguaje del proyecto, para minimizar la latencia de ejecución en Windows, evitar la sobrecarga de iniciar instancias pesadas de PowerShell, reducir drásticamente el consumo de tokens y mejorar la precisión al leer, buscar y refactorizar código en **cualquier lenguaje**.
+
+### 1. Verificación e instalación de herramientas
+
+Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herramientas están disponibles en el `PATH`. Si alguna falta y necesitas usarla, instálala automáticamente usando `winget` (preferido en Windows por velocidad al descargar binarios precompilados) o `cargo install` como alternativa.
+
+| Herramienta | Comando | Comprobación | Instalación rápida (`winget`) | Alternativa (`cargo`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` | `cargo install ripgrep` |
+| **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` | `cargo install fd-find` |
+| **ast-grep** | `sg` | `sg --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
+| **rtk** | `rtk` | `rtk --version` | *No disponible en winget* | `cargo install rtk` |
+| **yek** | `yek` | `yek --version` | *No disponible en winget* | `cargo install yek` |
+
+> **Nota para el agente:** Si una herramienta no está instalada y la instalación falla o requiere permisos de administrador, continúa usando las herramientas nativas del entorno (MCP de archivos o comandos estándar) sin detener el flujo de trabajo.
+
+### 2. Reglas de ejecución y preferencia de herramientas
+
+#### Evitar PowerShell innecesario
+
+- **Prioridad MCP:** Si tienes acceso a herramientas MCP nativas de lectura/edición de archivos (como `rust-mcp-filesystem`), úsalas siempre antes de invocar comandos de shell.
+- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios y runtimes directamente (`git`, `rg`, `fd`, `sg`, `node`, `python`, `dotnet`, `go`, `cargo`, etc.).
+
+#### Búsqueda de texto y archivos
+
+- **SIEMPRE usa `rg` (ripgrep)** en lugar de `Select-String`, `findstr` o `grep`.
+  - *Ejemplo:* `rg "nombre_funcion"` (soporta filtros por lenguaje como `-t py`, `-t ts`, `-t cs`, `-t go`, `-t rust`).
+- **SIEMPRE usa `fd`** en lugar de `Get-ChildItem -Recurse` o `dir /s`.
+  - *Ejemplo:* `fd -e ts -e tsx` (busca archivos por extensión ignorando `node_modules/`, `.git/`, `target/`, `venv/`, etc.).
+
+#### Refactorización y análisis estructural
+
+- **Usa `ast-grep` (`sg`)** cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos. Soporta Python, JS/TS, C#, Java, Go, Rust, C++, etc.
+  - *Ejemplo:* `sg -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)'`
+
+### 3. Optimización estricta de tokens y contexto
+
+- **Compresión de terminal (`rtk`):** Usa `rtk` (si está instalado) como prefijo para comandos con salidas largas (`rtk git diff`, `rtk git status`, suites de pruebas o logs de compilación) para filtrar ruido y mantener limpio el contexto.
+- **Empaquetado inteligente (`yek`):** Si necesitas contexto global de varios módulos a la vez, usa `yek` (si está instalado) para serializar solo los archivos relevantes respetando `.gitignore`.
+- **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
+- **Solo firmas/estructuras primero:** Al explorar un archivo nuevo, extrae primero las definiciones de clases, funciones o rutas con `rg` antes de leer la implementación interna completa.
+- **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa `apply_patch`, herramientas de reemplazo parcial o `ast-grep` (`sg`), y revisa después el diff para confirmar que solo cambiaste los archivos necesarios.
+- **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`).
+- **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `poetry.lock`), carpetas de dependencias/build (`node_modules/`, `target/`, `dist/`, `build/`, `.venv/`, `bin/`, `obj/`) ni archivos minificados.
+
+### 4. Flujo de verificación de código (calidad)
+
+Después de realizar cambios, detecta el stack del proyecto (`package.json`, `pyproject.toml`, `Cargo.toml`, `*.csproj`, `go.mod`, etc.) y ejecuta sus verificaciones nativas antes de dar por terminada la tarea:
+
+1. **Formateo y linter:** Ejecuta el formateador/linter propio del proyecto (ej. `npm run lint`, `ruff check`, `dotnet format`, `cargo clippy`).
+2. **Compilación / chequeo de tipos:** Verifica que no haya errores de tipos o compilación (ej. `tsc --noEmit`, `mypy`, `dotnet build`, `cargo check`).
+3. **Pruebas:** Ejecuta solo los tests afectados usando `rtk` como prefijo si la salida es extensa.
