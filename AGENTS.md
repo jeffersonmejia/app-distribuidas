@@ -36,7 +36,7 @@ Jefferson es responsable de definir el alcance y los criterios de aceptación. E
 - Antes de iniciar una tarea, revisa GitHub Projects y las tareas relacionadas para detectar dependencias o trabajo concurrente sobre la misma feature.
 - Si dos tareas chocan o requieren modificar el mismo alcance de una feature, no implementes ambas en paralelo. Marca como `Blocked` en GitHub Projects la tarea que debe esperar, indica cuál trabajo la bloquea y quién debe completarlo. Reanúdala cuando se resuelva el conflicto.
 - No marques tareas bloqueadas por una duda de diseño como listas para ejecución; consulta a Jefferson y actualiza el alcance primero.
-- Jennifer ejecuta las pruebas unitarias, de integración y de rendimiento con k6 que correspondan a las features implementadas, siguiendo criterios y umbrales definidos por Jefferson. No se crean pruebas de aplicación durante el scaffolding inicial prohibido por `requerimientos_iniciales.md`.
+- Jennifer ejecuta las pruebas unitarias, de integración y de rendimiento con k6 que correspondan a las features implementadas, siguiendo criterios y umbrales definidos por Jefferson.
 - El bloqueo de pruebas de integración o rendimiento por dependencias no impide asignar a Jennifer revisiones independientes de código ya implementado. Puede ejecutar análisis estático/SonarQube Community local, revisar hallazgos y reportar evidencia y recomendaciones al responsable de la feature, sin modificar código ajeno ni cambiar criterios de aceptación. Estas revisiones no se bloquean ni hacen gate de PR por SonarQube.
 - En QA-005, Jennifer usa SonarQube para revisar el código de forma continua y ayudar a corregir hallazgos mientras avanza el desarrollo. Registra evidencia en `docs/quality-templates/formato_sonar_qube.docx`, prepara un PDF breve con imagen, descripción, prioridad y responsable, y avisa por el grupo de WhatsApp del proyecto mencionando al responsable y pidiendo atención pronta según prioridad. Prioriza P0 los riesgos de seguridad, exposición de datos o aislamiento tenant; P1 los defectos críticos/altos en flujos principales; P2 los defectos relevantes; P3 los hallazgos menores. No incluyas secretos ni datos reales de clientes/tenants en evidencia. SonarQube ayuda a corregir sobre la marcha, no es un gate de PR.
 - QA-006 incorpora Playwright en `frontend/e2e/` para verificar recorridos de usuario contra backend local y datos sintéticos aislados. Al inicio, Jennifer ejecuta estos E2E manualmente/localmente; no son un check requerido de CI ni gate de PR. Cuando los flujos y el entorno local se estabilicen, recuerda a Jefferson revisar si conviene añadir Playwright como un check adicional no bloqueante de CI. Cambiarlo a requerido necesita una decisión explícita de Jefferson y una verificación del entorno/criterios.
@@ -46,9 +46,7 @@ Jefferson es responsable de definir el alcance y los criterios de aceptación. E
 - Antes de configurar, ejecutar, revisar o aceptar análisis estático, cobertura o Quality Gates, lee y aplica `docs/quality.md`.
 - El criterio aprobado para Pull Requests nuevos hacia `develop` es cobertura diferencial mínima del 80%, análisis CodeQL con cero alertas de seguridad High/Critical y cero alertas generales Error; los hallazgos de seguridad deben revisarse manualmente.
 - SonarQube Community es opcional para análisis local y no participa en el gate de PR. No contratar ni requerir ediciones o servicios de pago para esta política.
-- El workflow y la cobertura diferencial están en `.github/workflows/quality-gate.yml`, `backend/pom.xml` y `frontend/package.json`. Esto prepara los checks, pero no prueba que el bloqueo de merges esté activo.
-- No afirmes que el gate bloquea merges hasta verificar un análisis CodeQL exitoso y los checks/severidades requeridos en el ruleset de `develop`.
-- El scaffolding inicial excluido por `requerimientos_iniciales.md` no incluye estos controles; su configuración se hace únicamente en una tarea posterior autorizada y con umbrales definidos.
+- El workflow y la cobertura diferencial están en `.github/workflows/quality-gate.yml`, `backend/pom.xml` y `frontend/package.json`. El ruleset `Protect develop` exige esos checks y el umbral de CodeQL; si cambias el workflow o los nombres de los checks, verifica que el ruleset siga coincidiendo antes de afirmar que el gate bloquea merges.
 
 ## Seguridad
 
@@ -65,7 +63,7 @@ Antes de diseñar, revisar o modificar código, consultas, datos, APIs o tareas 
 - Toda tabla con datos de negocio de un tenant debe incluir `tenant_id NOT NULL`. Filtra todas sus lecturas y escrituras por el tenant validado y protege las relaciones y claves únicas para impedir referencias o colisiones entre tenants. Las excepciones globales deben estar identificadas y justificadas en la documentación.
 - Cuando se implemente RLS, las políticas deben fallar cerradas, cubrir lectura y escritura con `USING` y `WITH CHECK` según corresponda y aplicarse con un rol de runtime que no sea superusuario, propietario privilegiado ni tenga `BYPASSRLS`. No desactives ni omitas RLS para solucionar errores de autorización.
 - Si se usa `app.tenant_id` en PostgreSQL, establécelo solo dentro de la transacción después de validar la membresía; nunca lo establezcas a nivel de sesión ni lo aceptes directamente del cliente.
-- La arquitectura está definida, pero autenticación, autorización ejecutable, propagación de contexto, columnas `tenant_id`, políticas RLS y pruebas de aplicación siguen pendientes de implementación. No afirmes que el aislamiento ya existe ni lo implementes durante una tarea de scaffolding que lo prohíba.
+- La base multitenant ya existe: `identity` gestiona la autenticación, `tenancy` valida membresías (`TenantContext`, `TenantAccessService`) y las migraciones Flyway definen `tenant_id` y políticas RLS. Reutilízala en cada feature nueva en lugar de crear mecanismos paralelos, y no afirmes que una feature está aislada sin comprobar su filtro, su política RLS y sus pruebas.
 - Si una tarea no especifica cómo respeta este modelo o plantea una excepción, no inventes una política ni debilites el aislamiento: registra la duda, marca la tarea como `Blocked` en GitHub Projects cuando corresponda y consulta a Jefferson antes de continuar.
 
 ## Persistencia ORM Code First obligatoria
@@ -119,57 +117,37 @@ Antes de diseñar o modificar entidades, repositorios, relaciones o esquema de b
 - Integra `develop` en `main` mediante un Pull Request con al menos una aprobación y siempre con merge commit, nunca squash: el squash rompe la ascendencia común y genera conflictos en cada promoción. No hagas push ni merge directo a `main`.
 - No cierres, fusiones ni modifiques PRs sin instrucción explícita del solicitante.
 
-## Entorno de desarrollo de alto rendimiento (agnóstico de lenguaje y Windows)
+## Herramientas y uso de contexto
 
-Usa herramientas CLI nativas compiladas en Rust, independientemente del lenguaje del proyecto, para minimizar la latencia de ejecución en Windows, evitar la sobrecarga de iniciar instancias pesadas de PowerShell, reducir drásticamente el consumo de tokens y mejorar la precisión al leer, buscar y refactorizar código en **cualquier lenguaje**.
+Usa herramientas CLI nativas compiladas en Rust, independientemente del lenguaje del proyecto, para buscar y refactorizar con menos latencia en Windows y menos consumo de tokens.
 
-### 1. Verificación e instalación de herramientas
+### 1. Herramientas
 
-Antes de realizar búsquedas masivas o refactorizaciones, verifica si las herramientas están disponibles en el `PATH`. Si alguna falta y necesitas usarla, instálala automáticamente usando `winget` (preferido en Windows por velocidad al descargar binarios precompilados) o `cargo install` como alternativa.
+| Herramienta | Comando | Comprobación | Instalación (`winget`) |
+| :--- | :--- | :--- | :--- |
+| **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` |
+| **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` |
+| **ast-grep** | `ast-grep` | `ast-grep --version` | `winget install ast-grep.ast-grep` |
 
-| Herramienta | Comando | Comprobación | Instalación rápida (`winget`) | Alternativa (`cargo`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **ripgrep** | `rg` | `rg --version` | `winget install BurntSushi.ripgrep.MSVC` | `cargo install ripgrep` |
-| **fd** | `fd` | `fd --version` | `winget install sharkdp.fd` | `cargo install fd-find` |
-| **ast-grep** | `ast-grep` | `ast-grep --version` | `winget install ast-grep.ast-grep` | `cargo install ast-grep` |
-| **rtk** | `rtk` | `rtk --version` | *No disponible en winget* | `cargo install rtk` |
-| **yek** | `yek` | `yek --version` | *No disponible en winget* | `cargo install yek` |
+Si falta una herramienta, pide autorización antes de instalarla. Si no se autoriza o la instalación falla, continúa con las herramientas disponibles sin detener el trabajo.
 
-> **Nota para el agente:** Si una herramienta no está instalada y la instalación falla o requiere permisos de administrador, continúa usando las herramientas nativas del entorno (MCP de archivos o comandos estándar) sin detener el flujo de trabajo.
+### 2. Preferencia de herramientas
 
-### 2. Reglas de ejecución y preferencia de herramientas
+- **Orden de preferencia:** usa primero las herramientas propias del agente para leer, buscar y editar archivos (por ejemplo, las de Claude Code o `apply_patch` en Codex). Cuando necesites el shell, usa `rg` para texto, `fd` para archivos y `ast-grep` para patrones estructurales, en lugar de `Select-String`, `findstr`, `grep`, `Get-ChildItem -Recurse` o `dir /s`.
+- **Comandos directos:** no envuelvas comandos simples en `powershell.exe -Command "..."`; ejecuta los binarios directamente (`git`, `rg`, `fd`, `ast-grep`, `mvn`, `npm`). Los scripts `.ps1` del repositorio, como `git.ps1` y los de observabilidad, son la excepción: ejecútalos como se indica en su sección.
+- **Refactorización estructural:** usa `ast-grep` (no el alias obsoleto `sg`) para cambios repetidos en varios archivos sin romper la sintaxis ni leer archivos completos. Ejemplo: `ast-grep -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)' -l java`.
 
-#### Evitar PowerShell innecesario
+### 3. Uso de contexto
 
-- **Prioridad MCP:** Si tienes acceso a herramientas MCP nativas de lectura/edición de archivos (como `rust-mcp-filesystem`), úsalas siempre antes de invocar comandos de shell.
-- **Comandos directos:** Evita envolver comandos simples en `powershell.exe -Command "..."`. Ejecuta los binarios y runtimes directamente (`git`, `rg`, `fd`, `ast-grep`, `node`, `python`, `dotnet`, `go`, `cargo`, etc.).
-
-#### Búsqueda de texto y archivos
-
-- **SIEMPRE usa `rg` (ripgrep)** en lugar de `Select-String`, `findstr` o `grep`.
-  - *Ejemplo:* `rg "nombre_funcion"` (soporta filtros por lenguaje como `-t py`, `-t ts`, `-t cs`, `-t go`, `-t rust`).
-- **SIEMPRE usa `fd`** en lugar de `Get-ChildItem -Recurse` o `dir /s`.
-  - *Ejemplo:* `fd -e ts -e tsx` (busca archivos por extensión ignorando `node_modules/`, `.git/`, `target/`, `venv/`, etc.).
-
-#### Refactorización y análisis estructural
-
-- **Usa `ast-grep`** (no el alias `sg`, que está obsoleto) cuando necesites buscar patrones de código complejos o hacer reemplazos estructurales seguros en múltiples archivos sin romper sintaxis ni tener que leer archivos completos. Soporta Python, JS/TS, C#, Java, Go, Rust, C++, etc.
-  - *Ejemplo:* `ast-grep -p 'oldFunc($$$ARGS)' -r 'newFunc($$$ARGS)'`
-
-### 3. Optimización estricta de tokens y contexto
-
-- **Compresión de terminal (`rtk`):** Usa `rtk` (si está instalado) como prefijo para comandos con salidas largas (`rtk git diff`, `rtk git status`, suites de pruebas o logs de compilación) para filtrar ruido y mantener limpio el contexto.
-- **Empaquetado inteligente (`yek`):** Si necesitas contexto global de varios módulos a la vez, usa `yek` (si está instalado) para serializar solo los archivos relevantes respetando `.gitignore`.
 - **Lectura parcial obligatoria:** Nunca leas archivos completos mayores a 250 líneas de golpe. Usa `rg -n` para localizar la línea exacta y lee solo el rango necesario (ej. ±40 líneas).
 - **Solo firmas/estructuras primero:** Al explorar un archivo nuevo, extrae primero las definiciones de clases, funciones o rutas con `rg` antes de leer la implementación interna completa.
 - **Edición quirúrgica (diffs):** Nunca reescribas un archivo entero para cambiar unas pocas líneas. Usa `apply_patch`, herramientas de reemplazo parcial o `ast-grep`, y revisa después el diff para confirmar que solo cambiaste los archivos necesarios.
 - **Salidas de consola limitadas:** Acota siempre las búsquedas y logs (ej. `rg -m 20`, `git log -n 5`).
-- **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `poetry.lock`), carpetas de dependencias/build (`node_modules/`, `target/`, `dist/`, `build/`, `.venv/`, `bin/`, `obj/`) ni archivos minificados.
+- **Ignorar ruido:** Nunca leas archivos lock (`package-lock.json`), carpetas de dependencias o build (`node_modules/`, `target/`, `dist/`) ni archivos minificados.
 
-### 4. Flujo de verificación de código (calidad)
+### 4. Verificación antes de terminar
 
-Después de realizar cambios, detecta el stack del proyecto (`package.json`, `pyproject.toml`, `Cargo.toml`, `*.csproj`, `go.mod`, etc.) y ejecuta sus verificaciones nativas antes de dar por terminada la tarea:
+Ejecuta las mismas verificaciones que CI (`.github/workflows/quality-gate.yml`) en la parte que cambiaste:
 
-1. **Formateo y linter:** Ejecuta el formateador/linter propio del proyecto (ej. `npm run lint`, `ruff check`, `dotnet format`, `cargo clippy`).
-2. **Compilación / chequeo de tipos:** Verifica que no haya errores de tipos o compilación (ej. `tsc --noEmit`, `mypy`, `dotnet build`, `cargo check`).
-3. **Pruebas:** Ejecuta solo los tests afectados usando `rtk` como prefijo si la salida es extensa.
+- **Backend:** `mvn --batch-mode -f backend/pom.xml test`. Para una prueba puntual, `-Dtest=NombreDeLaPrueba`.
+- **Frontend** (desde `frontend/`): `npm run lint`, `npm run build` (incluye el chequeo de tipos con `tsc`) y `npm run test`.
