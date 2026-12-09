@@ -80,7 +80,8 @@
   --radius-pill: calc(var(--radius-base) * 999);
 
   /* Layout dimensions */
-  --sidebar-width: 5rem;
+  --sidebar-width: 4.625rem;
+  --topbar-height: 3.75rem;
 
   --font-sans: 'Urbanist Variable', Urbanist, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
