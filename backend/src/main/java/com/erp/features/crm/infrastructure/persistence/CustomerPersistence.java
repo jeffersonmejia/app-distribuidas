@@ -7,6 +7,7 @@ import com.erp.features.crm.application.CustomerException;
 import com.erp.features.crm.application.CustomerStore;
 import com.erp.features.crm.domain.model.Customer;
 import com.erp.features.crm.domain.model.CustomerStatus;
+import com.erp.shared.infrastructure.SearchPattern;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
@@ -50,7 +51,8 @@ public class CustomerPersistence implements CustomerStore {
         }
     }
     @Override public Page search(UUID tenantId, String search, CustomerStatus status, int page, int size) {
-        var result = repository.search(tenantId, status, search, PageRequest.of(page, size));
+        //SOLID: SRP - NORMALIZA LA BÚSQUEDA PARA EVITAR PARÁMETROS NULOS EN LA CONSULTA.
+        var result = repository.search(tenantId, status, SearchPattern.like(search), PageRequest.of(page, size));
         return new Page(result.getContent().stream().map(CustomerEntity::toDomain).toList(), result.hasNext());
     }
     @Override public List<Customer> findActive(UUID tenantId, List<UUID> ids) {
