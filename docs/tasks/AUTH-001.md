@@ -1,4 +1,4 @@
-# AUTH-001 — Acordar autenticación y permisos del MVP
+# AUTH-001 — Acordar autenticación y permisos del producto
 
 Issue: [#26](https://github.com/jeffersonmejia/app-distribuidas/issues/26) · Responsable: @jeffersonmejia · Área: Multitenancy
 
