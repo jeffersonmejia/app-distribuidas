@@ -2,7 +2,7 @@
 
 ## Decisión y alcance
 
-El MVP usa una única base PostgreSQL compartida y un esquema compartido. Cada fila de negocio propiedad de un cliente pertenece a exactamente un tenant mediante `tenant_id`. La autorización del backend es obligatoria; PostgreSQL RLS añade una segunda barrera para el acceso a filas.
+El producto usa una única base PostgreSQL compartida y un esquema compartido. Cada fila de negocio propiedad de un cliente pertenece a exactamente un tenant mediante `tenant_id`. La autorización del backend es obligatoria; PostgreSQL RLS añade una segunda barrera para el acceso a filas.
 
 Este documento define el diseño y las reglas implementadas por AUTH-001/AUTH-002 y TEN-001. La API usa el contrato JWT documentado en [Autenticación](autenticacion.md).
 
