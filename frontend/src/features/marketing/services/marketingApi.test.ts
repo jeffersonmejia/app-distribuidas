@@ -74,13 +74,48 @@ describe('MarketingApiRepository (HTTP con fetch simulado)', () => {
   })
 
   it('mapea errores HTTP (400, 401, 403, 404, 409, 500) y red a mensajes seguros sin trazas del servidor', async () => {
-    const cases: Array<{ status: number; body: unknown; expectedKind: MarketingApiError['kind'] }> = [
-      { status: 400, body: { code: 'INVALID_REQUEST', detail: 'Spring BindException stack' }, expectedKind: 'validation' },
-      { status: 401, body: { message: 'Unauthorized JWT expired' }, expectedKind: 'unknown' },
-      { status: 403, body: { message: 'Forbidden missing mkt:send' }, expectedKind: 'unknown' },
-      { status: 404, body: { code: 'CAMPAIGN_NOT_FOUND', sql: 'SELECT * FROM campaigns' }, expectedKind: 'not_found' },
-      { status: 409, body: { code: 'DAILY_LIMIT_REACHED', detail: 'smtp_quota_exceeded_trace' }, expectedKind: 'conflict' },
-      { status: 500, body: { message: 'MailSendException: smtp.gmail.com auth failed' }, expectedKind: 'unknown' },
+    const cases: Array<{
+      status: number
+      body: unknown
+      expectedKind: MarketingApiError['kind']
+      expectedMessage: string
+    }> = [
+      {
+        status: 400,
+        body: { code: 'INVALID_REQUEST', detail: 'Spring BindException stack' },
+        expectedKind: 'validation',
+        expectedMessage: 'Revisa los datos ingresados.',
+      },
+      {
+        status: 401,
+        body: { message: 'Unauthorized JWT expired' },
+        expectedKind: 'unknown',
+        expectedMessage: 'No tienes una sesión o permiso válido.',
+      },
+      {
+        status: 403,
+        body: { message: 'Forbidden missing mkt:send' },
+        expectedKind: 'unknown',
+        expectedMessage: 'No tienes una sesión o permiso válido.',
+      },
+      {
+        status: 404,
+        body: { code: 'CAMPAIGN_NOT_FOUND', sql: 'SELECT * FROM campaigns' },
+        expectedKind: 'not_found',
+        expectedMessage: 'No se encontró el recurso de Marketing.',
+      },
+      {
+        status: 409,
+        body: { code: 'DAILY_LIMIT_REACHED', detail: 'smtp_quota_exceeded_trace' },
+        expectedKind: 'conflict',
+        expectedMessage: 'La operación entra en conflicto con el estado actual.',
+      },
+      {
+        status: 500,
+        body: { message: 'MailSendException: internal-provider auth failed' },
+        expectedKind: 'unknown',
+        expectedMessage: 'No se pudo completar la operación de Marketing.',
+      },
     ]
 
     for (const c of cases) {
@@ -89,17 +124,18 @@ describe('MarketingApiRepository (HTTP con fetch simulado)', () => {
         return (
           err instanceof MarketingApiError &&
           err.kind === c.expectedKind &&
-          !err.message.includes('MailSendException') &&
-          !err.message.includes('Spring BindException') &&
-          !err.message.includes('SELECT *') &&
-          !err.message.includes('smtp.gmail.com')
+          err.message === c.expectedMessage
         )
       })
     }
 
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
     await expect(repo.listCampaigns({}, 0)).rejects.toSatisfy((err: unknown) => {
-      return err instanceof MarketingApiError && err.kind === 'service_unavailable' && !err.message.includes('Failed to fetch')
+      return (
+        err instanceof MarketingApiError &&
+        err.kind === 'service_unavailable' &&
+        err.message === 'No se pudo conectar con Marketing.'
+      )
     })
   })
 })
