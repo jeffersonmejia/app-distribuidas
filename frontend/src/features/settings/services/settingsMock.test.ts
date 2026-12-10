@@ -71,6 +71,26 @@ describe('SettingsMockRepository', () => {
     expect(afterPacifico.ruc).toBe(beforePacifico.ruc)
   })
 
+  it('lista usuarios paginados máximo 5 con búsqueda, filtro de estado y aislamiento por tenant', async () => {
+    const p0 = await repo.listUsers({}, 0)
+    expect(p0.size).toBe(5)
+    expect(p0.items).toHaveLength(5)
+    expect(p0.hasNext).toBe(true)
+    expect(p0.total).toBe(12)
+
+    const inactive = await repo.listUsers({ status: 'INACTIVE' }, 0)
+    expect(inactive.items.every((u) => u.status === 'INACTIVE')).toBe(true)
+    expect(inactive.total).toBe(2)
+
+    const search = await repo.listUsers({ search: 'Contador' }, 0)
+    expect(search.items.some((u) => u.role.includes('Contador'))).toBe(true)
+
+    const pacificoRepo = new SettingsMockRepository('tnt-pacifico-002')
+    const pacificoUsers = await pacificoRepo.listUsers({}, 0)
+    expect(pacificoUsers.total).toBe(2)
+    expect(pacificoUsers.items.every((u) => u.id.startsWith('usr-pac-'))).toBe(true)
+  })
+
   it('devuelve error seguro cuando VITE_DATA_SOURCE=api', async () => {
     const original = import.meta.env.VITE_DATA_SOURCE
     import.meta.env.VITE_DATA_SOURCE = 'api'

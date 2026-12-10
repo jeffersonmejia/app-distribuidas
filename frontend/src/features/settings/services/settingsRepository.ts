@@ -1,6 +1,11 @@
 // SOLID: ISP — DEFINE LA INTERFAZ DEL REPOSITORIO Y ERRORES TIPADOS DE CONFIGURACIÓN.
 
-import type { OrganizationSettings, OrganizationSettingsInput } from '../types'
+import type {
+  OrganizationSettings,
+  OrganizationSettingsInput,
+  SettingsUserFilters,
+  SettingsUserPage,
+} from '../types'
 
 export type SettingsErrorKind =
   | 'validation'
@@ -24,4 +29,5 @@ export class SettingsApiError extends Error {
 export interface SettingsRepository {
   getOrganizationSettings(): Promise<OrganizationSettings>
   updateOrganizationSettings(input: OrganizationSettingsInput): Promise<OrganizationSettings>
+  listUsers(filters?: SettingsUserFilters, page?: number): Promise<SettingsUserPage>
 }

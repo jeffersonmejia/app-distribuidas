@@ -1,10 +1,17 @@
 // SOLID: SRP — IMPLEMENTA EL REPOSITORIO SIMULADO DE CONFIGURACIÓN AISLADO POR TENANT.
 
-import type { OrganizationSettings, OrganizationSettingsInput } from '../types'
+import type {
+  OrganizationSettings,
+  OrganizationSettingsInput,
+  SettingsUser,
+  SettingsUserFilters,
+  SettingsUserPage,
+} from '../types'
 import { SettingsApiError, type SettingsRepository } from './settingsRepository'
 import { MOCK_USER } from '../../identity/services/sessionMock'
 
 const DEFAULT_TENANT_ID = MOCK_USER.tenantId
+const PAGE_SIZE = 5
 const LATENCY_MS = 250
 
 const SEED_BY_TENANT: Record<string, OrganizationSettings> = {
@@ -35,6 +42,31 @@ const SEED_BY_TENANT: Record<string, OrganizationSettings> = {
     fiscalAddress: 'Av. Solano 4-55 y 12 de Abril, Cuenca, Azuay',
     taxEmail: 'contabilidad@austro.ficcion.test',
   },
+}
+
+const USERS_BY_TENANT: Record<string, SettingsUser[]> = {
+  'tnt-andina-001': [
+    { id: 'usr-and-01', fullName: 'Carlos Alberto Mendoza', email: 'carlos.mendoza@ficcion.test', role: 'Administrador Comercial', status: 'ACTIVE' },
+    { id: 'usr-and-02', fullName: 'Lucía del Carmen Viteri', email: 'lucia.viteri@ficcion.test', role: 'Contadora General', status: 'ACTIVE' },
+    { id: 'usr-and-03', fullName: 'Mateo Sebastián León', email: 'mateo.leon@ficcion.test', role: 'Vendedor POS', status: 'ACTIVE' },
+    { id: 'usr-and-04', fullName: 'Valeria Sofía Espinoza', email: 'valeria.espinoza@ficcion.test', role: 'Gestora de Inventario', status: 'ACTIVE' },
+    { id: 'usr-and-05', fullName: 'Gabriel Alejandro Salazar', email: 'gabriel.salazar@ficcion.test', role: 'Líder de Proyectos', status: 'ACTIVE' },
+    { id: 'usr-and-06', fullName: 'Camila Mercedes Benítez', email: 'camila.benitez@ficcion.test', role: 'Analista de Marketing', status: 'ACTIVE' },
+    { id: 'usr-and-07', fullName: 'Andrés Eduardo Proaño', email: 'andres.proano@ficcion.test', role: 'Vendedor POS', status: 'ACTIVE' },
+    { id: 'usr-and-08', fullName: 'Paola Fernanda Zurita', email: 'paola.zurita@ficcion.test', role: 'Asistente Contable', status: 'ACTIVE' },
+    { id: 'usr-and-09', fullName: 'Diego Mauricio Herrera', email: 'diego.herrera@ficcion.test', role: 'Supervisor de Bodega', status: 'INACTIVE' },
+    { id: 'usr-and-10', fullName: 'Mariana Isabel Cordero', email: 'mariana.cordero@ficcion.test', role: 'Coordinadora CRM', status: 'ACTIVE' },
+    { id: 'usr-and-11', fullName: 'Santiago Javier Naranjo', email: 'santiago.naranjo@ficcion.test', role: 'Auditor Interno', status: 'INACTIVE' },
+    { id: 'usr-and-12', fullName: 'Elena Cristina Jaramillo', email: 'elena.jaramillo@ficcion.test', role: 'Especialista Tributario', status: 'ACTIVE' },
+  ],
+  'tnt-pacifico-002': [
+    { id: 'usr-pac-01', fullName: 'Daniela Rocío Zambrano', email: 'daniela.zambrano@pacifico.test', role: 'Administradora', status: 'ACTIVE' },
+    { id: 'usr-pac-02', fullName: 'Andrés Felipe Morales', email: 'andres.morales@pacifico.test', role: 'Operador Logístico', status: 'ACTIVE' },
+  ],
+  'tnt-austro-003': [
+    { id: 'usr-aus-01', fullName: 'Joaquín Ignacio Cordero', email: 'joaquin.cordero@austro.test', role: 'Director de Obra', status: 'ACTIVE' },
+    { id: 'usr-aus-02', fullName: 'Beatriz Elena Ordóñez', email: 'beatriz.ordonez@austro.test', role: 'Contadora', status: 'INACTIVE' },
+  ],
 }
 
 let orgStores = new Map<string, OrganizationSettings>()
@@ -133,6 +165,38 @@ export class SettingsMockRepository implements SettingsRepository {
     }
     orgStores.set(this.getTenantId(), updated)
     return { ...updated }
+  }
+
+  async listUsers(filters: SettingsUserFilters = {}, page = 0): Promise<SettingsUserPage> {
+    await delay()
+    if (!Number.isInteger(page) || page < 0) {
+      throw new SettingsApiError('La página solicitada no es válida.', 'validation', 'INVALID_PAGE')
+    }
+    const tenantUsers = USERS_BY_TENANT[this.getTenantId()] ?? []
+    let filtered = [...tenantUsers]
+
+    const search = filters.search?.trim().toLowerCase()
+    if (search) {
+      filtered = filtered.filter(
+        (u) =>
+          u.fullName.toLowerCase().includes(search) ||
+          u.email.toLowerCase().includes(search) ||
+          u.role.toLowerCase().includes(search),
+      )
+    }
+    if (filters.status) {
+      filtered = filtered.filter((u) => u.status === filters.status)
+    }
+
+    const start = page * PAGE_SIZE
+    const items = filtered.slice(start, start + PAGE_SIZE).map((u) => ({ ...u }))
+    return {
+      items,
+      page,
+      size: PAGE_SIZE,
+      hasNext: start + PAGE_SIZE < filtered.length,
+      total: filtered.length,
+    }
   }
 }
 

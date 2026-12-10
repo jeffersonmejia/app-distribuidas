@@ -1,11 +1,12 @@
 // SOLID: SRP — PANTALLA PRINCIPAL DE CONFIGURACIÓN CON HERO ESTILO STITCH Y PESTAÑAS ACCESIBLES.
 
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '../../../../components/ui/Button'
-import { Alert, EmptyState, Spinner } from '../../../../components/feedback'
+import { Alert, Spinner } from '../../../../components/feedback'
+import { useSession } from '../../../identity/hooks/useSession'
 import { useOrganizationSettings } from '../../hooks'
-import { OrganizationTab } from '../../components'
-import type { SettingsRepository } from '../../services'
+import { AppearanceTab, OrganizationTab, UsersTab } from '../../components'
+import { getSettingsRepository, type SettingsRepository } from '../../services'
 import './SettingsPage.css'
 
 type SettingsTabId = 'empresa' | 'usuarios' | 'apariencia'
@@ -18,9 +19,32 @@ export interface SettingsPageProps {
 }
 
 export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPageProps) {
-  const { settings, isLoading, error, reload, save } = useOrganizationSettings(repository)
+  const { tenant } = useSession()
+  const tenantId = tenant?.id
+  const resolvedRepo = useMemo(() => {
+    void tenantId
+    return repository ?? getSettingsRepository()
+  }, [repository, tenantId])
+
+  const { settings, isLoading, error, reload, save } = useOrganizationSettings(resolvedRepo)
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab)
+  const [usersTotal, setUsersTotal] = useState<number | null>(null)
   const tabRefs = useRef<Partial<Record<SettingsTabId, HTMLButtonElement | null>>>({})
+
+  useEffect(() => {
+    let ignore = false
+    resolvedRepo
+      .listUsers({}, 0)
+      .then((res) => {
+        if (!ignore) setUsersTotal(res.total)
+      })
+      .catch(() => {
+        if (!ignore) setUsersTotal(null)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [resolvedRepo])
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const currentIndex = TAB_ORDER.indexOf(activeTab)
@@ -142,7 +166,7 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
               />
             </svg>
             <span>Usuarios y roles</span>
-            <span className="settings-page__tab-count">10</span>
+            {usersTotal !== null ? <span className="settings-page__tab-count">{usersTotal}</span> : null}
           </button>
 
           <button
@@ -195,20 +219,14 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
         ) : null}
 
         {activeTab === 'usuarios' ? (
-          <div id="panel-usuarios" role="tabpanel" aria-labelledby="tab-usuarios" className="settings-page__placeholder-card">
-            <EmptyState
-              title="Directorio de usuarios y roles"
-              description="La vista de consulta de usuarios se habilitará en el siguiente módulo."
-            />
+          <div id="panel-usuarios" role="tabpanel" aria-labelledby="tab-usuarios">
+            <UsersTab repository={resolvedRepo} onTotalLoaded={setUsersTotal} />
           </div>
         ) : null}
 
         {activeTab === 'apariencia' ? (
-          <div id="panel-apariencia" role="tabpanel" aria-labelledby="tab-apariencia" className="settings-page__placeholder-card">
-            <EmptyState
-              title="Preferencias de apariencia"
-              description="Las opciones de tema claro corporativo se mostrarán en el siguiente módulo."
-            />
+          <div id="panel-apariencia" role="tabpanel" aria-labelledby="tab-apariencia">
+            <AppearanceTab />
           </div>
         ) : null}
       </div>

@@ -17,3 +17,26 @@ export interface OrganizationSettingsInput {
   fiscalAddress: string
   taxEmail: string
 }
+
+export type SettingsUserStatus = 'ACTIVE' | 'INACTIVE'
+
+export interface SettingsUser {
+  id: string
+  fullName: string
+  email: string
+  role: string
+  status: SettingsUserStatus
+}
+
+export interface SettingsUserFilters {
+  search?: string
+  status?: SettingsUserStatus | ''
+}
+
+export interface SettingsUserPage {
+  items: SettingsUser[]
+  page: number
+  size: number
+  hasNext: boolean
+  total: number
+}

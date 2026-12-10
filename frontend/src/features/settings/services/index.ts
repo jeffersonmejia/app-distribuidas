@@ -1,6 +1,6 @@
 // SOLID: OCP — FACTORY PARA OBTENER EL REPOSITORIO DE CONFIGURACIÓN SEGÚN VITE_DATA_SOURCE.
 
-import type { OrganizationSettings } from '../types'
+import type { OrganizationSettings, SettingsUserPage } from '../types'
 import { SettingsApiError, type SettingsRepository } from './settingsRepository'
 import { SettingsMockRepository } from './settingsMock'
 
@@ -13,6 +13,10 @@ class UnavailableSettingsApiRepository implements SettingsRepository {
   }
 
   async updateOrganizationSettings(): Promise<OrganizationSettings> {
+    throw new SettingsApiError('Servicio de configuración en backend no disponible todavía.', 'service_unavailable')
+  }
+
+  async listUsers(): Promise<SettingsUserPage> {
     throw new SettingsApiError('Servicio de configuración en backend no disponible todavía.', 'service_unavailable')
   }
 }

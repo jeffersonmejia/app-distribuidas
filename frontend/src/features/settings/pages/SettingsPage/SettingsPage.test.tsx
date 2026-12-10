@@ -3,8 +3,22 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsPage } from './SettingsPage'
 import { SettingsApiError, type SettingsRepository } from '../../services'
-import type { OrganizationSettings, OrganizationSettingsInput } from '../../types'
+import type {
+  OrganizationSettings,
+  OrganizationSettingsInput,
+  SettingsUser,
+  SettingsUserFilters,
+  SettingsUserPage,
+} from '../../types'
 import { cleanupSessionTestState, renderWithProviders } from '../../../../test/renderWithProviders'
+
+const BASE_USERS: SettingsUser[] = Array.from({ length: 8 }, (_, idx) => ({
+  id: `usr-${idx + 1}`,
+  fullName: `Usuario Demo ${idx + 1}`,
+  email: `usuario${idx + 1}@ficcion.test`,
+  role: idx === 0 ? 'Administrador Comercial' : 'Vendedor POS',
+  status: idx % 2 === 0 ? 'ACTIVE' : 'INACTIVE',
+}))
 
 const BASE_ORG: OrganizationSettings = {
   organizationCode: 'AND-001-EC',
@@ -23,6 +37,24 @@ function createRepo(overrides?: Partial<SettingsRepository>): SettingsRepository
       ...BASE_ORG,
       ...input,
     })),
+    listUsers: vi.fn(async (filters: SettingsUserFilters = {}, page = 0): Promise<SettingsUserPage> => {
+      let filtered = [...BASE_USERS]
+      if (filters.search) {
+        const q = filters.search.toLowerCase()
+        filtered = filtered.filter((u) => u.fullName.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+      }
+      if (filters.status) {
+        filtered = filtered.filter((u) => u.status === filters.status)
+      }
+      const start = page * 5
+      return {
+        items: filtered.slice(start, start + 5),
+        page,
+        size: 5,
+        hasNext: start + 5 < filtered.length,
+        total: filtered.length,
+      }
+    }),
     ...overrides,
   }
 }
@@ -193,5 +225,55 @@ describe('SettingsPage — Pestaña Empresa', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(await screen.findByText('Organización: AND-001-EC')).toBeInTheDocument()
+  })
+
+  it('muestra la pestaña Usuarios y roles de solo lectura con búsqueda, filtro, paginación máx. 5 y aviso de servidor', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    const tabUsuarios = await screen.findByRole('tab', { name: /Usuarios y roles/i })
+    await waitFor(() => {
+      expect(tabUsuarios).toHaveTextContent('8')
+    })
+
+    await user.click(tabUsuarios)
+
+    expect(await screen.findByText('Usuario Demo 1')).toBeInTheDocument()
+    expect(screen.getByText(/gestiona directamente el servidor/i)).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Navegación de páginas' })).toHaveTextContent(
+      'Mostrando 5 usuarios (Página 1)',
+    )
+    expect(screen.queryByRole('button', { name: /crear|editar|eliminar/i })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /ir a página siguiente/i }))
+    expect(await screen.findByText('Usuario Demo 6')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Navegación de páginas' })).toHaveTextContent(
+      'Mostrando 3 usuarios (Página 2)',
+    )
+
+    await user.selectOptions(screen.getByLabelText('Filtrar por estado'), 'INACTIVE')
+    await waitFor(() => {
+      expect(screen.getByText('Usuario Demo 2')).toBeInTheDocument()
+      expect(screen.queryByText('Usuario Demo 1')).not.toBeInTheDocument()
+    })
+
+    await user.selectOptions(screen.getByLabelText('Filtrar por estado'), '')
+    await user.type(screen.getByLabelText('Buscar usuario'), 'Demo 7')
+    await waitFor(() => {
+      expect(screen.getByText('Usuario Demo 7')).toBeInTheDocument()
+    })
+  })
+
+  it('muestra la pestaña Apariencia únicamente con tema claro y bloque WCAG AA sin selector ni modo oscuro', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    await user.click(await screen.findByRole('tab', { name: /Apariencia/i }))
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Claro' })).toBeInTheDocument()
+    expect(screen.getByText('Accesibilidad y ergonomía visual')).toBeInTheDocument()
+    expect(screen.getByText(/WCAG AA/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Oscuro/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
   })
 })
