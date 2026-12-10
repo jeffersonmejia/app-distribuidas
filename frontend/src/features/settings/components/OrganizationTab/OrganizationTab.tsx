@@ -72,6 +72,24 @@ function isValidLogoFile(file: File): boolean {
   return lower.endsWith('.png') || lower.endsWith('.svg')
 }
 
+function toSafeBlobPreviewUrl(file: File): string | null {
+  if (typeof URL.createObjectURL !== 'function') {
+    return null
+  }
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const parsed = new URL(objectUrl)
+    if (parsed.protocol !== 'blob:') {
+      URL.revokeObjectURL(objectUrl)
+      return null
+    }
+  } catch {
+    URL.revokeObjectURL(objectUrl)
+    return null
+  }
+  return objectUrl
+}
+
 interface IconFieldProps {
   id: string
   label: string
@@ -203,12 +221,12 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
       setLogoError('El archivo supera el tamaño máximo permitido de 2 MB.')
       return
     }
-    if (typeof URL.createObjectURL !== 'function') {
+    const nextUrl = toSafeBlobPreviewUrl(file)
+    if (!nextUrl) {
       setLogoError('No se pudo generar la vista previa local en este navegador.')
       return
     }
 
-    const nextUrl = URL.createObjectURL(file)
     setLogoPreviewUrl(nextUrl)
     setLogoFileName(file.name)
   }
