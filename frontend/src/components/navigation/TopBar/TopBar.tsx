@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSession } from '../../../features/identity/hooks/useSession'
+import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import './TopBar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA SUPERIOR CON BUSCADOR DESACTIVADO Y CONTEXTO DE ORGANIZACION.
@@ -17,6 +18,7 @@ export interface TopBarProps {
 
 export function TopBar({ organizationRuc }: TopBarProps) {
   const { tenant, user } = useSession()
+  const { settings } = useOrganizationSettings()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export function TopBar({ organizationRuc }: TopBarProps) {
   }, [])
 
   const organizationName = tenant?.name ?? user?.tenantName ?? 'Organización'
+  const resolvedRuc = organizationRuc !== undefined ? organizationRuc : (settings?.ruc ?? null)
   const statusLabel = isOnline ? 'Online' : 'Sin conexión'
 
   return (
@@ -83,8 +86,8 @@ export function TopBar({ organizationRuc }: TopBarProps) {
           <span className="app-topbar__org-name" title={organizationName}>
             {organizationName}
           </span>
-          {organizationRuc ? (
-            <span className="app-topbar__org-ruc">RUC {organizationRuc}</span>
+          {resolvedRuc ? (
+            <span className="app-topbar__org-ruc">RUC {resolvedRuc}</span>
           ) : null}
         </div>
 

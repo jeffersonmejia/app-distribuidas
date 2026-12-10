@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { SettingsPage } from './SettingsPage'
+import { SettingsApiError, type SettingsRepository } from '../../services'
+import type { OrganizationSettings, OrganizationSettingsInput } from '../../types'
+import { cleanupSessionTestState, renderWithProviders } from '../../../../test/renderWithProviders'
+
+const BASE_ORG: OrganizationSettings = {
+  organizationCode: 'AND-001-EC',
+  legalName: 'Andina Importaciones S.A.',
+  ruc: '1792348561001',
+  currency: 'USD',
+  phone: '+593 2 299 6500',
+  fiscalAddress: 'Av. República del Salvador N36-140, Quito',
+  taxEmail: 'tributacion@andina.ficcion.test',
+}
+
+function createRepo(overrides?: Partial<SettingsRepository>): SettingsRepository {
+  return {
+    getOrganizationSettings: vi.fn(async () => ({ ...BASE_ORG })),
+    updateOrganizationSettings: vi.fn(async (input: OrganizationSettingsInput) => ({
+      ...BASE_ORG,
+      ...input,
+    })),
+    ...overrides,
+  }
+}
+
+describe('SettingsPage — Pestaña Empresa', () => {
+  const originalCreateObjectURL = URL.createObjectURL
+  const originalRevokeObjectURL = URL.revokeObjectURL
+
+  beforeEach(() => {
+    cleanupSessionTestState()
+    URL.createObjectURL = vi.fn(() => 'blob:mock-logo-url')
+    URL.revokeObjectURL = vi.fn()
+  })
+
+  afterEach(() => {
+    cleanupSessionTestState()
+    URL.createObjectURL = originalCreateObjectURL
+    URL.revokeObjectURL = originalRevokeObjectURL
+  })
+
+  it('muestra hero Stitch, código de organización sin UUID y datos de empresa', async () => {
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    expect(screen.getByText('PANEL DE ADMINISTRACIÓN GLOBAL')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Configuración' })).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(screen.getByText('Organización: AND-001-EC')).toBeInTheDocument()
+    })
+
+    expect(screen.getByText('Ambiente SRI: Producción')).toBeInTheDocument()
+    expect(screen.getByText('Válido SRI')).toBeInTheDocument()
+    expect(screen.getByText('Oficial Ecuador')).toBeInTheDocument()
+
+    const currencyInput = screen.getByLabelText(/Moneda predeterminada/i)
+    expect(currencyInput).toBeDisabled()
+    expect(currencyInput).toHaveValue('USD - Dólar estadounidense ($)')
+  })
+
+  it('soporta navegación por teclado en el tablist (flechas, Home y End)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    const tabEmpresa = await screen.findByRole('tab', { name: /Empresa/i })
+    const tabUsuarios = screen.getByRole('tab', { name: /Usuarios y roles/i })
+    const tabApariencia = screen.getByRole('tab', { name: /Apariencia/i })
+
+    tabEmpresa.focus()
+    expect(tabEmpresa).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{ArrowRight}')
+    expect(tabUsuarios).toHaveFocus()
+    expect(tabUsuarios).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{End}')
+    expect(tabApariencia).toHaveFocus()
+    expect(tabApariencia).toHaveAttribute('aria-selected', 'true')
+
+    await user.keyboard('{Home}')
+    expect(tabEmpresa).toHaveFocus()
+    expect(tabEmpresa).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('valida formato PNG/SVG y tamaño <= 2MB del logotipo, usa Object URL y revoca al desmontar', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    const { unmount } = renderWithProviders(<SettingsPage repository={createRepo()} />, {
+      initialPath: '/settings',
+    })
+
+    const fileInput = (await screen.findByLabelText(/Seleccionar archivo de logotipo/i)) as HTMLInputElement
+
+    const invalidFile = new File(['texto'], 'documento.txt', { type: 'text/plain' })
+    await user.upload(fileInput, invalidFile)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Formato no permitido/i)
+
+    const oversizedFile = new File([new Uint8Array(2 * 1024 * 1024 + 10)], 'big.png', { type: 'image/png' })
+    await user.upload(fileInput, oversizedFile)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/2 MB/i)
+
+    const validPng = new File(['png-bytes'], 'logo-andina.png', { type: 'image/png' })
+    await user.upload(fileInput, validPng)
+
+    const img = await screen.findByRole('img', { name: 'Vista previa del logotipo corporativo' })
+    expect(img).toHaveAttribute('src', 'blob:mock-logo-url')
+
+    unmount()
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-logo-url')
+  })
+
+  it('valida RUC, teléfono y correo en cliente con aria-describedby y muestra éxito solo tras respuesta del repositorio', async () => {
+    const user = userEvent.setup()
+    let resolveSave!: (value: OrganizationSettings) => void
+    const savePromise = new Promise<OrganizationSettings>((resolve) => {
+      resolveSave = resolve
+    })
+    const repo = createRepo({
+      updateOrganizationSettings: vi.fn(() => savePromise),
+    })
+
+    renderWithProviders(<SettingsPage repository={repo} />, { initialPath: '/settings' })
+
+    const rucInput = await screen.findByLabelText(/RUC/i)
+    const emailInput = screen.getByLabelText(/Correo tributario/i)
+    const saveBtn = screen.getByRole('button', { name: /Guardar cambios/i })
+
+    expect(saveBtn).toBeDisabled()
+
+    await user.clear(rucInput)
+    await user.type(rucInput, '12345')
+    await user.clear(emailInput)
+    await user.type(emailInput, 'mal-correo')
+
+    expect(saveBtn).toBeEnabled()
+    await user.click(saveBtn)
+
+    expect(rucInput).toHaveAttribute('aria-invalid', 'true')
+    expect(rucInput).toHaveAccessibleDescription(/exactamente 13 dígitos/i)
+    expect(emailInput).toHaveAttribute('aria-invalid', 'true')
+    expect(emailInput).toHaveAccessibleDescription(/correo electrónico tributario válido/i)
+    expect(repo.updateOrganizationSettings).not.toHaveBeenCalled()
+
+    await user.clear(rucInput)
+    await user.type(rucInput, '1792348569001')
+    await user.clear(emailInput)
+    await user.type(emailInput, 'nuevo@andina.ficcion.test')
+
+    await user.click(saveBtn)
+    expect(saveBtn).toHaveAttribute('aria-busy', 'true')
+    expect(saveBtn).toBeDisabled()
+    expect(screen.queryByText(/guardaron correctamente/i)).not.toBeInTheDocument()
+
+    resolveSave({
+      ...BASE_ORG,
+      ruc: '1792348569001',
+      taxEmail: 'nuevo@andina.ficcion.test',
+    })
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/guardaron correctamente/i)
+  })
+
+  it('solicita confirmación al cancelar si hay cambios y restaura valores originales', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    const nameInput = await screen.findByLabelText(/Nombre \/ Razón social/i)
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Otro Nombre Temporal')
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Restaurar valores' }))
+    expect(nameInput).toHaveValue(BASE_ORG.legalName)
+  })
+
+  it('muestra estado de error seguro cuando el repositorio falla y permite reintentar', async () => {
+    const user = userEvent.setup()
+    const repo = createRepo({
+      getOrganizationSettings: vi
+        .fn()
+        .mockRejectedValueOnce(new SettingsApiError('Servicio de configuración en backend no disponible todavía.', 'service_unavailable'))
+        .mockResolvedValueOnce({ ...BASE_ORG }),
+    })
+
+    renderWithProviders(<SettingsPage repository={repo} />, { initialPath: '/settings' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no disponible todavía/i)
+
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByText('Organización: AND-001-EC')).toBeInTheDocument()
+  })
+})
