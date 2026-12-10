@@ -83,6 +83,21 @@ describe('ProjectApiRepository (HTTP con fetch simulado)', () => {
     expect(updated.status).toBe('IN_PROGRESS')
     const [, patchInit] = fetchMock.mock.calls[1] as [string, RequestInit]
     expect(JSON.parse(String(patchInit.body))).toEqual({ status: 'IN_PROGRESS' })
+
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ id: 'prj-2', name: 'Beta', description: null, startDate: '2026-11-02', endDate: null, createdAt: '2026-11-02T00:00:00Z', updatedAt: '2026-11-02T00:00:00Z' }))
+      .mockResolvedValueOnce(jsonResponse({ id: 'prj-2', name: 'Beta v2', description: 'Desc', startDate: '2026-11-02', endDate: null, createdAt: '2026-11-02T00:00:00Z', updatedAt: '2026-11-02T00:00:00Z' }))
+      .mockResolvedValueOnce(jsonResponse({ items: [], page: 0, size: 5, hasNext: false }))
+      .mockResolvedValueOnce(jsonResponse({ id: 'tsk-2', projectId: 'prj-2', title: 'Nueva tarea', description: null, assigneeId: null, priority: 'MEDIUM', dueDate: null, status: 'PENDING', createdAt: '2026-11-02T00:00:00Z', updatedAt: '2026-11-02T00:00:00Z' }))
+
+    const created = await repo.create({ name: 'Beta', description: null, startDate: '2026-11-02', endDate: null })
+    expect(created.id).toBe('prj-2')
+    const edited = await repo.update('prj-2', { name: 'Beta v2', description: 'Desc', startDate: '2026-11-02', endDate: null })
+    expect(edited.name).toBe('Beta v2')
+    const tasks = await repo.listTasks('prj-2', 'PENDING', 0)
+    expect(tasks.items).toEqual([])
+    const newTask = await repo.createTask('prj-2', { title: 'Nueva tarea', description: null, assigneeId: null, priority: 'MEDIUM', dueDate: null })
+    expect(newTask.id).toBe('tsk-2')
   })
 
   it('mapea errores HTTP (400, 401, 403, 404, 409, 500) y error de red a mensajes seguros', async () => {

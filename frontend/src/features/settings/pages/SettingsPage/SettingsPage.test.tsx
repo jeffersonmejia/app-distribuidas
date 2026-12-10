@@ -262,6 +262,43 @@ describe('SettingsPage — Pestaña Empresa', () => {
     await waitFor(() => {
       expect(screen.getByText('Usuario Demo 7')).toBeInTheDocument()
     })
+
+    await user.clear(screen.getByLabelText('Buscar usuario'))
+    await user.type(screen.getByLabelText('Buscar usuario'), 'Inexistente XYZ')
+    expect(await screen.findByText('Sin usuarios coincidentes')).toBeInTheDocument()
+  })
+
+  it('muestra error y permite reintentar en la pestaña Usuarios y roles si falla listUsers', async () => {
+    const user = userEvent.setup()
+    let calls = 0
+    const repo = createRepo({
+      listUsers: vi.fn().mockImplementation(async () => {
+        calls += 1
+        if (calls <= 2) throw new SettingsApiError('Error simulado en directorio.', 'service_unavailable')
+        return {
+          items: [
+            {
+              id: 'usr-1',
+              fullName: 'Usuario Recuperado',
+              email: 'recuperado@andina.ficcion.test',
+              role: 'Administrador',
+              status: 'ACTIVE' as const,
+            },
+          ],
+          page: 0,
+          size: 5,
+          total: 1,
+          hasNext: false,
+        }
+      }),
+    })
+
+    renderWithProviders(<SettingsPage repository={repo} />, { initialPath: '/settings' })
+    await user.click(await screen.findByRole('tab', { name: /Usuarios y roles/i }))
+
+    expect(await screen.findByText('Error simulado en directorio.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByText('Usuario Recuperado')).toBeInTheDocument()
   })
 
   it('muestra la pestaña Apariencia únicamente con tema claro y bloque WCAG AA sin selector ni modo oscuro', async () => {
