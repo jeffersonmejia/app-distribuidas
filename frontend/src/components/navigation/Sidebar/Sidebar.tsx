@@ -20,7 +20,10 @@ export interface SidebarProps {
 function DashboardIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 7h7v9h-7v-9ZM4 14h7v6H4v-6Z" fill="currentColor" />
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
     </svg>
   )
 }
@@ -28,8 +31,8 @@ function DashboardIcon() {
 function AccountingIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M4 19h16M7 16V9m5 7V5m5 11v-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M4 7.5 9.5 4l4 2.5L20 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 9.5 12 4l9 5.5H3Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3 17.5h18M2.5 20.5h19" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
@@ -37,9 +40,9 @@ function AccountingIcon() {
 function CustomersIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="9.5" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M20 19v-1a4 4 0 0 0-3-3.87M16 5.13a3 3 0 0 1 0 5.75" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <circle cx="9.5" cy="8" r="3" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M20.5 19v-1a4 4 0 0 0-3-3.87M16 5.13a3 3 0 0 1 0 5.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
@@ -47,8 +50,8 @@ function CustomersIcon() {
 function InventoryIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="m3 7.5 9 4.5 9-4.5M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -56,8 +59,8 @@ function InventoryIcon() {
 function ReceiptLongIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M7 3h10a2 2 0 0 1 2 2v16l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M7 3h10a2 2 0 0 1 2 2v16l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
@@ -65,9 +68,8 @@ function ReceiptLongIcon() {
 function ProjectsIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2Z" stroke="currentColor" strokeWidth="1.8" />
-      <path d="m9 14 2 2 4-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M7.5 8v8M12 8v5M16.5 8v7" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
@@ -75,9 +77,9 @@ function ProjectsIcon() {
 function MarketingIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="m3 11 14-6v14L3 13v-2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M7 14v4.5a1.5 1.5 0 0 0 2.4 1.2L12 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M17 9a3 3 0 0 1 0 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="m3 11 14-6v14L3 13v-2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M7 14v4.5a1.5 1.5 0 0 0 2.4 1.2L12 18" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M17 9a3 3 0 0 1 0 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
@@ -85,8 +87,8 @@ function MarketingIcon() {
 function SettingsIcon() {
   return (
     <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.5 1a7.2 7.2 0 0 0-1.7-1l-.4-2.6h-3l-.4 2.6c-.6.2-1.2.6-1.7 1l-2.5-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h3l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.5 1a7.2 7.2 0 0 0-1.7-1l-.4-2.6h-3l-.4 2.6c-.6.2-1.2.6-1.7 1l-2.5-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h3l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -112,11 +114,18 @@ export function isSidebarItemActive(itemPath: string, currentPath: string): bool
 function BrandIcon() {
   return (
     <svg className="app-sidebar__brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect width="24" height="24" rx="8" fill="var(--brand)" />
-      <circle cx="8" cy="8" r="1.2" fill="var(--text-on-brand)" />
-      <circle cx="16" cy="8" r="1.2" fill="var(--text-on-brand)" />
-      <circle cx="12" cy="16" r="1.2" fill="var(--text-on-brand)" />
-      <path d="M9 9l2 5 4-5M9.2 8h5.6" stroke="var(--text-on-brand)" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M12 12V5M12 12l6.6-2.4M12 12l4.2 5.8M12 12l-4.2 5.8M12 12 5.4 9.6"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="12" r="2.3" fill="currentColor" />
+      <circle cx="12" cy="4.5" r="1.7" fill="currentColor" />
+      <circle cx="19" cy="9.5" r="1.7" fill="currentColor" />
+      <circle cx="16.5" cy="18.2" r="1.7" fill="currentColor" />
+      <circle cx="7.5" cy="18.2" r="1.7" fill="currentColor" />
+      <circle cx="5" cy="9.5" r="1.7" fill="currentColor" />
     </svg>
   )
 }

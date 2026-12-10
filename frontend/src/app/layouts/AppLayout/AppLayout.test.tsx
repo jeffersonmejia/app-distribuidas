@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
 import { AppLayout } from './AppLayout'
 import { PlaceholderPage } from '../PlaceholderPage'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
@@ -62,7 +62,17 @@ describe('AppLayout and PlaceholderPage', () => {
     expect(screen.getByRole('banner', { name: 'Barra superior' })).toBeInTheDocument()
     const search = screen.getByLabelText(/Buscar clientes, facturas, transacciones/i)
     expect(search).toBeDisabled()
-    expect(screen.getByRole('status', { name: /Estado de conexión/i })).toBeInTheDocument()
+    expect(search).toHaveAttribute('aria-disabled', 'true')
+    expect(search).toHaveAccessibleDescription('Próximamente')
+
+    const status = screen.getByRole('status', { name: /Estado de conexión/i })
+    expect(status).toHaveTextContent('Online')
+
+    fireEvent(window, new Event('offline'))
+    expect(status).toHaveTextContent('Sin conexión')
+
+    fireEvent(window, new Event('online'))
+    expect(status).toHaveTextContent('Online')
   })
 
   it('PlaceholderPage renderiza el PageHeader y Card con EmptyState conforme a arquitectura', () => {

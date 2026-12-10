@@ -16,7 +16,6 @@
   display: grid;
   grid-template-columns: repeat(1, 1fr);
   gap: var(--space-4);
-  padding-inline: var(--space-6);
 }
 
 @media (min-width: 640px) {
@@ -34,7 +33,6 @@
 }
 
 .marketing-page__status-banner {
-  margin-inline: var(--space-6);
   padding: var(--space-3) var(--space-4);
   background-color: var(--surface-success);
   color: var(--text-success);

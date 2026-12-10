@@ -23,6 +23,12 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     meta: 'Ventas · hace 1 h',
     unread: true,
   },
+  {
+    id: 'n3',
+    title: 'Campaña de temporada activa',
+    meta: 'Marketing · hace 3 h',
+    unread: false,
+  },
 ]
 
 export function NotificationBell() {
@@ -84,7 +90,7 @@ export function NotificationBell() {
           <path
             d="M12 4a4 4 0 0 0-4 4v2.5l-1.5 2.5v1h11v-1L16 10.5V8a4 4 0 0 0-4-4Zm0 16a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 20Z"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           />

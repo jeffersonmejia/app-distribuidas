@@ -11,7 +11,11 @@ function getOnlineStatus(): boolean {
   return navigator.onLine
 }
 
-export function TopBar() {
+export interface TopBarProps {
+  organizationRuc?: string | null
+}
+
+export function TopBar({ organizationRuc }: TopBarProps) {
   const { tenant, user } = useSession()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
 
@@ -40,14 +44,13 @@ export function TopBar() {
       <div
         className="app-topbar__search"
         aria-disabled="true"
-        aria-label="Buscar clientes, facturas, transacciones. Próximamente"
         title="Próximamente"
       >
         <svg className="app-topbar__search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M11 19a8 8 0 1 1 5.29-14l.01.01A8 8 0 0 1 11 19Zm10 2-4.35-4.35"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.75"
             strokeLinecap="round"
           />
         </svg>
@@ -56,9 +59,14 @@ export function TopBar() {
           type="search"
           placeholder="Buscar clientes, facturas, transacciones…"
           disabled
-          aria-label="Buscar clientes, facturas, transacciones. Próximamente"
+          aria-disabled="true"
+          aria-label="Buscar clientes, facturas, transacciones"
+          aria-describedby="topbar-search-description"
           tabIndex={-1}
         />
+        <span id="topbar-search-description" className="app-topbar__sr-only">
+          Próximamente
+        </span>
       </div>
 
       <div className="app-topbar__meta">
@@ -67,7 +75,7 @@ export function TopBar() {
             <path
               d="M4 20h16M7 20V7l5-3 5 3v13M9 10h2m-2 4h2m4-4h2m-2 4h2"
               stroke="currentColor"
-              strokeWidth="1.8"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -75,7 +83,12 @@ export function TopBar() {
           <span className="app-topbar__org-name" title={organizationName}>
             {organizationName}
           </span>
+          {organizationRuc ? (
+            <span className="app-topbar__org-ruc">RUC {organizationRuc}</span>
+          ) : null}
         </div>
+
+        <span className="app-topbar__divider" aria-hidden="true" />
 
         <div className="app-topbar__status" role="status" aria-live="polite" aria-label={`Estado de conexión: ${statusLabel}`}>
           <span

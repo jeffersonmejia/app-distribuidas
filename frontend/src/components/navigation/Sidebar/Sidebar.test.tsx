@@ -65,12 +65,21 @@ describe('Sidebar Component', () => {
     expect(await screen.findByRole('button', { name: /Cuenta de usuario/i })).toBeInTheDocument()
   })
 
-  it('abre la campana y muestra notificaciones de ejemplo', async () => {
+  it('abre la campana, muestra 3 notificaciones y limpia el punto rojo en memoria', async () => {
     const user = userEvent.setup()
     renderSidebar('/')
-    await user.click(screen.getByRole('button', { name: /Notificaciones/i }))
+    const bell = screen.getByRole('button', { name: /Notificaciones, hay nuevas/i })
+    expect(bell.querySelector('.notification-bell__dot')).toBeInTheDocument()
+
+    await user.click(bell)
     expect(screen.getByRole('menu', { name: 'Notificaciones' })).toBeInTheDocument()
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3)
     expect(screen.getByText('Stock bajo en 3 productos')).toBeInTheDocument()
+    expect(bell.querySelector('.notification-bell__dot')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu', { name: 'Notificaciones' })).not.toBeInTheDocument()
+    expect(bell).toHaveFocus()
   })
 
   it('permite renderizar footer personalizado mediante prop footer', () => {

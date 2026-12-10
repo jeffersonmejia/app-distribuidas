@@ -86,12 +86,23 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Cuenta de usuario: ${user.fullName}`}
-        title="Cuenta de usuario"
+        title={user.fullName}
         onClick={handleToggleOpen}
       >
-        <span className="user-menu__avatar" aria-hidden="true">
-          {user.initials}
-        </span>
+        <svg
+          className="user-menu__person-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.75" />
+          <path
+            d="M5.5 19.5a6.5 6.5 0 0 1 13 0"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+        </svg>
       </button>
 
       {isOpen && (
