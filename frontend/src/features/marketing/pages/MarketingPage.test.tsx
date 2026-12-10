@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MarketingPage } from './MarketingPage'
-import type { MarketingRepository } from '../services'
+import { MarketingMockRepository, resetMarketingMockStore, type MarketingRepository } from '../services'
 import { MarketingApiError } from '../services'
 import type { Campaign, CampaignPage, ContactPage, SendResult } from '../types/marketing'
 import { cleanupSessionTestState, renderWithProviders } from '../../../test/renderWithProviders'
@@ -29,7 +29,27 @@ class TestRepo implements MarketingRepository {
 }
 
 describe('MarketingPage', () => {
-  afterEach(() => { cleanupSessionTestState() })
+  afterEach(() => {
+    cleanupSessionTestState()
+    resetMarketingMockStore()
+  })
+
+  it('muestra conteo real del encabezado y MetricCards sincronizados con MarketingMockRepository (regresión)', async () => {
+    const mockRepo = new MarketingMockRepository()
+    renderWithProviders(<MarketingPage repository={mockRepo} />, { initialPath: '/marketing' })
+
+    await waitFor(() => {
+      expect(screen.getByText('Lanzamiento catálogo Q4')).toBeInTheDocument()
+      expect(screen.getByText(/6 campañas registradas/i)).toBeInTheDocument()
+    }, { timeout: 3000 })
+
+    const metricsSection = screen.getByRole('region', { name: 'Métricas de marketing' })
+    expect(within(metricsSection).queryByText('...')).not.toBeInTheDocument()
+    expect(within(metricsSection).getByText('6')).toBeInTheDocument()
+    expect(within(metricsSection).getByText('1')).toBeInTheDocument()
+    expect(within(metricsSection).getByText('5')).toBeInTheDocument()
+    expect(within(metricsSection).getByText('0/20')).toBeInTheDocument()
+  })
 
   it('carga campañas y métricas', async () => {
     renderWithProviders(<MarketingPage repository={new TestRepo()} />, { initialPath: '/marketing' })
