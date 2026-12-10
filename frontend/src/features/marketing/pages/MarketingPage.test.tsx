@@ -96,4 +96,34 @@ describe('MarketingPage', () => {
     await user.click(within(dialog).getByRole('button', { name: /enviar manualmente/i }))
     await waitFor(() => expect(within(dialog).getByText(/límite diario alcanzado/i)).toBeInTheDocument())
   }, 5000)
+
+  it('valida creación de campaña, permite elegir plantilla y otorgar consentimiento', async () => {
+    const user = userEvent.setup()
+    const repo = new TestRepo()
+    renderWithProviders(<MarketingPage repository={repo} />, { initialPath: '/marketing' })
+    await waitFor(() => expect(screen.getByText('Campaña Activa')).toBeInTheDocument())
+
+    // Abrir Nueva campaña y validar nombre obligatorio
+    await user.click(screen.getByRole('button', { name: /\+ Nueva campaña/i }))
+    await user.click(screen.getByRole('button', { name: /Guardar campaña/i }))
+    expect(await screen.findByText(/El nombre de la campaña es obligatorio/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    // Abrir detalle, otorgar consentimiento y enviar con plantilla personalizada
+    await user.click(screen.getByRole('button', { name: /ver campaña campaña activa/i }))
+    const dialog = await screen.findByRole('dialog', { name: /campaña activa/i })
+    await waitFor(() => expect(within(dialog).getByText('Ana Demo')).toBeInTheDocument())
+
+    await user.click(within(dialog).getByRole('button', { name: /Otorgar consentimiento/i }))
+    expect(await within(dialog).findByText(/Consentimiento registrado/i)).toBeInTheDocument()
+
+    const tplInput = within(dialog).getByLabelText('Plantilla')
+    await user.clear(tplInput)
+    await user.type(tplInput, 'tpl-promo-navidad')
+    await user.click(within(dialog).getByRole('button', { name: /enviar manualmente/i }))
+
+    await waitFor(() => {
+      expect(repo.sendManual).toHaveBeenCalledWith('c1', 'tpl-promo-navidad')
+    })
+  })
 })
