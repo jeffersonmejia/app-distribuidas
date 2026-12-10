@@ -1,16 +1,27 @@
-import { screen, fireEvent } from '@testing-library/react'
+import { screen, fireEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import LoginPage from './LoginPage'
+import {
+  SessionApiError,
+  setSessionRepository,
+  type SessionRepository,
+} from '../services'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
 
 describe('LoginPage', () => {
   beforeEach(() => {
     cleanupSessionTestState()
+    localStorage.removeItem('app_remember_me_pref')
+    setSessionRepository(null)
+    window.history.replaceState({}, '', '/login')
   })
 
   afterEach(() => {
     cleanupSessionTestState()
+    localStorage.removeItem('app_remember_me_pref')
+    setSessionRepository(null)
+    window.history.replaceState({}, '', '/')
   })
 
   it('renderiza la tarjeta derecha con el formulario', () => {
@@ -56,28 +67,98 @@ describe('LoginPage', () => {
     expect(btn).not.toBeDisabled()
   })
 
-  it('el botón de Google está deshabilitado', () => {
-    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
-    const btn = screen.getByRole('button', { name: /google/i })
-    expect(btn).toBeDisabled()
+  it('habilita Google y Microsoft y permite iniciar sesión simulada con estado de carga', async () => {
+    const user = userEvent.setup()
+    let resolveSignIn!: (userVal: Awaited<ReturnType<NonNullable<SessionRepository['signInWithProvider']>>>) => void
+    const pendingPromise = new Promise<Awaited<ReturnType<NonNullable<SessionRepository['signInWithProvider']>>>>(
+      (resolve) => {
+        resolveSignIn = resolve
+      },
+    )
+
+    const repo: SessionRepository = {
+      getCurrentUser: vi.fn().mockResolvedValue(null),
+      getCurrentTenant: vi.fn().mockResolvedValue({
+        id: 'tnt-andina-001',
+        name: 'Andina Importaciones S.A.',
+      }),
+      signIn: vi.fn(),
+      signInWithProvider: vi.fn(() => pendingPromise),
+      signOut: vi.fn(),
+    }
+    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false, repository: repo })
+
+    const googleBtn = screen.getByRole('button', { name: /google/i })
+    const microsoftBtn = screen.getByRole('button', { name: /microsoft/i })
+    expect(googleBtn).toBeEnabled()
+    expect(microsoftBtn).toBeEnabled()
+    expect(screen.queryByText(/El proveedor de identidad aún no está configurado/i)).not.toBeInTheDocument()
+
+    await user.click(googleBtn)
+
+    expect(googleBtn).toHaveAttribute('aria-busy', 'true')
+    expect(googleBtn).toBeDisabled()
+    expect(microsoftBtn).toBeDisabled()
+    expect(repo.signInWithProvider).toHaveBeenCalledWith('google')
+
+    resolveSignIn({
+      id: 'usr-1',
+      fullName: 'Carlos Alberto Mendoza',
+      email: 'carlos.mendoza@ficcion.test',
+      role: 'Administrador Comercial',
+      initials: 'CM',
+      tenantId: 'tnt-andina-001',
+      tenantName: 'Andina Importaciones S.A.',
+    })
+
+    await waitFor(() => {
+      expect(window.location.pathname).toBe('/')
+    })
   })
 
-  it('el botón de Microsoft está deshabilitado', () => {
-    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
-    const btn = screen.getByRole('button', { name: /microsoft/i })
-    expect(btn).toBeDisabled()
+  it('muestra error seguro en role="alert" cuando VITE_DATA_SOURCE=api rechaza el login con proveedor', async () => {
+    const user = userEvent.setup()
+    const repo: SessionRepository = {
+      getCurrentUser: vi.fn().mockResolvedValue(null),
+      getCurrentTenant: vi.fn().mockResolvedValue(null),
+      signInWithProvider: vi.fn().mockRejectedValue(
+        new SessionApiError('Servicio de identidad en backend no disponible todavía.', 'service_unavailable'),
+      ),
+      signOut: vi.fn(),
+    }
+    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false, repository: repo })
+
+    await user.click(screen.getByRole('button', { name: /microsoft/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no disponible todavía/i)
+    expect(window.location.pathname).toBe('/login')
   })
 
-  it('"¿Olvidaste tu contraseña?" tiene aria-disabled="true"', () => {
+  it('"¿Olvidaste tu contraseña?" muestra información de recuperación sin llamar a fetch', async () => {
+    const user = userEvent.setup()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
     renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
-    const link = screen.getByRole('link', { name: /olvidaste tu contraseña/i })
-    expect(link).toHaveAttribute('aria-disabled', 'true')
+
+    const forgotBtn = screen.getByRole('button', { name: /olvidaste tu contraseña/i })
+    expect(forgotBtn).toBeEnabled()
+    await user.click(forgotBtn)
+
+    expect(screen.getByText(/Recuperación simulada/i)).toBeInTheDocument()
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
   })
 
-  it('el checkbox "Recordarme" está deshabilitado', () => {
+  it('el checkbox "Recordarme" guarda únicamente la preferencia sin credenciales', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+
     const checkbox = screen.getByRole('checkbox', { name: /recordarme/i })
-    expect(checkbox).toBeDisabled()
+    expect(checkbox).toBeEnabled()
+    expect(checkbox).not.toBeChecked()
+
+    await user.click(checkbox)
+    expect(checkbox).toBeChecked()
+    expect(localStorage.getItem('app_remember_me_pref')).toBe('true')
   })
 
   it('existe un elemento role="status" (aviso de IdP)', () => {
