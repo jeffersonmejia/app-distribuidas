@@ -7,6 +7,7 @@ import type {
   CampaignPage,
   CampaignStatus,
   ContactPage,
+  MarketingMetrics,
   SendResult,
 } from '../types/marketing'
 
@@ -38,4 +39,5 @@ export interface MarketingRepository {
   setConsent(customerId: string): Promise<void>
   registerUnsubscribe(customerId: string): Promise<void>
   sendManual(campaignId: string, templateId: string): Promise<SendResult>
+  getMetrics?(): Promise<MarketingMetrics>
 }

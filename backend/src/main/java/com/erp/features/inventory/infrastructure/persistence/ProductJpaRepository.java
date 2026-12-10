@@ -13,8 +13,8 @@ interface ProductJpaRepository extends JpaRepository<ProductEntity, UUID> {
     //SOLID: SRP — CONSULTA PRODUCTOS CON FILTROS Y ORDEN ESTABLE EN POSTGRESQL.
     @Query("select p from ProductEntity p where p.tenantId = :tenant and p.deletedAt is null "
             + "and (:category is null or p.category = :category) "
-            + "and (:search is null or lower(p.name) like lower(concat('%', :search, '%')) "
-            + "or lower(p.sku) like lower(concat('%', :search, '%'))) order by p.name, p.id")
+            + "and (lower(p.name) like :search escape '\\' "
+            + "or lower(p.sku) like :search escape '\\') order by p.name, p.id")
     Slice<ProductEntity> search(@Param("tenant") UUID tenant, @Param("search") String search,
                                 @Param("category") String category, Pageable pageable);
 

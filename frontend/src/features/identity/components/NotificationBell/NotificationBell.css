@@ -1,0 +1,121 @@
+/* SOLID: SRP - ESTILOS DE LA CAMPANA DE NOTIFICACIONES DEL CARRIL LATERAL. */
+
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.notification-bell--open {
+  z-index: var(--z-dropdown);
+}
+
+.notification-bell__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-base);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.notification-bell__trigger:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.notification-bell__trigger:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.notification-bell__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.notification-bell__dot {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--error);
+  box-shadow: 0 0 0 2px var(--surface-canvas);
+}
+
+.notification-bell__panel {
+  position: absolute;
+  left: calc(100% + var(--space-3));
+  bottom: 0;
+  width: 18rem;
+  padding: var(--space-3);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.notification-bell__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.notification-bell__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.notification-bell__empty {
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.notification-bell__item {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.notification-bell__item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.notification-bell__item-title {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.notification-bell__item-meta {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 1023px) {
+  .notification-bell__panel {
+    left: auto;
+    right: 0;
+    bottom: calc(100% + var(--space-3));
+  }
+}

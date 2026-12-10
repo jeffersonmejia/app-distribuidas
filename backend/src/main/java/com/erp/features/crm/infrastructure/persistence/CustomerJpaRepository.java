@@ -22,9 +22,9 @@ interface CustomerJpaRepository extends JpaRepository<CustomerEntity, UUID> {
             select c from CustomerEntity c
             where c.tenantId = :tenant and c.deletedAt is null
               and (:status is null or c.status = :status)
-              and (:search is null or lower(c.fullName) like concat('%', :search, '%')
-                   or c.cedula like concat('%', :search, '%')
-                   or c.email like concat('%', :search, '%'))
+              and (lower(c.fullName) like :search escape '\\'
+                   or c.cedula like :search escape '\\'
+                   or c.email like :search escape '\\')
             order by c.fullName, c.id
             """)
     Slice<CustomerEntity> search(@Param("tenant") UUID tenant, @Param("status") CustomerStatus status,

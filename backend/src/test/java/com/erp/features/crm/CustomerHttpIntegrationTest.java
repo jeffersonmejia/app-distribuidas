@@ -124,6 +124,32 @@ class CustomerHttpIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_CUSTOMER_DATA"));
     }
 
+    @Test void listCustomersHandlesOptionalSearchWithoutNullBinding() throws Exception {
+        String path = "/api/v1/crm/customers";
+        String body = "{\"fullName\":\"Ana_100%\",\"cedula\":\"0926687856\",\"email\":\"ana.search@example.com\",\"phone\":\"123\"}";
+        mvc.perform(post(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", TENANT).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+        mvc.perform(post(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", TENANT).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fullName\":\"Beto\",\"cedula\":\"1713175071\",\"email\":\"beto.search@example.com\",\"phone\":\"123\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", ""))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", "   "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", "ana"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", "zzz"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", "%"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(jwt().jwt(t -> t.subject(ACTOR.toString()))).header("X-Tenant-ID", TENANT).param("search", "_"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+    }
+
     @Test void managesCustomersAndEnforcesTenantAndPermissions() throws Exception {
         String path = "/api/v1/crm/customers";
         mvc.perform(get(path)).andExpect(status().isUnauthorized());

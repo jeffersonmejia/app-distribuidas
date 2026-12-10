@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 import com.erp.features.inventory.application.port.out.ProductStore;
 import com.erp.features.inventory.domain.model.Product;
+import com.erp.shared.infrastructure.SearchPattern;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -11,30 +12,30 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
-//SOLID: SRP — ESTE ADAPTADOR IMPLEMENTA EL PUERTO DE CATÁLOGO CON JPA.
+//SOLID: SRP - ESTE ADAPTADOR IMPLEMENTA EL PUERTO DE CATÁLOGO CON JPA.
 @Repository
 class JpaProductStore implements ProductStore {
     private final ProductJpaRepository products;
     private final JdbcTemplate jdbc;
     JpaProductStore(ProductJpaRepository products, JdbcTemplate jdbc) { this.products = products; this.jdbc = jdbc; }
 
-    //SOLID: SRP — OBTIENE UN PRODUCTO SIN SALIR DEL TENANT VALIDADO.
+    //SOLID: SRP - OBTIENE UN PRODUCTO SIN SALIR DEL TENANT VALIDADO.
     @Override public Optional<Product> find(UUID tenantId, UUID productId) {
         return products.findActive(tenantId, productId).stream().findFirst().map(ProductEntity::toDomain);
     }
 
-    //SOLID: SRP — COMPRUEBA LA UNICIDAD ACTIVA DEL SKU EN EL TENANT.
+    //SOLID: SRP - COMPRUEBA LA UNICIDAD ACTIVA DEL SKU EN EL TENANT.
     @Override public boolean skuExists(UUID tenantId, String sku, UUID exceptProductId) {
         return products.skuExists(tenantId, sku, exceptProductId);
     }
 
-    //SOLID: SRP — EJECUTA LA BÚSQUEDA PAGINADA LIMITADA A CINCO PRODUCTOS.
+    //SOLID: SRP - EJECUTA LA BÚSQUEDA PAGINADA LIMITADA A CINCO PRODUCTOS.
     @Override public Slice search(UUID tenantId, String search, String category, int page, int size) {
-        var result = products.search(tenantId, blankToNull(search), blankToNull(category), PageRequest.of(page, size));
+        var result = products.search(tenantId, SearchPattern.like(search), blankToNull(category), PageRequest.of(page, size));
         return new Slice(result.getContent().stream().map(ProductEntity::toDomain).toList(), result.hasNext());
     }
 
-    //SOLID: SRP — PERSISTE EL PRODUCTO VALIDADO.
+    //SOLID: SRP - PERSISTE EL PRODUCTO VALIDADO.
     @Override public Product save(Product product) {
         ProductEntity entity = products.findActive(product.tenantId(), product.id()).stream().findFirst().orElse(null);
         if (entity == null) { entity = new ProductEntity(product); }
@@ -42,7 +43,7 @@ class JpaProductStore implements ProductStore {
         return products.saveAndFlush(entity).toDomain();
     }
 
-    //SOLID: SRP — AGREGA MÉTRICAS TENANT-SCOPED EN POSTGRESQL, SIN PAGINAR EN MEMORIA.
+    //SOLID: SRP - AGREGA MÉTRICAS TENANT-SCOPED EN POSTGRESQL, SIN PAGINAR EN MEMORIA.
     @Override public Metrics metrics(UUID tenantId) {
         Map<String, Long> categories = new HashMap<>();
         var rows = jdbc.query("select p.category, count(p.id), "
@@ -63,6 +64,6 @@ class JpaProductStore implements ProductStore {
         return new Metrics(total, low, value, Map.copyOf(categories));
     }
 
-    //SOLID: SRP — NORMALIZA LOS FILTROS VACÍOS PARA LA CONSULTA.
+    //SOLID: SRP - NORMALIZA LOS FILTROS VACÍOS PARA LA CONSULTA.
     private static String blankToNull(String value) { return value == null || value.isBlank() ? null : value.trim(); }
 }

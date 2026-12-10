@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
+import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
 import './Sidebar.css'
 
-//SOLID: SRP — RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACIÓN GLOBAL DEL ERP + CRM CON ESTILO STITCH.
+// SOLID: SRP - RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACION GLOBAL DEL ERP + CRM.
 
 export interface NavItemConfig {
   path: string
   label: string
-  icon: (active: boolean) => ReactNode
+  icon: () => ReactNode
 }
 
 export interface SidebarProps {
@@ -18,64 +19,76 @@ export interface SidebarProps {
 
 function DashboardIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.75" />
     </svg>
   )
 }
 
 function AccountingIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M4 10h3v7H4v-7zm6 0h3v7h-3v-7zm6 0h3v7h-3v-7zm-14 9h19v2H2v-2zm9.5-17 10 5H2.5l9.5-5z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M3 9.5 12 4l9 5.5H3Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3 17.5h18M2.5 20.5h19" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
 
 function CustomersIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <circle cx="9.5" cy="8" r="3" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M20.5 19v-1a4 4 0 0 0-3-3.87M16 5.13a3 3 0 0 1 0 5.75" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
 
 function InventoryIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.95 1.7L3 9.7V20c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V9.7l.05-.99c.57-.34.95-.98.95-1.7V4c0-1.1-.9-2-2-2zM4 4h16v3H4V4zm15 16H5V10h14v10zm-9-8h4v2h-4v-2z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
 function ReceiptLongIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v20l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5zM19 19.09H5V4.91h14v14.18zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M7 3h10a2 2 0 0 1 2 2v16l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V5a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
 
 function ProjectsIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M7.5 8v8M12 8v5M16.5 8v7" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
 
 function MarketingIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 4c-.4.53-.8 1.07-1.2 1.6.96.72 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.67-3.2-2.39zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 4V5L5 9H4zm11.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="m3 11 14-6v14L3 13v-2Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="M7 14v4.5a1.5 1.5 0 0 0 2.4 1.2L12 18" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M17 9a3 3 0 0 1 0 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   )
 }
 
 function SettingsIcon() {
   return (
-    <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.5 1a7.2 7.2 0 0 0-1.7-1l-.4-2.6h-3l-.4 2.6c-.6.2-1.2.6-1.7 1l-2.5-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h3l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -98,37 +111,31 @@ export function isSidebarItemActive(itemPath: string, currentPath: string): bool
   return currentPath === itemPath || currentPath.startsWith(itemPath + '/')
 }
 
+function BrandIcon() {
+  return (
+    <svg className="app-sidebar__brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 9.5V5.65M14.32 11.07l3.65-1.46M13.44 14.04l2.41 3.41M10.56 14.04l-2.41 3.41M9.68 11.07 6.03 9.61"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="12" cy="4" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="19.5" cy="9" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="16.8" cy="18.8" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="7.2" cy="18.8" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="4.5" cy="9" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+    </svg>
+  )
+}
+
 export function Sidebar({ currentPath, footer }: SidebarProps) {
   return (
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
-        <Link
-          to="/"
-          className="app-sidebar__brand"
-          title="ERP + CRM"
-          aria-label="Ir a Panel general"
-        >
-          <svg
-            className="app-sidebar__brand-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect width="20" height="20" x="2" y="2" rx="6" fill="var(--brand)" />
-            {/* Ícono SVG de cubo isométrico neutro Stitch */}
-            <path
-              d="M12 6.5l5.5 3.2v6.4L12 19.3l-5.5-3.2V9.7L12 6.5z"
-              stroke="var(--text-on-brand)"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12 6.5v12.8M12 12.9l5.5-3.2M12 12.9l-5.5-3.2"
-              stroke="var(--text-on-brand)"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <Link to="/" className="app-sidebar__brand" title="ERP + CRM" aria-label="Ir a Panel general">
+          <BrandIcon />
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
@@ -143,18 +150,14 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <span className="app-sidebar__icon" aria-hidden="true">
-                  {item.icon(isActive)}
-                </span>
+                <span className="app-sidebar__icon">{item.icon()}</span>
               </Link>
             )
           })}
         </nav>
       </div>
 
-      <div className="app-sidebar__footer">
-        {footer ? footer : <UserMenu />}
-      </div>
+      <div className="app-sidebar__footer">{footer ?? <><NotificationBell /><UserMenu /></>}</div>
     </aside>
   )
 }

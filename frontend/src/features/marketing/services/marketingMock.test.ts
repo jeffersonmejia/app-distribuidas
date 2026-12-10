@@ -113,6 +113,15 @@ describe('MarketingMockRepository', () => {
     })
   })
 
+  it('calcula métricas del tenant incluyendo envíos del día', async () => {
+    const initial = await repo.getMetrics()
+    expect(initial).toEqual({ total: 6, active: 1, contacts: 5, sentToday: 0 })
+
+    await repo.sendManual('cmp-andina-001', 'tpl-001')
+    const afterSend = await repo.getMetrics()
+    expect(afterSend.sentToday).toBe(2)
+  })
+
   it('mantiene aislamiento por tenant', async () => {
     const pacifico = new MarketingMockRepository('tnt-pacifico-002')
     const andinaList = await repo.listCampaigns()

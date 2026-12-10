@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ProductDrawer } from './ProductDrawer'
-import type { InventoryRepository } from '../../services'
+import { InventoryApiError, type InventoryRepository } from '../../services'
 import type { Product } from '../../types/product'
 
 function makeMockRepository(overrides: Partial<InventoryRepository> = {}): InventoryRepository {
@@ -100,5 +100,72 @@ describe('ProductDrawer', () => {
       expect(onCreated).toHaveBeenCalled()
       expect(onClose).toHaveBeenCalled()
     })
+  })
+
+  it('valida precios negativos/no numéricos, stock negativo y unidad vacía sin llamar al repositorio', async () => {
+    const repo = makeMockRepository()
+    const user = userEvent.setup()
+
+    render(
+      <ProductDrawer
+        isOpen={true}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+        repository={repo}
+      />
+    )
+
+    await user.type(screen.getByLabelText(/nombre del producto/i), 'Perno 1/2')
+    await user.type(screen.getByLabelText(/código \/ sku/i), 'PER-001')
+
+    const purchaseInput = screen.getByLabelText(/precio de compra/i)
+    const sellingInput = screen.getByLabelText(/precio de venta/i)
+    const stockInput = screen.getByLabelText(/stock inicial/i)
+
+    await user.clear(purchaseInput)
+    await user.type(purchaseInput, '-2')
+    await user.clear(sellingInput)
+    await user.type(sellingInput, 'abc')
+    await user.clear(stockInput)
+    await user.type(stockInput, '-5')
+
+    await user.click(screen.getByRole('button', { name: /guardar producto/i }))
+
+    expect(await screen.findByText(/la unidad del producto es obligatoria/i)).toBeInTheDocument()
+    expect(screen.getByText(/precio de compra válido/i)).toBeInTheDocument()
+    expect(screen.getByText(/precio de venta válido/i)).toBeInTheDocument()
+    expect(screen.getByText(/stock inicial debe ser mayor o igual a 0/i)).toBeInTheDocument()
+    expect(repo.create).not.toHaveBeenCalled()
+  })
+
+  it('muestra estado cargando durante el envío y alerta segura si falla el repositorio', async () => {
+    let rejectCreate!: (err: unknown) => void
+    const createPromise = new Promise<Product>((_resolve, reject) => {
+      rejectCreate = reject
+    })
+    const repo = makeMockRepository({
+      create: vi.fn(() => createPromise),
+    })
+    const user = userEvent.setup()
+
+    render(
+      <ProductDrawer
+        isOpen={true}
+        onClose={vi.fn()}
+        onCreated={vi.fn()}
+        repository={repo}
+      />
+    )
+
+    await user.type(screen.getByLabelText(/nombre del producto/i), 'Válvula PVC')
+    await user.type(screen.getByLabelText(/código \/ sku/i), 'VAL-009')
+    await user.type(screen.getByLabelText(/unidad de medida/i), 'unidad')
+
+    await user.click(screen.getByRole('button', { name: /guardar producto/i }))
+    expect(screen.getByRole('button', { name: /guardando/i })).toBeDisabled()
+
+    rejectCreate(new InventoryApiError('Servicio de inventario en backend no disponible todavía.', 'service_unavailable'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no disponible todavía/i)
   })
 })

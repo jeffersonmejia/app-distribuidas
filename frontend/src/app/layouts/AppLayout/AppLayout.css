@@ -35,8 +35,9 @@
   width: 100%;
   min-height: 100vh;
   outline: none;
+  overflow-x: clip;
   background: var(--surface-page);
-  padding: var(--space-8);
+  padding: calc(var(--topbar-height) + var(--space-8)) var(--space-8) var(--space-8);
   padding-left: calc(var(--sidebar-width) + var(--space-8));
   display: flex;
   flex-direction: column;
@@ -46,7 +47,6 @@
 /* Mobile responsive (< 1024px): remueve desplazamiento lateral y agrega padding inferior */
 @media (max-width: 1023px) {
   .app-layout__content {
-    padding: var(--space-4);
-    padding-bottom: calc(4rem + var(--space-6));
+    padding: calc(3.5rem + var(--space-4)) var(--space-4) calc(4rem + var(--space-6));
   }
 }
