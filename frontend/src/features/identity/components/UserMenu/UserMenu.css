@@ -15,7 +15,9 @@
   justify-content: center;
   width: 2.125rem;
   height: 2.125rem;
-  border-radius: var(--radius-full);
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
   border: 1px solid color-mix(in oklch, var(--brand) 22%, transparent);
   background: var(--brand-soft);
   color: var(--brand);

@@ -199,7 +199,7 @@
 
 @media (min-width: 768px) {
   .org-tab__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .org-tab__field--full {
@@ -211,6 +211,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .org-tab__label-row {

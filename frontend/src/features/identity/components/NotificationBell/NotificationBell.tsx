@@ -3,41 +3,28 @@ import './NotificationBell.css'
 
 // SOLID: SRP - MUESTRA NOTIFICACIONES SIMULADAS EN UN MENU ACCESIBLE DEL CARRIL LATERAL.
 
-interface NotificationItem {
+export interface NotificationItem {
   id: string
   title: string
   meta: string
   unread: boolean
 }
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 'n1',
-    title: 'Stock bajo en 3 productos',
-    meta: 'Inventario · hace 10 min',
-    unread: true,
-  },
-  {
-    id: 'n2',
-    title: 'Nueva venta registrada',
-    meta: 'Ventas · hace 1 h',
-    unread: true,
-  },
-  {
-    id: 'n3',
-    title: 'Campaña de temporada activa',
-    meta: 'Marketing · hace 3 h',
-    unread: false,
-  },
-]
+export interface NotificationBellProps {
+  notifications?: NotificationItem[]
+}
 
-export function NotificationBell() {
+export function NotificationBell({ notifications = [] }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [items, setItems] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS)
+  const [readIds, setReadIds] = useState<string[]>([])
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const hasUnread = items.some((item) => item.unread)
+  const items = notifications.map((item) =>
+    readIds.includes(item.id) ? { ...item, unread: false } : item,
+  )
+  const unreadCount = items.filter((item) => item.unread).length
+  const hasUnread = unreadCount > 0
 
   useEffect(() => {
     if (!isOpen) return
@@ -69,7 +56,8 @@ export function NotificationBell() {
     const nextOpen = !isOpen
     setIsOpen(nextOpen)
     if (nextOpen && hasUnread) {
-      setItems((current) => current.map((item) => ({ ...item, unread: false })))
+      const unreadIds = items.filter((item) => item.unread).map((item) => item.id)
+      setReadIds((current) => Array.from(new Set([...current, ...unreadIds])))
     }
   }
 
@@ -79,7 +67,11 @@ export function NotificationBell() {
         ref={triggerRef}
         type="button"
         className="notification-bell__trigger"
-        aria-label={hasUnread ? 'Notificaciones, hay nuevas' : 'Notificaciones'}
+        aria-label={
+          hasUnread
+            ? `Notificaciones, ${unreadCount} sin leer`
+            : 'Notificaciones'
+        }
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-controls="notification-bell-panel"
@@ -107,14 +99,20 @@ export function NotificationBell() {
           aria-label="Notificaciones"
         >
           <p className="notification-bell__title">Notificaciones</p>
-          <ul className="notification-bell__list">
-            {items.map((item) => (
-              <li key={item.id} className="notification-bell__item" role="menuitem">
-                <span className="notification-bell__item-title">{item.title}</span>
-                <span className="notification-bell__item-meta">{item.meta}</span>
-              </li>
-            ))}
-          </ul>
+          {items.length === 0 ? (
+            <p className="notification-bell__empty" role="status">
+              Sin notificaciones nuevas
+            </p>
+          ) : (
+            <ul className="notification-bell__list">
+              {items.map((item) => (
+                <li key={item.id} className="notification-bell__item" role="menuitem">
+                  <span className="notification-bell__item-title">{item.title}</span>
+                  <span className="notification-bell__item-meta">{item.meta}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
     </div>

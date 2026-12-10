@@ -65,16 +65,15 @@ describe('Sidebar Component', () => {
     expect(await screen.findByRole('button', { name: /Cuenta de usuario/i })).toBeInTheDocument()
   })
 
-  it('abre la campana, muestra 3 notificaciones y limpia el punto rojo en memoria', async () => {
+  it('abre la campana vacía por defecto sin punto rojo y muestra estado vacío accesible', async () => {
     const user = userEvent.setup()
     renderSidebar('/')
-    const bell = screen.getByRole('button', { name: /Notificaciones, hay nuevas/i })
-    expect(bell.querySelector('.notification-bell__dot')).toBeInTheDocument()
+    const bell = screen.getByRole('button', { name: 'Notificaciones' })
+    expect(bell.querySelector('.notification-bell__dot')).not.toBeInTheDocument()
 
     await user.click(bell)
     expect(screen.getByRole('menu', { name: 'Notificaciones' })).toBeInTheDocument()
-    expect(screen.getAllByRole('menuitem')).toHaveLength(3)
-    expect(screen.getByText('Stock bajo en 3 productos')).toBeInTheDocument()
+    expect(screen.getByText('Sin notificaciones nuevas')).toBeInTheDocument()
     expect(bell.querySelector('.notification-bell__dot')).not.toBeInTheDocument()
 
     await user.keyboard('{Escape}')

@@ -29,6 +29,7 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
   const { settings, isLoading, error, reload, save } = useOrganizationSettings(resolvedRepo)
   const [activeTab, setActiveTab] = useState<SettingsTabId>(initialTab)
   const [usersTotal, setUsersTotal] = useState<number | null>(null)
+  const [usersReloadTick, setUsersReloadTick] = useState(0)
   const tabRefs = useRef<Partial<Record<SettingsTabId, HTMLButtonElement | null>>>({})
 
   useEffect(() => {
@@ -44,7 +45,12 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
     return () => {
       ignore = true
     }
-  }, [resolvedRepo])
+  }, [resolvedRepo, usersReloadTick])
+
+  function handleRetryLoad() {
+    reload()
+    setUsersReloadTick((t) => t + 1)
+  }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const currentIndex = TAB_ORDER.indexOf(activeTab)
@@ -207,7 +213,7 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
                   {error}
                 </Alert>
                 <div>
-                  <Button variant="secondary" onClick={reload}>
+                  <Button variant="secondary" onClick={handleRetryLoad}>
                     Reintentar
                   </Button>
                 </div>

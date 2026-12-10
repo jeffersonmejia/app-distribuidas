@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsPage } from './SettingsPage'
-import { SettingsApiError, type SettingsRepository } from '../../services'
+import { SettingsApiError, SettingsMockRepository, type SettingsRepository } from '../../services'
 import type {
   OrganizationSettings,
   OrganizationSettingsInput,
@@ -312,5 +312,31 @@ describe('SettingsPage — Pestaña Empresa', () => {
     expect(screen.getByText(/WCAG AA/i)).toBeInTheDocument()
     expect(screen.queryByText(/Oscuro/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+  })
+
+  it('sincroniza el contador de la pestaña Usuarios y roles con el total real del mock', async () => {
+    const user = userEvent.setup()
+    const realMock = new SettingsMockRepository('tnt-andina-001')
+    renderWithProviders(<SettingsPage repository={realMock} />, { initialPath: '/settings' })
+
+    const tabUsuarios = await screen.findByRole('tab', { name: /Usuarios y roles/i })
+    await waitFor(() => {
+      expect(tabUsuarios).toHaveTextContent('12')
+    })
+
+    await user.click(tabUsuarios)
+    expect(await screen.findByText('Carlos Alberto Mendoza')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Navegación de páginas' })).toHaveTextContent(
+      'Mostrando 5 usuarios (Página 1)',
+    )
+    await user.click(screen.getByRole('button', { name: /ir a página siguiente/i }))
+    expect(await screen.findByRole('navigation', { name: 'Navegación de páginas' })).toHaveTextContent(
+      'Mostrando 5 usuarios (Página 2)',
+    )
+    await user.click(screen.getByRole('button', { name: /ir a página siguiente/i }))
+    expect(await screen.findByRole('navigation', { name: 'Navegación de páginas' })).toHaveTextContent(
+      'Mostrando 2 usuarios (Página 3)',
+    )
+    expect(tabUsuarios).toHaveTextContent('12')
   })
 })

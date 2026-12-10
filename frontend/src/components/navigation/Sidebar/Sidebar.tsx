@@ -115,17 +115,17 @@ function BrandIcon() {
   return (
     <svg className="app-sidebar__brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M12 12V5M12 12l6.6-2.4M12 12l4.2 5.8M12 12l-4.2 5.8M12 12 5.4 9.6"
+        d="M12 9.5V5.65M14.32 11.07l3.65-1.46M13.44 14.04l2.41 3.41M10.56 14.04l-2.41 3.41M9.68 11.07 6.03 9.61"
         stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
-      <circle cx="12" cy="12" r="2.3" fill="currentColor" />
-      <circle cx="12" cy="4.5" r="1.7" fill="currentColor" />
-      <circle cx="19" cy="9.5" r="1.7" fill="currentColor" />
-      <circle cx="16.5" cy="18.2" r="1.7" fill="currentColor" />
-      <circle cx="7.5" cy="18.2" r="1.7" fill="currentColor" />
-      <circle cx="5" cy="9.5" r="1.7" fill="currentColor" />
+      <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="12" cy="4" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="19.5" cy="9" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="16.8" cy="18.8" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="7.2" cy="18.8" r="1.65" stroke="currentColor" strokeWidth="1.65" />
+      <circle cx="4.5" cy="9" r="1.65" stroke="currentColor" strokeWidth="1.65" />
     </svg>
   )
 }

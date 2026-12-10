@@ -137,7 +137,7 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
               />
               <circle cx="9.5" cy="8" r="3" stroke="currentColor" strokeWidth="1.75" />
               <path
-                d="M20.5 19v-1a4 4 0 0 0-3-3.87"
+                d="M20.5 19v-1a4 4 0 0 0-3-3.87M16 5.13a3 3 0 0 1 0 5.75"
                 stroke="currentColor"
                 strokeWidth="1.75"
                 strokeLinecap="round"

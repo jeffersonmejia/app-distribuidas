@@ -60,7 +60,7 @@ export function UsersTab({ repository, onTotalLoaded }: UsersTabProps) {
         setHasNext(res.hasNext)
         setErrorMessage(null)
         setLoadState('success')
-        if (!search && !statusFilter && page === 0) {
+        if (!search && !statusFilter) {
           onTotalLoaded?.(res.total)
         }
       })

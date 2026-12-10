@@ -35,6 +35,7 @@
   width: 100%;
   min-height: 100vh;
   outline: none;
+  overflow-x: clip;
   background: var(--surface-page);
   padding: calc(var(--topbar-height) + var(--space-8)) var(--space-8) var(--space-8);
   padding-left: calc(var(--sidebar-width) + var(--space-8));

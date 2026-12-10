@@ -78,6 +78,7 @@
   --radius-xl: calc(var(--radius-base) * 1.5);
   --radius-2xl: calc(var(--radius-base) * 2);
   --radius-pill: calc(var(--radius-base) * 999);
+  --radius-full: 9999px;
 
   /* Layout dimensions */
   --sidebar-width: 4.625rem;
