@@ -1,13 +1,12 @@
-//SOLID: SRP - ESTE SCRIPT GENERA UN EMISOR OIDC LOCAL Y UN JWT DE PRUEBA SOLO PARA DESARROLLO.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const issuer = process.env.AUTH_ISSUER_URI || 'http://localhost:9000';
-const audience = process.env.AUTH_AUDIENCE || 'erp-local-api';
-const port = Number(new URL(issuer).port || 9000);
-const actorId = process.env.DEV_ACTOR_ID || '00000000-0000-4000-8000-000000000001';
+const port = Number(process.env.PORT ?? '9000');
+const issuer = process.env.ERP_OIDC_ISSUER ?? `http://localhost:${port}`;
+const audience = process.env.ERP_OIDC_AUDIENCE ?? 'erp-api-local';
+const actorId = process.env.ERP_SEED_ACTOR_ID ?? '00000000-0000-4000-8000-000000000001';
 const outDir = path.join(__dirname, '.dev-local');
 const privatePath = path.join(outDir, 'private.pem');
 const publicPath = path.join(outDir, 'public.pem');
@@ -28,17 +27,35 @@ function base64url(input) {
 }
 
 function readOrCreateKeys() {
-  fs.mkdirSync(outDir, { recursive: true });
-  if (fs.existsSync(privatePath) && fs.existsSync(publicPath)) {
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  try {
     return {
       privateKey: crypto.createPrivateKey(fs.readFileSync(privatePath, 'utf8')),
       publicKey: crypto.createPublicKey(fs.readFileSync(publicPath, 'utf8')),
     };
+  } catch (error) {
+    if (!error || error.code !== 'ENOENT') throw error;
   }
+
   const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-  fs.writeFileSync(privatePath, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
-  fs.writeFileSync(publicPath, publicKey.export({ type: 'spki', format: 'pem' }));
-  return { privateKey, publicKey };
+  const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const publicPem = publicKey.export({ type: 'spki', format: 'pem' });
+
+  try {
+    fs.writeFileSync(privatePath, privatePem, { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    if (!error || error.code !== 'EEXIST') throw error;
+  }
+  try {
+    fs.writeFileSync(publicPath, publicPem, { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    if (!error || error.code !== 'EEXIST') throw error;
+  }
+
+  return {
+    privateKey: crypto.createPrivateKey(fs.readFileSync(privatePath, 'utf8')),
+    publicKey: crypto.createPublicKey(fs.readFileSync(publicPath, 'utf8')),
+  };
 }
 
 function jwks(publicKey) {
@@ -94,26 +111,23 @@ function startServer(publicJwkSet) {
     res.writeHead(404, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ error: 'not_found' }));
   });
-  server.listen(port, '127.0.0.1', () => {
+
+  server.listen(port, issuerUrl.hostname, () => {
     console.log(`OIDC local listo en ${issuer}`);
     console.log(`JWKS: ${issuer}/jwks.json`);
-    console.log(`Token guardado en: ${tokenPath}`);
-    console.log('SOLO DESARROLLO. No usar en producción.');
+    console.log(`Token local: ${tokenPath}`);
   });
-  return server;
 }
 
 function main() {
   ensureLocalIssuer(issuer);
-  const tokenOnly = process.argv.includes('--token-only');
   const { privateKey, publicKey } = readOrCreateKeys();
   const publicJwkSet = jwks(publicKey);
-  fs.writeFileSync(jwksPath, JSON.stringify(publicJwkSet, null, 2));
+  fs.writeFileSync(jwksPath, JSON.stringify(publicJwkSet, null, 2), { mode: 0o600 });
   const token = writeToken(privateKey);
-  if (tokenOnly) {
-    console.log(token);
-    return;
-  }
+  console.log(`Token local guardado en ${tokenPath}`);
+  console.log(token);
+  if (process.argv.includes('--token-only')) return;
   startServer(publicJwkSet);
 }
 
