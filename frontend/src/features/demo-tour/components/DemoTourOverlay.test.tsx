@@ -13,15 +13,19 @@ describe('DemoTourOverlay', () => {
     const user = userEvent.setup()
     renderWithProviders(<DemoTourOverlay />, { initialPath: '/login' })
 
-    const toggle = screen.getByRole('button', { name: /Tour:/i })
+    const toggle = screen.getByRole('button', { name: /^Tour (ON|OFF)$/i })
     if (toggle.textContent?.includes('OFF')) {
       await user.click(toggle)
     }
+
+    expect(screen.getByRole('button', { name: 'Ejecutivo' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Técnico' })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: /Iniciar tour 10m/i }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()
+    expect(screen.getAllByText(/Keycloak/i).length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText(/00:00 \/ 10:00/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))

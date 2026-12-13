@@ -1,4 +1,4 @@
-// SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO CON TIPEO EN EL FORMULARIO REAL DE LOGIN, CURSOR Y MODAL COMPACTO.
+// SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO CON ENFOQUE EJECUTIVO/TÉCNICO, FOCO INTERNO Y PUNTERO ROJO.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from '../../../app/router'
@@ -11,7 +11,7 @@ import {
   saveTourTogglePreference,
 } from '../services/tourAuth'
 import type { TourDurationMinutes, TourStep } from '../types/tour'
-import { TourStepIcon } from './TourIcons'
+import { TechMiniIcon, TourStepIcon } from './TourIcons'
 import './DemoTourOverlay.css'
 
 interface RectBox {
@@ -29,8 +29,8 @@ interface CursorPos {
 }
 
 const TOTAL_WEIGHT = DEMO_TOUR_STEPS.reduce((sum, s) => sum + s.weight, 0)
-const POPOVER_WIDTH = 360
-const POPOVER_HEIGHT = 205
+const POPOVER_WIDTH = 390
+const POPOVER_HEIGHT = 275
 
 function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -45,7 +45,8 @@ function setNativeInputValue(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-function findElementBySelectors(selectorList: string): HTMLElement | null {
+function findElementBySelectors(selectorList?: string): HTMLElement | null {
+  if (!selectorList) return null
   const parts = selectorList.split(',').map((s) => s.trim()).filter(Boolean)
   for (const sel of parts) {
     const el = document.querySelector<HTMLElement>(sel)
@@ -63,7 +64,7 @@ function clampHighlightRect(raw: DOMRect): RectBox {
   const top = Math.max(8, raw.top - 6)
   const left = Math.max(8, raw.left - 6)
   const maxWidth = Math.max(120, window.innerWidth - left - 16)
-  const maxHeight = Math.max(80, Math.min(raw.height + 12, window.innerHeight - top - 20))
+  const maxHeight = Math.max(70, Math.min(raw.height + 12, window.innerHeight - top - 20))
   return {
     top,
     left,
@@ -82,7 +83,6 @@ function computePopoverPosition(spot: RectBox | null): { top: number; left: numb
     }
   }
 
-  // Si hay espacio a la derecha (ej. sidebar), colocar justo a la derecha
   const rightSpace = vw - (spot.left + spot.width) - 20
   if (rightSpace >= POPOVER_WIDTH) {
     return {
@@ -91,15 +91,13 @@ function computePopoverPosition(spot: RectBox | null): { top: number; left: numb
     }
   }
 
-  // Si hay espacio a la izquierda (ej. .login-form-card a la derecha), colocar justo a la izquierda
   if (spot.left - 20 >= POPOVER_WIDTH) {
     return {
       left: spot.left - POPOVER_WIDTH - 16,
-      top: Math.max(20, Math.min(spot.top + 28, vh - POPOVER_HEIGHT - 20)),
+      top: Math.max(20, Math.min(spot.top + 24, vh - POPOVER_HEIGHT - 20)),
     }
   }
 
-  // Si hay espacio debajo, colocar justo debajo
   const bottomSpace = vh - (spot.top + spot.height) - 20
   if (bottomSpace >= POPOVER_HEIGHT) {
     return {
@@ -108,7 +106,6 @@ function computePopoverPosition(spot: RectBox | null): { top: number; left: numb
     }
   }
 
-  // Esquina superior derecha del área resaltada
   return {
     left: Math.max(16, Math.min(vw - POPOVER_WIDTH - 20, spot.left + spot.width - POPOVER_WIDTH)),
     top: Math.max(20, Math.min(spot.top + 16, vh - POPOVER_HEIGHT - 20)),
@@ -120,59 +117,83 @@ export function DemoTourOverlay() {
   const { navigate, pathname } = useRouter()
 
   const [tourEnabled, setTourEnabled] = useState<boolean>(() => readTourTogglePreference())
+  const [showExecutive, setShowExecutive] = useState<boolean>(true)
+  const [showTechnical, setShowTechnical] = useState<boolean>(true)
   const [isRunning, setIsRunning] = useState<boolean>(false)
   const [isPaused, setIsPaused] = useState<boolean>(false)
   const [stepIndex, setStepIndex] = useState<number>(0)
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0)
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
+  const [innerSpot, setInnerSpot] = useState<RectBox | null>(null)
   const [cursor, setCursor] = useState<CursorPos>({ x: 180, y: 180, clicking: false, visible: false })
-
   const [restartNonce, setRestartNonce] = useState<number>(0)
-  const runTokenRef = useRef<number>(0)
-  const currentStep: TourStep = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
 
+  const runTokenRef = useRef<number>(0)
+  const navigateRef = useRef(navigate)
+  const pathnameRef = useRef(pathname)
+  useEffect(() => {
+    navigateRef.current = navigate
+    pathnameRef.current = pathname
+  }, [navigate, pathname])
+
+  const currentStep: TourStep = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
   const totalDurationSeconds = durationMinutes * 60
   const stepDurationMs = useMemo(() => {
     const share = currentStep.weight / TOTAL_WEIGHT
     return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
   }, [currentStep.weight, totalDurationSeconds])
 
-  const measureTarget = useCallback(() => {
+  const measureTargets = useCallback(() => {
     if (!isRunning) {
       setSpotlight(null)
+      setInnerSpot(null)
       return
     }
-    const target = findElementBySelectors(currentStep.targetSelector)
-    if (!target) {
-      setSpotlight(null)
-      return
+    const outer = findElementBySelectors(currentStep.targetSelector)
+    const outerBox = outer ? clampHighlightRect(outer.getBoundingClientRect()) : null
+    setSpotlight(outerBox)
+
+    const inner = findElementBySelectors(currentStep.innerSelector)
+    if (inner && outer && inner !== outer) {
+      setInnerSpot(clampHighlightRect(inner.getBoundingClientRect()))
+    } else {
+      setInnerSpot(null)
     }
-    setSpotlight(clampHighlightRect(target.getBoundingClientRect()))
-  }, [currentStep.targetSelector, isRunning])
+  }, [currentStep.innerSelector, currentStep.targetSelector, isRunning])
+
+  const restartFromCleanLogout = useCallback(() => {
+    runTokenRef.current += 1
+    clearAuthSession()
+    notifySessionChanged()
+    navigateRef.current('/login', { replace: true })
+    setStepIndex(0)
+    setElapsedSeconds(0)
+    setIsPaused(false)
+    setSpotlight(null)
+    setInnerSpot(null)
+    setRestartNonce((n) => n + 1)
+  }, [])
 
   const handleToggleMode = () => {
     const next = !tourEnabled
     setTourEnabled(next)
     saveTourTogglePreference(next)
     if (!next) {
+      runTokenRef.current += 1
       setIsRunning(false)
       setIsPaused(false)
       setCursor((c) => ({ ...c, visible: false }))
     }
   }
 
-  const restartFromCleanLogout = useCallback(() => {
-    runTokenRef.current += 1
-    clearAuthSession()
-    notifySessionChanged()
-    navigate('/login', { replace: true })
-    setStepIndex(0)
-    setElapsedSeconds(0)
-    setIsPaused(false)
-    setSpotlight(null)
-    setRestartNonce((n) => n + 1)
-  }, [navigate])
+  const handleToggleExecutive = () => {
+    setShowExecutive((prev) => (prev && !showTechnical ? prev : !prev))
+  }
+
+  const handleToggleTechnical = () => {
+    setShowTechnical((prev) => (prev && !showExecutive ? prev : !prev))
+  }
 
   const handleStartTour = () => {
     setTourEnabled(true)
@@ -193,6 +214,7 @@ export function DemoTourOverlay() {
     setIsRunning(false)
     setIsPaused(false)
     setSpotlight(null)
+    setInnerSpot(null)
     setCursor((c) => ({ ...c, visible: false }))
   }
 
@@ -208,19 +230,20 @@ export function DemoTourOverlay() {
   // Recalcular spotlight en resize/scroll/ruta
   useEffect(() => {
     if (!isRunning) return
-    const id = window.setTimeout(measureTarget, 220)
-    window.addEventListener('resize', measureTarget)
-    window.addEventListener('scroll', measureTarget, true)
+    const id = window.setTimeout(measureTargets, 260)
+    window.addEventListener('resize', measureTargets)
+    window.addEventListener('scroll', measureTargets, true)
     return () => {
       window.clearTimeout(id)
-      window.removeEventListener('resize', measureTarget)
-      window.removeEventListener('scroll', measureTarget, true)
+      window.removeEventListener('resize', measureTargets)
+      window.removeEventListener('scroll', measureTargets, true)
     }
-  }, [isRunning, pathname, stepIndex, measureTarget])
+  }, [isRunning, pathname, stepIndex, measureTargets])
 
-  // Ejecución animada de cada etapa (cursor + clic + tipeo en formulario real + login local)
+  // Ejecución animada de cada etapa (se dispara EXACTAMENTE UNA VEZ por paso/reinicio)
   useEffect(() => {
     if (!isRunning) return
+    const step = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
     const token = ++runTokenRef.current
     const isActive = () => runTokenRef.current === token
 
@@ -235,7 +258,7 @@ export function DemoTourOverlay() {
         clicking: false,
         visible: true,
       })
-      await sleep(650)
+      await sleep(620)
       if (!isActive()) return
       setCursor((prev) => ({ ...prev, clicking: true }))
       await sleep(220)
@@ -243,31 +266,38 @@ export function DemoTourOverlay() {
       setCursor((prev) => ({ ...prev, clicking: false }))
     }
 
+    const syncBoxes = () => {
+      const outer = findElementBySelectors(step.targetSelector)
+      setSpotlight(outer ? clampHighlightRect(outer.getBoundingClientRect()) : null)
+      const inner = findElementBySelectors(step.innerSelector)
+      setInnerSpot(inner && outer && inner !== outer ? clampHighlightRect(inner.getBoundingClientRect()) : null)
+    }
+
     async function executeStep() {
-      // 1. Si hay ícono de navegación en el aside, mover el cursor hasta el ícono y hacer clic
-      if (currentStep.navSelector) {
-        const navEl = document.querySelector<HTMLElement>(currentStep.navSelector)
+      if (step.navSelector) {
+        const navEl = document.querySelector<HTMLElement>(step.navSelector)
         if (navEl) {
           await moveAndClick(navEl)
           if (!isActive()) return
         }
       }
 
-      // 2. Si es un paso de login automático, ir a /login y escribir directo en los inputs reales
       if (
-        currentStep.action === 'login-admin' ||
-        currentStep.action === 'login-vendedor' ||
-        currentStep.action === 'login-contador'
+        step.action === 'login-admin' ||
+        step.action === 'login-vendedor' ||
+        step.action === 'login-contador'
       ) {
-        const email = currentStep.demoEmail ?? 'jefferson@admin.com'
-        const kind = currentStep.action === 'login-admin' ? 'admin' : 'role'
+        const email = step.demoEmail ?? 'jefferson@admin.com'
+        const kind = step.action === 'login-admin' ? 'admin' : 'role'
 
-        if (pathname !== '/login') {
-          navigate('/login')
-          await sleep(420)
+        if (pathnameRef.current !== '/login') {
+          clearAuthSession()
+          notifySessionChanged()
+          navigateRef.current('/login', { replace: true })
+          await sleep(450)
           if (!isActive()) return
         }
-        measureTarget()
+        syncBoxes()
 
         const emailInput = document.querySelector<HTMLInputElement>('#email')
         const passInput = document.querySelector<HTMLInputElement>('#password')
@@ -281,7 +311,7 @@ export function DemoTourOverlay() {
           for (let i = 1; i <= email.length; i += 1) {
             if (!isActive()) return
             setNativeInputValue(emailInput, email.slice(0, i))
-            await sleep(50)
+            await sleep(48)
           }
         }
 
@@ -290,11 +320,10 @@ export function DemoTourOverlay() {
           if (!isActive()) return
           passInput.focus()
           setNativeInputValue(passInput, '')
-          const maskedLen = 14
-          for (let i = 1; i <= maskedLen; i += 1) {
+          for (let i = 1; i <= 14; i += 1) {
             if (!isActive()) return
             setNativeInputValue(passInput, '*'.repeat(i))
-            await sleep(40)
+            await sleep(38)
           }
         }
 
@@ -306,19 +335,18 @@ export function DemoTourOverlay() {
         const ok = await performLocalTourLogin(email, kind)
         if (!isActive()) return
         if (ok) {
-          await sleep(350)
+          await sleep(320)
           if (!isActive()) return
-          navigate(currentStep.route === '/login' ? '/' : currentStep.route, { replace: true })
+          navigateRef.current(step.route === '/login' ? '/' : step.route, { replace: true })
         }
-      } else if (pathname !== currentStep.route) {
-        navigate(currentStep.route)
+      } else if (pathnameRef.current !== step.route) {
+        navigateRef.current(step.route)
       }
 
-      // 3. Si la etapa interactúa con una subsección interna (ej. tabs de Resumen), mover cursor y hacer clic
-      if (currentStep.clickSelector) {
-        await sleep(320)
+      if (step.clickSelector) {
+        await sleep(340)
         if (!isActive()) return
-        const innerEl = document.querySelector<HTMLElement>(currentStep.clickSelector)
+        const innerEl = document.querySelector<HTMLElement>(step.clickSelector)
         if (innerEl) {
           await moveAndClick(innerEl)
           if (!isActive()) return
@@ -326,16 +354,16 @@ export function DemoTourOverlay() {
         }
       }
 
-      await sleep(340)
+      await sleep(360)
       if (!isActive()) return
-      measureTarget()
+      syncBoxes()
 
-      const targetEl = findElementBySelectors(currentStep.targetSelector)
-      if (targetEl) {
-        const r = targetEl.getBoundingClientRect()
+      const focusEl = findElementBySelectors(step.innerSelector) ?? findElementBySelectors(step.targetSelector)
+      if (focusEl) {
+        const r = focusEl.getBoundingClientRect()
         setCursor({
-          x: Math.round(Math.min(window.innerWidth - 40, r.left + Math.min(r.width * 0.5, 160))),
-          y: Math.round(Math.min(window.innerHeight - 60, r.top + Math.min(r.height * 0.35, 80))),
+          x: Math.round(Math.min(window.innerWidth - 40, r.left + Math.min(r.width * 0.45, 160))),
+          y: Math.round(Math.min(window.innerHeight - 60, r.top + Math.min(r.height * 0.35, 70))),
           clicking: false,
           visible: true,
         })
@@ -343,7 +371,7 @@ export function DemoTourOverlay() {
     }
 
     void executeStep()
-  }, [isRunning, stepIndex, restartNonce, currentStep, navigate, pathname, measureTarget])
+  }, [isRunning, stepIndex, restartNonce])
 
   // Avance automático según duración configurada
   useEffect(() => {
@@ -362,12 +390,12 @@ export function DemoTourOverlay() {
     return null
   }
 
-  const popoverPos = computePopoverPosition(spotlight)
+  const popoverPos = computePopoverPosition(innerSpot ?? spotlight)
   const progressPct = Math.round(((stepIndex + 1) / DEMO_TOUR_STEPS.length) * 100)
 
   return (
     <>
-      {/* Toggle global visible apenas abres la app */}
+      {/* Launcher visible antes de iniciar: toggle global + temas Ejecutivo y Técnico */}
       {!isRunning ? (
         <div className="demo-tour-launcher" role="region" aria-label="Control de modo tour">
           <button
@@ -377,20 +405,41 @@ export function DemoTourOverlay() {
             title="Activar o desactivar modo presentación"
           >
             <span className="demo-tour-toggle__dot" aria-hidden="true" />
-            <span>Tour: {tourEnabled ? 'ON' : 'OFF'}</span>
+            <span>Tour {tourEnabled ? 'ON' : 'OFF'}</span>
           </button>
+
           {tourEnabled ? (
-            <button type="button" className="demo-tour-start-btn" onClick={handleStartTour}>
-              <span className="demo-tour-start-btn__icon">
-                <TourStepIcon name="sparkles" />
-              </span>
-              <span>Iniciar tour {durationMinutes}m</span>
-            </button>
+            <>
+              <div className="demo-tour-themes" role="group" aria-label="Temas del tour">
+                <button
+                  type="button"
+                  aria-pressed={showExecutive}
+                  className={`demo-tour-theme-chip${showExecutive ? ' demo-tour-theme-chip--on' : ''}`}
+                  onClick={handleToggleExecutive}
+                >
+                  Ejecutivo
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showTechnical}
+                  className={`demo-tour-theme-chip${showTechnical ? ' demo-tour-theme-chip--on' : ''}`}
+                  onClick={handleToggleTechnical}
+                >
+                  Técnico
+                </button>
+              </div>
+              <button type="button" className="demo-tour-start-btn" onClick={handleStartTour}>
+                <span className="demo-tour-start-btn__icon">
+                  <TourStepIcon name="sparkles" />
+                </span>
+                <span>Iniciar tour {durationMinutes}m</span>
+              </button>
+            </>
           ) : null}
         </div>
       ) : null}
 
-      {/* Spotlight sobre el área explicada */}
+      {/* Spotlight exterior */}
       {isRunning && spotlight ? (
         <div
           className="demo-tour-spotlight"
@@ -404,7 +453,25 @@ export function DemoTourOverlay() {
         />
       ) : null}
 
-      {/* Modal explicativo compacto: 1 solo párrafo + etapa y controles integrados abajo */}
+      {/* Cuadro interno secundario para señalar la parte específica dentro de áreas grandes */}
+      {isRunning && innerSpot ? (
+        <div
+          className="demo-tour-inner-spot"
+          style={{
+            top: `${innerSpot.top}px`,
+            left: `${innerSpot.left}px`,
+            width: `${innerSpot.width}px`,
+            height: `${innerSpot.height}px`,
+          }}
+          aria-hidden="true"
+        >
+          {currentStep.innerLabel ? (
+            <span className="demo-tour-inner-spot__tag">{currentStep.innerLabel}</span>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Modal explicativo compacto con contenido Ejecutivo y Técnico */}
       {isRunning ? (
         <aside
           className="demo-tour-popover"
@@ -419,7 +486,25 @@ export function DemoTourOverlay() {
             <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
           </div>
 
-          <p className="demo-tour-popover__summary">{currentStep.summary}</p>
+          {showExecutive ? <p className="demo-tour-popover__summary">{currentStep.summary}</p> : null}
+
+          {showTechnical ? (
+            <div className="demo-tour-tech">
+              <div className="demo-tour-tech__chips">
+                {currentStep.techStack.map((tech) => (
+                  <span key={`${tech.name}-${tech.version}`} className="demo-tour-tech__chip">
+                    <span className="demo-tour-tech__icon">
+                      <TechMiniIcon icon={tech.icon} />
+                    </span>
+                    <span>
+                      {tech.name} <strong>{tech.version}</strong>
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <p className="demo-tour-tech__justification">{currentStep.techJustification}</p>
+            </div>
+          ) : null}
 
           <div className="demo-tour-popover__progress">
             <div className="demo-tour-popover__progress-bar" style={{ width: `${progressPct}%` }} />
@@ -490,19 +575,19 @@ export function DemoTourOverlay() {
         </aside>
       ) : null}
 
-      {/* Cursor simulado animado */}
+      {/* Puntero láser rojo animado */}
       {isRunning && cursor.visible ? (
         <div
           className={`demo-tour-cursor${cursor.clicking ? ' demo-tour-cursor--clicking' : ''}`}
           style={{ transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0)` }}
           aria-hidden="true"
         >
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
             <path
-              d="M4 3l7.2 17.5 2.6-6.2 6.2-2.6L4 3Z"
-              fill="#0f62fe"
+              d="M4 3l7.4 17.8 2.6-6.3 6.3-2.6L4 3Z"
+              fill="#ef4444"
               stroke="#ffffff"
-              strokeWidth="1.8"
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
           </svg>

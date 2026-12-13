@@ -1,4 +1,4 @@
-// SOLID: SRP — GUION DEL TOUR DEL ERP SIN PARÉNTESIS NI SIGNO MÁS, EXPLICANDO SUBSECCIONES INTERNAS.
+// SOLID: SRP — GUION DEL TOUR DEL ERP CON ENFOQUE EJECUTIVO Y TÉCNICO, VERSIONES Y FOCO INTERNO.
 
 import type { TourStep } from '../types/tour'
 
@@ -7,186 +7,326 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     id: 'welcome-auth',
     route: '/login',
     targetSelector: '.login-form-card, main',
+    innerSelector: '.login-form, .login-providers',
+    innerLabel: 'Formulario y acceso federado',
     title: 'Identidad federada y acceso seguro',
     icon: 'sparkles',
     summary:
-      'El sistema ERP utiliza OIDC con PKCE en Keycloak, acceso federado con Google y Microsoft, y aislamiento multitenant en PostgreSQL desde el primer ingreso.',
+      'El sistema ERP ofrece un acceso unificado con identidad corporativa y federación con Google y Microsoft, protegiendo cada organización desde el primer ingreso.',
+    techStack: [
+      { name: 'Keycloak', version: '26', icon: 'keycloak' },
+      { name: 'React', version: '19', icon: 'react' },
+      { name: 'Azure ACA', version: 'HTTPS', icon: 'azure' },
+    ],
+    techJustification:
+      'Se eligió Keycloak 26 con OIDC y PKCE junto a React 19 y Azure Container Apps con HTTPS administrado para delegar la autenticación a un estándar abierto, evitar contraseñas en el cliente y habilitar proveedores federados en producción.',
     weight: 1,
   },
   {
     id: 'auto-login-admin',
     route: '/login',
     targetSelector: '.login-form-card, main',
+    innerSelector: '.login-form',
+    innerLabel: 'Credenciales en vivo',
     title: 'Acceso automático como Administrador Global',
     icon: 'key',
     action: 'login-admin',
     demoEmail: 'jefferson@admin.com',
     summary:
-      'Ingresamos automáticamente con jefferson@admin.com contra Keycloak local. El backend valida el JWT y carga los 33 permisos, incluido el acceso exclusivo a Administración.',
+      'Ingresamos automáticamente con jefferson@admin.com. El sistema verifica el perfil administrativo y habilita el gobierno global de organizaciones.',
+    techStack: [
+      { name: 'Spring Boot', version: '3.5.6', icon: 'spring' },
+      { name: 'Java', version: '21 LTS', icon: 'java' },
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+    ],
+    techJustification:
+      'Spring Boot 3.5.6 sobre Java 21 LTS valida el token JWT en cada petición y consulta PostgreSQL 16 bajo políticas RLS fail-closed para descubrir las membresías activas sin confiar en datos enviados desde el navegador.',
     weight: 1.1,
   },
   {
     id: 'sidebar-rbac',
     route: '/',
     targetSelector: '.app-sidebar__nav',
+    innerSelector: 'a[href="/admin"]',
+    innerLabel: 'Módulo exclusivo Admin',
     title: 'Navegación lateral adaptada al rol',
     icon: 'sidebar',
     summary:
-      'La barra lateral muestra el nombre de cada módulo al pasar el cursor y habilita el escudo de Administración únicamente para el administrador global autorizado.',
+      'La barra lateral muestra el nombre de cada módulo al pasar el cursor y despliega el escudo de Administración únicamente para el administrador global autorizado.',
+    techStack: [
+      { name: 'TypeScript', version: '5.9', icon: 'ts' },
+      { name: 'Vite', version: '8.3', icon: 'vite' },
+      { name: 'RBAC', version: 'Backend', icon: 'shield' },
+    ],
+    techJustification:
+      'TypeScript 5.9 y Vite 8.3 garantizan contratos tipados y recarga instantánea, mientras la visibilidad de módulos responde a permisos reales emitidos por el backend y respaldados por autorización en servidor.',
     weight: 0.9,
   },
   {
     id: 'dashboard-subnav',
     route: '/',
-    targetSelector: '.dashboard-subnav, .dashboard-page__kpis',
+    targetSelector: '.dashboard-page',
+    innerSelector: '.dashboard-subnav',
+    innerLabel: 'Subsecciones del resumen',
     title: 'Indicadores clave del resumen',
     icon: 'dashboard',
     summary:
-      'El panel general organiza la información en subsecciones superiores para evitar pantallas sobrecargadas. Aquí se consolidan ventas del mes, cartera por cobrar, clientes activos y alertas de stock.',
+      'El panel general divide la información en subsecciones superiores para evitar pantallas monolíticas, iniciando con ventas del mes, cartera, clientes activos y alertas de stock.',
+    techStack: [
+      { name: 'React', version: '19', icon: 'react' },
+      { name: 'PostgreSQL', version: '16 RLS', icon: 'postgres' },
+    ],
+    techJustification:
+      'Separar la vista ejecutiva en pestañas reactivas de React 19 reduce la carga cognitiva en pantalla y cada tarjeta consume agregaciones filtradas por tenant_id en PostgreSQL 16 con aislamiento estricto.',
     weight: 1,
   },
   {
     id: 'dashboard-operations',
     route: '/',
     clickSelector: '.dashboard-subnav button:nth-child(2)',
-    targetSelector: '.dashboard-page__row-2, main',
+    targetSelector: '.dashboard-page',
+    innerSelector: '.dashboard-page__row-2',
+    innerLabel: 'Ventas recientes y stock crítico',
     title: 'Subsección de operaciones y stock crítico',
     icon: 'pos',
     summary:
-      'Al cambiar a la pestaña Operaciones se visualizan las últimas ventas emitidas junto a los productos por debajo del mínimo, filtrados por organización mediante RLS en PostgreSQL.',
+      'La subsección Operaciones presenta las últimas ventas emitidas junto a los productos por debajo del stock mínimo para tomar decisiones comerciales al instante.',
+    techStack: [
+      { name: 'Spring Boot', version: '3.5.6', icon: 'spring' },
+      { name: 'Flyway', version: 'Code First', icon: 'postgres' },
+    ],
+    techJustification:
+      'Las consultas se ejecutan paginadas en base de datos con un tope de cinco elementos y orden estable sobre un esquema versionado con Flyway Code First, evitando paginación en memoria y cuellos de botella.',
     weight: 0.9,
   },
   {
     id: 'dashboard-management',
     route: '/',
     clickSelector: '.dashboard-subnav button:nth-child(3)',
-    targetSelector: '.dashboard-page__row-3, main',
+    targetSelector: '.dashboard-page',
+    innerSelector: '.dashboard-page__row-3',
+    innerLabel: 'Proyectos, marketing y contabilidad',
     title: 'Subsección de gestión y finanzas',
     icon: 'accounting',
     summary:
-      'La pestaña Gestión y Finanzas agrupa el avance de proyectos en curso, el rendimiento de campañas de marketing y el balance de asientos contables sin recargar la vista inicial.',
+      'La subsección Gestión y Finanzas consolida el avance de proyectos, el desempeño de campañas y el balance contable sin recargar la vista principal.',
+    techStack: [
+      { name: 'Java', version: '21 LTS', icon: 'java' },
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+    ],
+    techJustification:
+      'Cada dominio expone sus métricas de forma desacoplada bajo arquitectura Feature-First, permitiendo aislar fallos por módulo sin afectar la disponibilidad del resto del panel ejecutivo.',
     weight: 0.9,
   },
   {
     id: 'admin-approvals',
     route: '/admin',
     navSelector: 'a[href="/admin"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Aprobaciones y provisión ACID',
     title: 'Administración global y PayPal Sandbox',
     icon: 'shield',
     summary:
-      'Las empresas nuevas completan un registro aislado con tres planes competitivos para Santo Domingo e IVA del 15 por ciento, debitando del saldo real de PayPal Sandbox. Aquí se aprueban y aprovisionan en una transacción ACID.',
+      'Las empresas nuevas se registran en una zona aislada con tres planes para Santo Domingo e IVA del 15 por ciento, debitando de PayPal Sandbox. Aquí se aprueban o desaprueban solicitudes.',
+    techStack: [
+      { name: 'PayPal API', version: 'v2 Sandbox', icon: 'paypal' },
+      { name: 'PostgreSQL', version: 'ACID RLS', icon: 'postgres' },
+    ],
+    techJustification:
+      'La integración directa con PayPal Sandbox API v2 valida órdenes reales y al aprobar ejecuta una transacción ACID que crea tenant, membresía y permisos bajo RLS sin riesgo de escrituras parciales.',
     weight: 1.2,
   },
   {
     id: 'crm-module',
     route: '/crm',
     navSelector: 'a[href="/crm"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Clientes y validación RUC',
     title: 'Directorio comercial de clientes',
     icon: 'users',
     summary:
-      'Administra clientes con validación de RUC o cédula ecuatoriana, unicidad protegida por organización y paginación estricta en base de datos de máximo cinco registros por página.',
+      'Administra clientes con validación de RUC o cédula ecuatoriana, búsquedas rápidas y control de estado activo o inactivo por cada organización.',
+    techStack: [
+      { name: 'Spring Data JPA', version: '3.5', icon: 'spring' },
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+    ],
+    techJustification:
+      'Spring Data JPA con enfoque ORM Code First mantiene el dominio independiente de la persistencia y aplica restricciones únicas compuestas por tenant_id para impedir colisiones entre empresas.',
     weight: 1,
   },
   {
     id: 'inventory-module',
     route: '/inventory',
     navSelector: 'a[href="/inventory"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Catálogo y control de stock',
     title: 'Inventario, existencias y Kardex',
     icon: 'inventory',
     summary:
-      'Controla catálogo de productos, stock mínimo y movimientos de bodega con integridad referencial en PostgreSQL, sincronizado automáticamente con cada venta emitida.',
+      'Controla productos, stock mínimo y movimientos de bodega en tiempo real, sincronizando cada rebaja automáticamente cuando se emite una venta.',
+    techStack: [
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+      { name: 'Flyway', version: 'SQL', icon: 'java' },
+    ],
+    techJustification:
+      'Las invariantes de stock y claves foráneas se refuerzan directamente en PostgreSQL 16 mediante migraciones Flyway revisadas, garantizando consistencia de inventario incluso bajo concurrencia.',
     weight: 1,
   },
   {
     id: 'pos-module',
     route: '/pos',
     navSelector: 'a[href="/pos"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Emisión y cálculo IVA 15%',
     title: 'Punto de Venta y facturación',
     icon: 'pos',
     summary:
-      'Registra ventas con cálculo exacto en BigDecimal e IVA Ecuador del 15 por ciento, descontando inventario y generando el respaldo contable dentro de una sola transacción ACID.',
+      'Registra ventas con cálculo exacto del IVA Ecuador del 15 por ciento, rebajando inventario y generando el respaldo contable en una sola operación.',
+    techStack: [
+      { name: 'Java BigDecimal', version: '21', icon: 'java' },
+      { name: 'Spring Tx', version: 'ACID', icon: 'spring' },
+    ],
+    techJustification:
+      'El uso de BigDecimal en Java 21 elimina errores de redondeo monetario y los límites transaccionales explícitos aseguran atomicidad entre venta, descuento de bodega y registro contable.',
     weight: 1,
   },
   {
     id: 'accounting-module',
     route: '/accounting',
     navSelector: 'a[href="/accounting"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Libro diario y partida doble',
     title: 'Contabilidad y partida doble',
     icon: 'accounting',
     summary:
-      'Gestiona el plan de cuentas y el libro diario garantizando asientos balanceados entre debe y haber, auditoría por actor autenticado y cero escrituras parciales.',
+      'Gestiona el plan de cuentas y el libro diario asegurando asientos balanceados entre debe y haber con trazabilidad completa por usuario.',
+    techStack: [
+      { name: 'PostgreSQL', version: '16 ACID', icon: 'postgres' },
+      { name: 'Spring Boot', version: '3.5.6', icon: 'spring' },
+    ],
+    techJustification:
+      'Las reglas de cuadre contable se validan en el backend antes de confirmar la transacción en PostgreSQL 16, registrando campos de auditoría por actor y garantizando integridad financiera.',
     weight: 1,
   },
   {
     id: 'projects-module',
     route: '/projects',
     navSelector: 'a[href="/projects"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Proyectos y tareas',
     title: 'Proyectos y seguimiento operativo',
     icon: 'projects',
     summary:
-      'Organiza proyectos, tareas y estados de avance por organización, aplicando el mismo aislamiento multitenant y control de permisos granulares en el backend.',
+      'Organiza proyectos, tareas y porcentajes de avance por organización, facilitando el control operativo de equipos y entregables.',
+    techStack: [
+      { name: 'Feature-First', version: 'SOLID', icon: 'java' },
+      { name: 'React', version: '19', icon: 'react' },
+    ],
+    techJustification:
+      'La modularidad Feature-First permite desarrollar y probar cada módulo de negocio de forma independiente, reutilizando el mismo servicio central de acceso multitenant.',
     weight: 0.9,
   },
   {
     id: 'marketing-module',
     route: '/marketing',
     navSelector: 'a[href="/marketing"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Campañas y audiencia',
     title: 'Marketing y campañas comerciales',
     icon: 'marketing',
     summary:
-      'Planifica campañas segmentadas, presupuestos y seguimiento de captación conectados directamente al directorio de clientes del ERP.',
+      'Planifica campañas segmentadas, presupuestos y seguimiento de captación conectados directamente con los clientes registrados en el ERP.',
+    techStack: [
+      { name: 'Spring Boot', version: '3.5.6', icon: 'spring' },
+      { name: 'TypeScript', version: '5.9', icon: 'ts' },
+    ],
+    techJustification:
+      'Los contratos tipados entre frontend y backend aseguran coherencia en consentimientos y límites diarios de envío sin duplicar lógica de negocio.',
     weight: 0.9,
   },
   {
     id: 'settings-module',
     route: '/settings',
     navSelector: 'a[href="/settings"]',
-    targetSelector: '.page-header, main',
+    targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Datos SRI y roles internos',
     title: 'Configuración fiscal de empresa',
     icon: 'settings',
     summary:
-      'Configura razón social, RUC del SRI, logotipo y usuarios internos de cada organización, separado del panel global para cumplir el principio de mínimo privilegio.',
+      'Configura razón social, RUC del SRI, logotipo y usuarios internos de la empresa, separado del panel global para aplicar mínimo privilegio.',
+    techStack: [
+      { name: 'OWASP', version: '2025', icon: 'shield' },
+      { name: 'Keycloak', version: '26', icon: 'keycloak' },
+    ],
+    techJustification:
+      'Alineado con OWASP Top 10 2025, la configuración del tenant está separada de la administración global de la plataforma para prevenir escalación de privilegios entre organizaciones.',
     weight: 0.9,
   },
   {
     id: 'role-vendedor',
     route: '/pos',
     targetSelector: '.login-form-card, .app-sidebar__nav',
+    innerSelector: '.login-form, .app-sidebar__nav',
+    innerLabel: 'Perfil comercial limitado',
     title: 'Cambio en vivo al rol Vendedor',
     icon: 'role',
     action: 'login-vendedor',
     demoEmail: 'vendedor@ventas.com',
     summary:
-      'Cambiamos en vivo a vendedor@ventas.com con cinco permisos comerciales. Al autenticarse desaparece Administración y el backend bloquea con error 403 cualquier ruta no autorizada.',
+      'Cambiamos en vivo a vendedor@ventas.com con cinco permisos comerciales. Desaparece Administración y el sistema restringe el acceso solo a su rol.',
+    techStack: [
+      { name: 'Keycloak', version: '26', icon: 'keycloak' },
+      { name: 'PostgreSQL', version: 'RLS', icon: 'postgres' },
+    ],
+    techJustification:
+      'Cada sesión emite un JWT propio del usuario y el backend rechaza con 403 cualquier operación fuera de sus permisos asignados, validado doblemente por las políticas RLS en base de datos.',
     weight: 1.1,
   },
   {
     id: 'role-contador',
     route: '/accounting',
     targetSelector: '.login-form-card, .app-sidebar__nav',
+    innerSelector: '.login-form, .app-sidebar__nav',
+    innerLabel: 'Perfil financiero limitado',
     title: 'Cambio en vivo al rol Contador',
     icon: 'role',
     action: 'login-contador',
     demoEmail: 'contador@contabilidad.com',
     summary:
-      'Cambiamos en vivo a contador@contabilidad.com con cuatro permisos financieros. Solo autoriza operaciones contables y consulta de ventas, sin privilegios administrativos.',
+      'Cambiamos en vivo a contador@contabilidad.com con cuatro permisos financieros para operar contabilidad y consultar ventas sin privilegios administrativos.',
+    techStack: [
+      { name: 'Spring Security', version: '6.5', icon: 'shield' },
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+    ],
+    techJustification:
+      'Spring Security 6.5 junto al contexto transaccional de tenant garantizan que el rol financiero acceda exclusivamente a los recursos contables de su propia organización.',
     weight: 1.1,
   },
   {
     id: 'defense-summary',
     route: '/accounting',
     targetSelector: 'main',
+    innerSelector: '.page-header',
+    innerLabel: 'Calidad y observabilidad',
     title: 'Calidad, observabilidad y cierre',
     icon: 'check',
     summary:
-      'El ERP integra Quality Gate con cobertura diferencial mínima del 80 por ciento, CodeQL sin alertas críticas, pruebas E2E con Playwright y observabilidad local con Prometheus, Grafana y Kibana.',
+      'El ERP cierra su ciclo con pruebas automatizadas, seguridad verificada y observabilidad en vivo lista para producción y auditoría académica.',
+    techStack: [
+      { name: 'Docker', version: 'Compose', icon: 'docker' },
+      { name: 'Prometheus', version: 'Grafana', icon: 'chart' },
+      { name: 'CodeQL', version: 'CI 80%', icon: 'shield' },
+    ],
+    techJustification:
+      'Docker, Prometheus, Grafana y Kibana proveen métricas y logs estructurados en local, mientras GitHub Actions exige cobertura diferencial mínima del 80 por ciento y cero alertas críticas en CodeQL.',
     weight: 0.9,
   },
 ]

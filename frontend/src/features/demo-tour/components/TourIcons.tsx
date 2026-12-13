@@ -1,6 +1,62 @@
 // SOLID: SRP — ICONOGRAFÍA VECTORIAL COMPACTA PARA LOS MODALES DEL TOUR AUTOMÁTICO.
 
-import type { TourIconName } from '../types/tour'
+import type { TechBadge, TourIconName } from '../types/tour'
+
+export function TechMiniIcon({ icon }: { icon: TechBadge['icon'] }) {
+  switch (icon) {
+    case 'postgres':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      )
+    case 'keycloak':
+    case 'shield':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'react':
+    case 'vite':
+    case 'ts':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'azure':
+    case 'docker':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 19h11a4 4 0 0 0 .8-7.92A5.5 5.5 0 0 0 7.6 9.5 3.5 3.5 0 0 0 6.5 19Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      )
+    case 'paypal':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3 10h18" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      )
+    case 'chart':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 19h16M7 16v-5M12 16V8M17 16v-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      )
+    case 'java':
+    case 'spring':
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M9 9h6v6H9z" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      )
+  }
+}
 
 export function TourStepIcon({ name }: { name: TourIconName }) {
   switch (name) {
