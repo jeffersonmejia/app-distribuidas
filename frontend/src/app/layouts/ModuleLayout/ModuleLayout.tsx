@@ -1,11 +1,11 @@
-//SOLID: SRP — ESTRUCTURA UN MÓDULO CON PESTAÑAS SUPERIORES Y CONTENIDO AJUSTADO AL ALTO DISPONIBLE SIN SCROLL DE PÁGINA.
+//SOLID: SRP — ESTRUCTURA UN MÓDULO CON PESTAÑAS SUPERIORES OPCIONALES Y CONTENIDO AJUSTADO AL ALTO DISPONIBLE SIN SCROLL DE PÁGINA.
 
 import type { ReactNode } from 'react'
 import { getModulePanelId, getModuleTabId } from '../../../components/navigation/ModuleTabs'
 import './ModuleLayout.css'
 
 export interface ModuleLayoutProps {
-  tabs: ReactNode
+  tabs?: ReactNode
   activeTabId?: string
   idPrefix?: string
   children: ReactNode
@@ -25,7 +25,7 @@ export function ModuleLayout({
 
   return (
     <section className={`module-layout ${className}`.trim()}>
-      <div className="module-layout__tabs">{tabs}</div>
+      {tabs ? <div className="module-layout__tabs">{tabs}</div> : null}
       <div
         className={`module-layout__body ${bodyClassName}`.trim()}
         role={hasPanelLinkage ? 'tabpanel' : undefined}
