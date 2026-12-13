@@ -9,6 +9,7 @@ import { formatMoney } from '../../../../utils/formatMoney'
 import type { SaleStatus } from '../../../pos/types/sale'
 import { useDashboardData, type DashboardRepositories } from '../../hooks'
 import { useDashboardSection } from '../../state/dashboardSectionStore'
+import { DashboardAnalytics } from '../../components/DashboardAnalytics'
 import './DashboardPage.css'
 
 export interface DashboardPageProps {
@@ -33,6 +34,7 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
   const { data } = useDashboardData(repositories)
   const [activeSection] = useDashboardSection()
 
+  const showAnalytics = activeSection === 'analytics'
   const showKpis = activeSection === 'kpis'
   const showOperations = activeSection === 'operations'
   const showManagement = activeSection === 'management'
@@ -95,6 +97,9 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
         title="Panel general"
         description={`Resumen operativo y financiero de ${organizationName}`}
       />
+
+      {/* Subsección 1 (por defecto): Gráficos de analítica para toma de decisiones */}
+      {showAnalytics ? <DashboardAnalytics data={data} /> : null}
 
       {/* Fila 1: 4 MetricCards */}
       {showKpis ? (

@@ -2,15 +2,16 @@
 
 import { useSyncExternalStore } from 'react'
 
-export type DashboardSectionId = 'kpis' | 'operations' | 'management'
+export type DashboardSectionId = 'analytics' | 'kpis' | 'operations' | 'management'
 
 export const DASHBOARD_SECTIONS: { id: DashboardSectionId; label: string }[] = [
+  { id: 'analytics', label: 'Analítica' },
   { id: 'kpis', label: 'Indicadores' },
   { id: 'operations', label: 'Operaciones' },
   { id: 'management', label: 'Gestión y Finanzas' },
 ]
 
-let activeSection: DashboardSectionId = 'kpis'
+let activeSection: DashboardSectionId = 'analytics'
 const listeners = new Set<() => void>()
 
 export function getDashboardSection(): DashboardSectionId {

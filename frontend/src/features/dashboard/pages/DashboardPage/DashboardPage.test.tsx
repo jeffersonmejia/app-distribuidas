@@ -189,7 +189,7 @@ function createMockRepos(): DashboardRepositories {
 describe('DashboardPage', () => {
   beforeEach(() => {
     cleanupSessionTestState()
-    setDashboardSection('kpis')
+    setDashboardSection('analytics')
   })
 
   afterEach(() => {
@@ -211,6 +211,12 @@ describe('DashboardPage', () => {
       expect(screen.getAllByText(/Andina Importaciones S\.A\./i).length).toBeGreaterThanOrEqual(1)
     })
 
+    expect(screen.getByRole('region', { name: 'Analítica para toma de decisiones' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Diagrama de línea/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Diagrama de barras verticales/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Gráfico circular/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
     const kpis = screen.getByRole('region', { name: 'Indicadores clave del negocio' })
     await waitFor(() => {
       expect(within(kpis).getByText(formatMoney(452000))).toBeInTheDocument()
