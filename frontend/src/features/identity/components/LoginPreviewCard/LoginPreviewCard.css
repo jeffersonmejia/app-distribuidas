@@ -151,78 +151,43 @@
   margin-right: 20px;
 }
 
-/* Personaje articulado SIN caja: cabeza, boca y brazo/mano se mueven de forma real */
-.mac-exec-svg {
-  width: 168px;
+/* Empresario 3D real (PNG transparente sin caja) con movimiento orgánico al explicar */
+.mac-exec-3d {
+  width: 215px;
+  max-width: 100%;
   height: auto;
   display: block;
-  overflow: visible;
-  filter: drop-shadow(0 12px 24px rgba(8, 28, 74, 0.2));
+  object-fit: contain;
+  transform-origin: 55% 92%;
+  filter: drop-shadow(0 16px 26px rgba(8, 28, 74, 0.28));
+  animation:
+    exec-3d-enter 760ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+    exec-3d-present 3.8s ease-in-out 0.95s infinite;
 }
 
-.mac-exec__head {
-  transform-box: fill-box;
-  transform-origin: 50% 92%;
-  animation: exec-head-nod 3.4s ease-in-out infinite;
+@keyframes exec-3d-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-.mac-exec__mouth {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: exec-mouth-talk 0.42s ease-in-out infinite;
-}
-
-.mac-exec__arm-left {
-  transform-box: fill-box;
-  transform-origin: 90% 85%;
-  animation: exec-arm-gesture 2.4s ease-in-out infinite;
-}
-
-.mac-exec__hand {
-  transform-box: fill-box;
-  transform-origin: 70% 70%;
-  animation: exec-hand-wave 1.2s ease-in-out infinite;
-}
-
-@keyframes exec-head-nod {
+@keyframes exec-3d-present {
   0%, 100% {
-    transform: rotate(0deg) translateY(0);
+    transform: translateY(0) rotate(0deg) scale(1);
   }
-  28% {
-    transform: rotate(-3.2deg) translateY(-1.5px);
+  22% {
+    transform: translateY(-5px) rotate(-2.2deg) scale(1.018);
   }
-  62% {
-    transform: rotate(2.6deg) translateY(0.5px);
+  48% {
+    transform: translateY(-2px) rotate(1.4deg) scale(1.01);
   }
-}
-
-@keyframes exec-mouth-talk {
-  0%, 100% {
-    transform: scaleY(0.45);
-  }
-  50% {
-    transform: scaleY(1.28);
-  }
-}
-
-@keyframes exec-arm-gesture {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  35% {
-    transform: rotate(-9deg);
-  }
-  70% {
-    transform: rotate(5deg);
-  }
-}
-
-@keyframes exec-hand-wave {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-12deg);
+  74% {
+    transform: translateY(-6px) rotate(-1.6deg) scale(1.022);
   }
 }
 
@@ -681,10 +646,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mac-exec__head,
-  .mac-exec__mouth,
-  .mac-exec__arm-left,
-  .mac-exec__hand,
+  .mac-exec-3d,
   .mac-thought__bubble,
   .mac-thought__dots i,
   .mac-erp__line path:nth-of-type(2),

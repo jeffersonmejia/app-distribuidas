@@ -176,101 +176,14 @@ export function LoginPreviewCard() {
             <span className="mac-thought__tail mac-thought__tail--sm" />
           </div>
 
-          {/* Empresario 3D vestido de celeste SIN caja, con boca, cabeza y mano articuladas */}
-          <svg
-            className="mac-exec-svg"
-            viewBox="0 0 180 190"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Sombra suave en la base del personaje */}
-            <ellipse cx="92" cy="182" rx="46" ry="7" fill="rgba(8, 28, 74, 0.22)" />
-
-            {/* Torso / Blazer celeste + camisa blanca + corbata azul */}
-            <g className="mac-exec__body">
-              <path
-                d="M44 176 C44 134, 58 118, 92 118 C126 118, 140 134, 140 176 Z"
-                fill="#7dd3fc"
-              />
-              {/* Solapas blazer celeste */}
-              <path d="M72 118 L92 152 L80 120 Z" fill="#38bdf8" />
-              <path d="M112 118 L92 152 L104 120 Z" fill="#38bdf8" />
-              {/* Camisa blanca */}
-              <path d="M78 118 L92 150 L106 118 Z" fill="#ffffff" />
-              {/* Corbata azul base */}
-              <path d="M89 124 L95 124 L94 148 L92 153 L90 148 Z" fill="#1d4ed8" />
-              {/* Brazo derecho apoyado suavemente */}
-              <path
-                d="M130 134 C146 144, 150 162, 142 176 L128 176 C132 162, 130 150, 122 142 Z"
-                fill="#67c7f9"
-              />
-            </g>
-
-            {/* Brazo y mano izquierda articulada señalando hacia la MacBook */}
-            <g className="mac-exec__arm-left">
-              <path
-                d="M54 134 C36 138, 22 126, 16 112"
-                stroke="#7dd3fc"
-                strokeWidth="17"
-                strokeLinecap="round"
-              />
-              {/* Puño blanco */}
-              <circle cx="17" cy="112" r="8.5" fill="#ffffff" />
-              {/* Mano gesticulando hacia la pantalla */}
-              <g className="mac-exec__hand">
-                <circle cx="12" cy="103" r="8.5" fill="#f7c8a4" />
-                <path
-                  d="M6 101 L1 94"
-                  stroke="#f7c8a4"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M11 96 L8 88"
-                  stroke="#f7c8a4"
-                  strokeWidth="4.2"
-                  strokeLinecap="round"
-                />
-              </g>
-            </g>
-
-            {/* Cabeza articulada (asiente y habla) */}
-            <g className="mac-exec__head">
-              {/* Cuello */}
-              <rect x="83" y="102" width="18" height="20" rx="9" fill="#e9b28a" />
-              {/* Orejas */}
-              <circle cx="58" cy="74" r="8" fill="#f2bc95" />
-              <circle cx="126" cy="74" r="8" fill="#f2bc95" />
-              {/* Rostro 3D suave */}
-              <rect x="60" y="34" width="64" height="76" rx="31" fill="#f9cba7" />
-              {/* Sombra suave mejilla */}
-              <ellipse cx="73" cy="82" rx="6" ry="3.5" fill="rgba(239, 114, 114, 0.22)" />
-              <ellipse cx="111" cy="82" rx="6" ry="3.5" fill="rgba(239, 114, 114, 0.22)" />
-              {/* Cabello moderno */}
-              <path
-                d="M58 66 C56 42, 70 24, 93 24 C117 24, 129 40, 126 66 C122 52, 110 46, 94 46 C76 46, 65 52, 58 66 Z"
-                fill="#1e293b"
-              />
-              <path
-                d="M72 34 C86 27, 105 28, 116 37"
-                stroke="#334155"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-              {/* Gafas sutiles modernas */}
-              <rect x="68" y="64" width="20" height="14" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1e293b" strokeWidth="2.4" />
-              <rect x="96" y="64" width="20" height="14" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1e293b" strokeWidth="2.4" />
-              <path d="M88 71 L96 71" stroke="#1e293b" strokeWidth="2.4" />
-              {/* Ojos */}
-              <circle cx="78" cy="71" r="3" fill="#0f172a" />
-              <circle cx="106" cy="71" r="3" fill="#0f172a" />
-              <circle cx="79" cy="70" r="1" fill="#ffffff" />
-              <circle cx="107" cy="70" r="1" fill="#ffffff" />
-              {/* Boca animada hablando */}
-              <ellipse className="mac-exec__mouth" cx="92" cy="92" rx="8" ry="4.5" fill="#9f1239" />
-              <path d="M86 90 Q92 92 98 90" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
-            </g>
-          </svg>
+          {/* Empresario 3D real vestido de celeste (PNG transparente sin caja) */}
+          <img
+            src="/assets/empresario-3d.png"
+            alt=""
+            className="mac-exec-3d"
+            loading="eager"
+            decoding="async"
+          />
         </div>
       </div>
 
