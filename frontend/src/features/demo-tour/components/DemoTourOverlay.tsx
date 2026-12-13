@@ -1,4 +1,4 @@
-// SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO CON ENFOQUE EJECUTIVO/TÉCNICO, FOCO INTERNO Y PUNTERO ROJO.
+// SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO EN ESTILO APPLE LIQUID GLASS CON ANILLO DE FOCO SUAVE.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from '../../../app/router'
@@ -11,7 +11,6 @@ import {
   saveTourTogglePreference,
 } from '../services/tourAuth'
 import type { TourDurationMinutes, TourStep } from '../types/tour'
-import { TechMiniIcon, TourStepIcon } from './TourIcons'
 import './DemoTourOverlay.css'
 
 interface RectBox {
@@ -21,16 +20,9 @@ interface RectBox {
   height: number
 }
 
-interface CursorPos {
-  x: number
-  y: number
-  clicking: boolean
-  visible: boolean
-}
-
 const TOTAL_WEIGHT = DEMO_TOUR_STEPS.reduce((sum, s) => sum + s.weight, 0)
-const POPOVER_WIDTH = 390
-const POPOVER_HEIGHT = 275
+const POPOVER_WIDTH = 408
+const POPOVER_HEIGHT = 285
 
 function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -125,8 +117,6 @@ export function DemoTourOverlay() {
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0)
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
-  const [innerSpot, setInnerSpot] = useState<RectBox | null>(null)
-  const [cursor, setCursor] = useState<CursorPos>({ x: 180, y: 180, clicking: false, visible: false })
   const [restartNonce, setRestartNonce] = useState<number>(0)
 
   const runTokenRef = useRef<number>(0)
@@ -167,21 +157,13 @@ export function DemoTourOverlay() {
     if (!isRunning) {
       clearZoom()
       setSpotlight(null)
-      setInnerSpot(null)
       return
     }
-    const outer = findElementBySelectors(currentStep.targetSelector)
-    const outerBox = outer ? clampHighlightRect(outer.getBoundingClientRect()) : null
-    setSpotlight(outerBox)
-
-    const inner = findElementBySelectors(currentStep.innerSelector)
-    if (inner && outer && inner !== outer) {
-      setInnerSpot(clampHighlightRect(inner.getBoundingClientRect()))
-      applyZoomTo(inner)
-    } else {
-      setInnerSpot(null)
-      applyZoomTo(outer)
-    }
+    const focusEl =
+      findElementBySelectors(currentStep.innerSelector) ??
+      findElementBySelectors(currentStep.targetSelector)
+    setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
+    applyZoomTo(focusEl)
   }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
 
   const restartFromCleanLogout = useCallback(() => {
@@ -193,7 +175,6 @@ export function DemoTourOverlay() {
     setElapsedSeconds(0)
     setIsPaused(false)
     setSpotlight(null)
-    setInnerSpot(null)
     setRestartNonce((n) => n + 1)
   }, [])
 
@@ -205,7 +186,6 @@ export function DemoTourOverlay() {
       runTokenRef.current += 1
       setIsRunning(false)
       setIsPaused(false)
-      setCursor((c) => ({ ...c, visible: false }))
     }
   }
 
@@ -237,8 +217,6 @@ export function DemoTourOverlay() {
     setIsRunning(false)
     setIsPaused(false)
     setSpotlight(null)
-    setInnerSpot(null)
-    setCursor((c) => ({ ...c, visible: false }))
   }
 
   useEffect(() => () => clearZoom(), [clearZoom])
@@ -274,35 +252,24 @@ export function DemoTourOverlay() {
 
     const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
-    const moveAndClick = async (el: HTMLElement | null) => {
+    const focusElement = async (el: HTMLElement | null) => {
       if (!el || !isActive()) return
-      const rect = el.getBoundingClientRect()
-      setCursor({
-        x: Math.round(rect.left + rect.width / 2),
-        y: Math.round(rect.top + rect.height / 2),
-        clicking: false,
-        visible: true,
-      })
-      await sleep(620)
-      if (!isActive()) return
-      setCursor((prev) => ({ ...prev, clicking: true }))
-      await sleep(220)
-      if (!isActive()) return
-      setCursor((prev) => ({ ...prev, clicking: false }))
+      setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
+      await sleep(340)
     }
 
     const syncBoxes = () => {
-      const outer = findElementBySelectors(step.targetSelector)
-      setSpotlight(outer ? clampHighlightRect(outer.getBoundingClientRect()) : null)
-      const inner = findElementBySelectors(step.innerSelector)
-      setInnerSpot(inner && outer && inner !== outer ? clampHighlightRect(inner.getBoundingClientRect()) : null)
+      const focusEl =
+        findElementBySelectors(step.innerSelector) ??
+        findElementBySelectors(step.targetSelector)
+      setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
     }
 
     async function executeStep() {
       if (step.navSelector) {
         const navEl = document.querySelector<HTMLElement>(step.navSelector)
         if (navEl) {
-          await moveAndClick(navEl)
+          await focusElement(navEl)
           if (!isActive()) return
         }
       }
@@ -331,7 +298,7 @@ export function DemoTourOverlay() {
         const submitBtn = document.querySelector<HTMLElement>('.login-form button[type="submit"]')
 
         if (emailInput) {
-          await moveAndClick(emailInput)
+          await focusElement(emailInput)
           if (!isActive()) return
           emailInput.focus()
           setNativeInputValue(emailInput, '')
@@ -343,7 +310,7 @@ export function DemoTourOverlay() {
         }
 
         if (passInput) {
-          await moveAndClick(passInput)
+          await focusElement(passInput)
           if (!isActive()) return
           passInput.focus()
           setNativeInputValue(passInput, '')
@@ -358,7 +325,7 @@ export function DemoTourOverlay() {
         if (!isActive()) return
 
         if (submitBtn) {
-          await moveAndClick(submitBtn)
+          await focusElement(submitBtn)
           if (!isActive()) return
         }
 
@@ -378,7 +345,7 @@ export function DemoTourOverlay() {
         if (!isActive()) return
         const innerEl = document.querySelector<HTMLElement>(step.clickSelector)
         if (innerEl) {
-          await moveAndClick(innerEl)
+          await focusElement(innerEl)
           if (!isActive()) return
           innerEl.click()
         }
@@ -387,17 +354,6 @@ export function DemoTourOverlay() {
       await sleep(360)
       if (!isActive()) return
       syncBoxes()
-
-      const focusEl = findElementBySelectors(step.innerSelector) ?? findElementBySelectors(step.targetSelector)
-      if (focusEl) {
-        const r = focusEl.getBoundingClientRect()
-        setCursor({
-          x: Math.round(Math.min(window.innerWidth - 40, r.left + Math.min(r.width * 0.45, 160))),
-          y: Math.round(Math.min(window.innerHeight - 60, r.top + Math.min(r.height * 0.35, 70))),
-          clicking: false,
-          visible: true,
-        })
-      }
     }
 
     void executeStep()
@@ -420,8 +376,9 @@ export function DemoTourOverlay() {
     return null
   }
 
-  const popoverPos = computePopoverPosition(innerSpot ?? spotlight)
+  const popoverPos = computePopoverPosition(spotlight)
   const progressPct = Math.round(((stepIndex + 1) / DEMO_TOUR_STEPS.length) * 100)
+  const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
 
   return (
     <>
@@ -492,7 +449,7 @@ export function DemoTourOverlay() {
         </div>
       ) : null}
 
-      {/* Spotlight exterior */}
+      {/* Anillo de foco suave estilo macOS/iOS */}
       {isRunning && spotlight ? (
         <div
           className="demo-tour-spotlight"
@@ -506,25 +463,7 @@ export function DemoTourOverlay() {
         />
       ) : null}
 
-      {/* Cuadro interno secundario para señalar la parte específica dentro de áreas grandes */}
-      {isRunning && innerSpot ? (
-        <div
-          className="demo-tour-inner-spot"
-          style={{
-            top: `${innerSpot.top}px`,
-            left: `${innerSpot.left}px`,
-            width: `${innerSpot.width}px`,
-            height: `${innerSpot.height}px`,
-          }}
-          aria-hidden="true"
-        >
-          {currentStep.innerLabel ? (
-            <span className="demo-tour-inner-spot__tag">{currentStep.innerLabel}</span>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* Modal explicativo compacto con contenido Ejecutivo y Técnico */}
+      {/* Tarjeta flotante Liquid Glass (iOS 26/27) */}
       {isRunning ? (
         <aside
           className="demo-tour-popover"
@@ -532,34 +471,20 @@ export function DemoTourOverlay() {
           role="dialog"
           aria-label={currentStep.title}
         >
-          <div className="demo-tour-popover__head">
-            <span className="demo-tour-popover__icon">
-              <TourStepIcon name={currentStep.icon} />
-            </span>
+          <header className="demo-tour-popover__head">
             <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
-          </div>
+          </header>
 
           {showExecutive ? <p className="demo-tour-popover__summary">{currentStep.summary}</p> : null}
 
           {showTechnical ? (
             <div className="demo-tour-tech">
-              <div className="demo-tour-tech__chips">
-                {currentStep.techStack.map((tech) => (
-                  <span key={`${tech.name}-${tech.version}`} className="demo-tour-tech__chip">
-                    <span className="demo-tour-tech__icon">
-                      <TechMiniIcon icon={tech.icon} />
-                    </span>
-                    <span>
-                      {tech.name} <strong>{tech.version}</strong>
-                    </span>
-                  </span>
-                ))}
-              </div>
+              <p className="demo-tour-tech__meta">{techMetaText}</p>
               <p className="demo-tour-tech__justification">{currentStep.techJustification}</p>
             </div>
           ) : null}
 
-          <div className="demo-tour-popover__progress">
+          <div className="demo-tour-popover__progress" aria-hidden="true">
             <div className="demo-tour-popover__progress-bar" style={{ width: `${progressPct}%` }} />
           </div>
 
@@ -626,26 +551,6 @@ export function DemoTourOverlay() {
             </div>
           </footer>
         </aside>
-      ) : null}
-
-      {/* Puntero láser rojo animado */}
-      {isRunning && cursor.visible ? (
-        <div
-          className={`demo-tour-cursor${cursor.clicking ? ' demo-tour-cursor--clicking' : ''}`}
-          style={{ transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0)` }}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
-            <path
-              d="M4 3l7.4 17.8 2.6-6.3 6.3-2.6L4 3Z"
-              fill="#ef4444"
-              stroke="#ffffff"
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="demo-tour-cursor__ripple" />
-        </div>
       ) : null}
     </>
   )

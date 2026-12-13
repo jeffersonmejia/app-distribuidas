@@ -13,7 +13,12 @@ const BAR_SERIES = [
 export function LoginPreviewCard() {
   return (
     <div className="mac-stage" aria-hidden="true">
-      <div className="mac-mockup">
+      <div className="mac-stage__aura" />
+      <div className="mac-stage__frame">
+        <span className="mac-glass-badge mac-glass-badge--tl">Pagos seguros</span>
+        <span className="mac-glass-badge mac-glass-badge--tr">100% digital</span>
+        <span className="mac-glass-badge mac-glass-badge--br">24/7</span>
+        <div className="mac-mockup">
         <div className="mac-mockup__lid">
           <div className="mac-mockup__camera" />
           <div className="mac-screen login-preview">
@@ -126,6 +131,7 @@ export function LoginPreviewCard() {
 
         <div className="mac-mockup__base">
           <div className="mac-mockup__lip" />
+        </div>
         </div>
       </div>
 
