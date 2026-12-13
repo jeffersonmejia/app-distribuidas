@@ -2,12 +2,12 @@
 import './LoginPreviewCard.css'
 
 const BAR_SERIES = [
-  { label: 'E', h: 46, color: '#bfdbfe' },
-  { label: 'F', h: 62, color: '#93c5fd' },
-  { label: 'M', h: 54, color: '#93c5fd' },
-  { label: 'A', h: 78, color: '#60a5fa' },
-  { label: 'M', h: 70, color: '#3b82f6' },
-  { label: 'J', h: 94, color: '#007aff' },
+  { id: 'ene', label: 'E', h: 46, color: '#bfdbfe' },
+  { id: 'feb', label: 'F', h: 62, color: '#93c5fd' },
+  { id: 'mar', label: 'M', h: 54, color: '#93c5fd' },
+  { id: 'abr', label: 'A', h: 78, color: '#60a5fa' },
+  { id: 'may', label: 'M', h: 70, color: '#3b82f6' },
+  { id: 'jun', label: 'J', h: 94, color: '#007aff' },
 ]
 
 export function LoginPreviewCard() {
@@ -85,11 +85,11 @@ export function LoginPreviewCard() {
 
                 <div className="mac-erp__chart-box">
                   <div className="mac-erp__chart-top">
-                    <span>Semestre</span>
+                    <span>Semestral</span>
                   </div>
                   <div className="mac-erp__bars">
                     {BAR_SERIES.map((b) => (
-                      <div key={b.label} className="mac-erp__bar-col">
+                      <div key={b.id} className="mac-erp__bar-col">
                         <div className="mac-erp__bar-track">
                           <div className="mac-erp__bar-fill" style={{ height: `${b.h}%`, background: b.color }} />
                         </div>
