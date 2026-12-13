@@ -1,10 +1,11 @@
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE LA VISUALIZACIÓN Y GESTIÓN DE CLIENTES.
 
-import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
-import { PageHeader } from '../../../components/navigation'
+import { useState, useEffect, useCallback, useId, useRef, type ReactNode } from 'react'
+import { ModuleLayout } from '../../../app/layouts'
+import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard, FilterTabs } from '../../../components/ui'
+import { Button, Badge, MetricCard } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { CustomerDrawer } from '../components/CustomerDrawer'
 import { CustomerDetailDrawer } from '../components/CustomerDetailDrawer'
@@ -24,6 +25,7 @@ const COLUMNS = [
 ]
 
 type LoadState = 'idle' | 'loading' | 'success' | 'error' | 'forbidden'
+type CustomerTabId = 'ALL' | CustomerStatus
 
 export interface CustomersPageProps {
   /** Permite inyectar un repositorio en las pruebas. */
@@ -42,6 +44,7 @@ export function CustomersPage({ repository }: CustomersPageProps) {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<CustomerStatus | ''>('')
+  const tabsIdPrefix = useId()
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -136,8 +139,8 @@ export function CustomersPage({ repository }: CustomersPageProps) {
     }, 300)
   }
 
-  function handleStatusTab(value: CustomerStatus | '') {
-    setStatusFilter(value)
+  function handleStatusTab(tabId: CustomerTabId) {
+    setStatusFilter(tabId === 'ALL' ? '' : tabId)
     setPage(0)
   }
 
@@ -285,113 +288,123 @@ export function CustomersPage({ repository }: CustomersPageProps) {
   } else {
     content = (
       <>
-        <Table columns={COLUMNS} ariaLabel="Lista de clientes">
-          {customers.map((c) => (
-            <tr key={c.id} className="customers-page__row">
-              <td className="customers-page__cell">
-                <div className="customers-page__customer-cell">
-                  <div
-                    className={`customers-page__avatar customers-page__avatar--${getAvatarColorVariant(c.fullName)}`}
-                    aria-hidden="true"
-                  >
-                    {getCustomerInitials(c.fullName)}
+        <div className="customers-page__table-scroll">
+          <Table columns={COLUMNS} ariaLabel="Lista de clientes">
+            {customers.map((c) => (
+              <tr key={c.id} className="customers-page__row">
+                <td className="customers-page__cell">
+                  <div className="customers-page__customer-cell">
+                    <div
+                      className={`customers-page__avatar customers-page__avatar--${getAvatarColorVariant(c.fullName)}`}
+                      aria-hidden="true"
+                    >
+                      {getCustomerInitials(c.fullName)}
+                    </div>
+                    <div className="customers-page__name-wrapper">
+                      <span className="customers-page__name">{c.fullName}</span>
+                    </div>
                   </div>
-                  <div className="customers-page__name-wrapper">
-                    <span className="customers-page__name">{c.fullName}</span>
+                </td>
+                <td className="customers-page__cell">
+                  <div className="customers-page__id-cell">
+                    <span className="customers-page__id-number">{c.cedula ?? '—'}</span>
+                    {c.cedula && <span className="customers-page__id-label">Cédula</span>}
                   </div>
-                </div>
-              </td>
-              <td className="customers-page__cell">
-                <div className="customers-page__id-cell">
-                  <span className="customers-page__id-number">{c.cedula ?? '—'}</span>
-                  {c.cedula && <span className="customers-page__id-label">Cédula</span>}
-                </div>
-              </td>
-              <td className="customers-page__cell">
-                <div className="customers-page__contact-cell">
-                  <span className="customers-page__contact-primary">{c.email ?? '—'}</span>
-                  <span className="customers-page__contact-secondary">{c.phone ?? '—'}</span>
-                </div>
-              </td>
-              <td className="customers-page__cell">
-                <Badge variant={c.status === 'ACTIVE' ? 'success' : 'neutral'}>
-                  {c.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
-                </Badge>
-              </td>
-              <td className="customers-page__cell customers-page__cell--right">
-                <CustomerActionsMenu
-                  customer={c}
-                  onToggleStatus={(customer) => handleRequestToggle(customer)}
-                  onViewDetail={handleViewDetail}
-                  onEdit={handleEdit}
-                  onArchive={(customer) => handleRequestArchive(customer)}
-                />
-              </td>
-            </tr>
-          ))}
-        </Table>
+                </td>
+                <td className="customers-page__cell">
+                  <div className="customers-page__contact-cell">
+                    <span className="customers-page__contact-primary">{c.email ?? '—'}</span>
+                    <span className="customers-page__contact-secondary">{c.phone ?? '—'}</span>
+                  </div>
+                </td>
+                <td className="customers-page__cell">
+                  <Badge variant={c.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                    {c.status === 'ACTIVE' ? 'Activo' : 'Inactivo'}
+                  </Badge>
+                </td>
+                <td className="customers-page__cell customers-page__cell--right">
+                  <CustomerActionsMenu
+                    customer={c}
+                    onToggleStatus={(customer) => handleRequestToggle(customer)}
+                    onViewDetail={handleViewDetail}
+                    onEdit={handleEdit}
+                    onArchive={(customer) => handleRequestArchive(customer)}
+                  />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        </div>
 
-        <Pagination
-          currentPage={page}
-          hasNext={hasNext}
-          onPageChange={handlePageChange}
-          itemsCount={customers.length}
-        />
+        <div className="customers-page__pagination">
+          <Pagination
+            currentPage={page}
+            hasNext={hasNext}
+            isLoading={loadState === 'loading'}
+            onPageChange={handlePageChange}
+            itemsCount={customers.length}
+          />
+        </div>
       </>
     )
   }
 
-  // Footer con pestañas tipo píldora (Stitch)
-  const statusTabs = [
-    { id: '' as const, label: 'Todos', count: metrics ? metrics.totalClientes : undefined },
-    { id: 'ACTIVE' as const, label: 'Activos', count: metrics ? metrics.activos : undefined },
-    { id: 'INACTIVE' as const, label: 'Inactivos', count: metrics ? metrics.inactivos : undefined },
+  const activeTab: CustomerTabId = statusFilter === '' ? 'ALL' : statusFilter
+
+  const statusTabs: ModuleTabItem<CustomerTabId>[] = [
+    { id: 'ALL', label: 'Todos', count: metrics ? metrics.totalClientes : undefined },
+    { id: 'ACTIVE', label: 'Activos', count: metrics ? metrics.activos : undefined },
+    { id: 'INACTIVE', label: 'Inactivos', count: metrics ? metrics.inactivos : undefined },
   ]
 
-  const headerFooter = (
-    <FilterTabs
-      tabs={statusTabs}
-      activeTab={statusFilter}
-      onTabChange={(id) => handleStatusTab(id as CustomerStatus | '')}
-      ariaLabel="Filtro de clientes por estado"
-      className="customers-page__tabs"
-    />
-  )
-
   return (
-    <div className="customers-page">
-      <PageHeader
-        title="Clientes"
-        description="Administración centralizada de cuentas de personas naturales y estados de cartera comercial."
-        searchPlaceholder="Buscar por nombre, cédula o correo..."
-        searchValue={searchInput}
-        onSearchChange={handleSearchInput}
-        badgeText="Módulo Comercial • Directorio General"
-        actions={
-          <>
-            <button
-              type="button"
-              className="btn customers-page__header-btn--export"
-              disabled
-              aria-disabled="true"
-              title="Exportación próximamente disponible"
-            >
-              Exportar
-            </button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                setCustomerToEdit(null)
-                setDrawerOpen(true)
-              }}
-              className="customers-page__header-btn--primary"
-            >
-              + Nuevo cliente
-            </Button>
-          </>
-        }
-        footer={headerFooter}
-      />
+    <ModuleLayout
+      idPrefix={tabsIdPrefix}
+      activeTabId={activeTab}
+      bodyClassName="customers-page__layout-body"
+      tabs={
+        <ModuleTabs
+          tabs={statusTabs}
+          activeTab={activeTab}
+          onChange={handleStatusTab}
+          ariaLabel="Filtro de clientes por estado"
+          idPrefix={tabsIdPrefix}
+        />
+      }
+    >
+      <div className="customers-page">
+        <CompactModuleHeader
+          title="Clientes"
+          description="Administración centralizada de cuentas de personas naturales y cartera comercial."
+          searchPlaceholder="Buscar por nombre, cédula o correo..."
+          searchValue={searchInput}
+          onSearchChange={handleSearchInput}
+          badgeText="Módulo Comercial · Directorio General"
+          actions={
+            <>
+              <button
+                type="button"
+                className="btn btn--sm customers-page__header-btn--export"
+                disabled
+                aria-disabled="true"
+                title="Exportación próximamente disponible"
+              >
+                Exportar
+              </button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setCustomerToEdit(null)
+                  setDrawerOpen(true)
+                }}
+                className="customers-page__header-btn--primary"
+              >
+                + Nuevo cliente
+              </Button>
+            </>
+          }
+        />
 
       {/* Resumen métrico rápido Stitch — SOLO visible con datos simulados (si metrics !== null) */}
       {metrics && (
@@ -509,6 +522,7 @@ export function CustomersPage({ repository }: CustomersPageProps) {
         onCancel={handleCancelArchive}
         triggerRef={archiveTriggerRef}
       />
-    </div>
+      </div>
+    </ModuleLayout>
   )
 }
