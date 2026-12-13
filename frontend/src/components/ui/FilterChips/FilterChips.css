@@ -1,0 +1,73 @@
+/* SOLID: SRP — ESTILOS DE CHIPS DE FILTRO SÓLIDOS Y ACCESIBLES PARA SUPERFICIES CLARAS. */
+
+.ui-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ui-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-filter-chips__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-canvas);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.ui-filter-chips__chip:hover:not(.ui-filter-chips__chip--active) {
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.ui-filter-chips__chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-filter-chips__chip--active {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: var(--text-on-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ui-filter-chips__chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-filter-chips__chip--active .ui-filter-chips__chip-count {
+  background-color: var(--surface-on-brand-soft);
+  color: var(--text-on-brand);
+}
