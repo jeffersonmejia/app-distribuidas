@@ -1,95 +1,120 @@
-// SOLID: SRP — RENDERIZA LA VISTA PREVIA DEL PANEL EJECUTIVO DENTRO DE UN MOCKUP DE MAC CON DIAGRAMA DE BARRAS.
+// SOLID: SRP — RENDERIZA UNA MAC BLANCA QUE SE ABRE AL CARGAR MOSTRANDO LA VISTA ANALÍTICA DEL RESUMEN.
 import './LoginPreviewCard.css'
 
-const PREVIEW_BARS = [
-  { label: 'Ene', height: 42 },
-  { label: 'Feb', height: 58 },
-  { label: 'Mar', height: 51 },
-  { label: 'Abr', height: 74 },
-  { label: 'May', height: 66 },
-  { label: 'Jun', height: 92, active: true },
+const MINI_BARS = [
+  { label: 'Fact.', height: 84, color: '#007aff' },
+  { label: 'Cobr.', height: 42, color: '#ff9500' },
+  { label: 'Déb.', height: 68, color: '#5856d6' },
+  { label: 'Clien.', height: 76, color: '#34c759' },
 ]
 
 export function LoginPreviewCard() {
   return (
     <div className="mac-mockup" aria-hidden="true">
       <div className="mac-mockup__lid">
-        <div className="mac-mockup__notch" />
-        <div className="login-preview">
-          <div className="login-preview__bar">
-            <div className="login-preview__dots">
-              <span className="login-preview__dot login-preview__dot--red" />
-              <span className="login-preview__dot login-preview__dot--amber" />
-              <span className="login-preview__dot login-preview__dot--green" />
-              <span className="login-preview__label">Panel Ejecutivo</span>
+        <div className="mac-mockup__camera" />
+        <div className="mac-screen login-preview">
+          {/* Mini topbar igual al Resumen */}
+          <div className="mac-screen__topbar">
+            <div className="mac-screen__dots">
+              <span className="mac-screen__dot mac-screen__dot--red" />
+              <span className="mac-screen__dot mac-screen__dot--amber" />
+              <span className="mac-screen__dot mac-screen__dot--green" />
             </div>
-            <div className="login-preview__bar-right">
-              <span className="login-preview__avatar">ERP</span>
+            <div className="mac-screen__tabs">
+              <span className="mac-screen__tab mac-screen__tab--active">Analítica</span>
+              <span className="mac-screen__tab">Indicadores</span>
+              <span className="mac-screen__tab">Operaciones</span>
             </div>
+            <span className="mac-screen__org">ERP</span>
           </div>
 
-          <div className="login-preview__kpis">
-            <div className="login-preview__kpi">
-              <span className="login-preview__kpi-title">Facturación</span>
-              <span className="login-preview__kpi-value">$148,250</span>
-              <span className="login-preview__kpi-delta login-preview__kpi-delta--up">↑ 14.2%</span>
-            </div>
-            <div className="login-preview__kpi">
-              <span className="login-preview__kpi-title">Clientes</span>
-              <span className="login-preview__kpi-value">342</span>
-              <span className="login-preview__kpi-delta login-preview__kpi-delta--up">↑ 18 este mes</span>
-            </div>
-            <div className="login-preview__kpi">
-              <span className="login-preview__kpi-title">Por Cobrar</span>
-              <span className="login-preview__kpi-value">$34,890</span>
-              <span className="login-preview__kpi-delta login-preview__kpi-delta--warn">4 pendientes</span>
-            </div>
+          {/* Mini encabezado Panel general */}
+          <div className="mac-screen__hero">
+            <strong>Panel general</strong>
+            <span>Resumen operativo y financiero</span>
           </div>
 
-          <div className="login-preview__chart">
-            <div className="login-preview__chart-head">
-              <span>Ingresos mensuales</span>
-              <span className="login-preview__chart-tag">USD · 2026</span>
+          {/* Mini banner de recomendación */}
+          <div className="mac-screen__insight">
+            <span className="mac-screen__insight-dot" />
+            <span>Operación estable: 88% de cartera cobrada y stock óptimo.</span>
+          </div>
+
+          {/* Los 3 gráficos iguales a la primera página (Línea, Barras verticales, Pie Chart) */}
+          <div className="mac-screen__charts">
+            {/* 1. Línea */}
+            <div className="mac-screen__card">
+              <span className="mac-screen__card-title">Tendencia</span>
+              <svg className="mac-screen__line-svg" viewBox="0 0 110 56" fill="none">
+                <line x1="6" y1="16" x2="104" y2="16" stroke="rgba(0,0,0,0.06)" strokeDasharray="2 3" />
+                <line x1="6" y1="34" x2="104" y2="34" stroke="rgba(0,0,0,0.06)" strokeDasharray="2 3" />
+                <polyline
+                  points="10,42 36,30 62,34 86,18 102,12"
+                  stroke="#007aff"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="102" cy="12" r="3.5" fill="#ffffff" stroke="#007aff" strokeWidth="2" />
+              </svg>
+              <span className="mac-screen__card-meta">$148.2k</span>
             </div>
-            <div className="login-preview__bars">
-              {PREVIEW_BARS.map((bar) => (
-                <div key={bar.label} className="login-preview__bar-col">
-                  <div className="login-preview__bar-track">
-                    <div
-                      className={`login-preview__bar-fill${bar.active ? ' login-preview__bar-fill--active' : ''}`}
-                      style={{ height: `${bar.height}%` }}
-                    />
+
+            {/* 2. Barras verticales */}
+            <div className="mac-screen__card">
+              <span className="mac-screen__card-title">Finanzas</span>
+              <div className="mac-screen__bars">
+                {MINI_BARS.map((bar) => (
+                  <div key={bar.label} className="mac-screen__bar-col">
+                    <div className="mac-screen__bar-track">
+                      <div
+                        className="mac-screen__bar-fill"
+                        style={{ height: `${bar.height}%`, backgroundColor: bar.color }}
+                      />
+                    </div>
+                    <span className="mac-screen__bar-lbl">{bar.label}</span>
                   </div>
-                  <span className="login-preview__bar-label">{bar.label}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="login-preview__table">
-            <div className="login-preview__row">
-              <div className="login-preview__row-main">
-                <span className="login-preview__row-title">Inversiones del Pacífico</span>
-                <span className="login-preview__row-sub">Factura F001-492</span>
-              </div>
-              <div className="login-preview__row-side">
-                <span className="login-preview__row-amount">$20,690.50</span>
-                <span className="login-preview__status login-preview__status--paid">Pagado</span>
-              </div>
-            </div>
-            <div className="login-preview__row">
-              <div className="login-preview__row-main">
-                <span className="login-preview__row-title">TechSupply Global</span>
-                <span className="login-preview__row-sub">Orden OC-4921</span>
-              </div>
-              <div className="login-preview__row-side">
-                <span className="login-preview__row-amount">$18,340.50</span>
-                <span className="login-preview__status login-preview__status--pending">Pendiente</span>
-              </div>
+            {/* 3. Pie / Donut */}
+            <div className="mac-screen__card mac-screen__card--pie">
+              <span className="mac-screen__card-title">Cartera</span>
+              <svg className="mac-screen__pie-svg" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="8" />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="22"
+                  fill="none"
+                  stroke="#34c759"
+                  strokeWidth="8"
+                  strokeDasharray="116 138"
+                  transform="rotate(-90 32 32)"
+                />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="22"
+                  fill="none"
+                  stroke="#ff9500"
+                  strokeWidth="8"
+                  strokeDasharray="22 138"
+                  strokeDashoffset="-116"
+                  transform="rotate(-90 32 32)"
+                />
+                <text x="32" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1d1d1f">
+                  88%
+                </text>
+              </svg>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Base blanca aluminio de la Mac */}
       <div className="mac-mockup__base">
         <div className="mac-mockup__lip" />
       </div>

@@ -1,46 +1,62 @@
-/* SOLID: SRP — MOCKUP DE MACBOOK PRO Y PANEL EJECUTIVO CON DIAGRAMA DE BARRAS. */
+/* SOLID: SRP — MAC BLANCA CON ANIMACIÓN 3D DE APERTURA Y VISTA ANALÍTICA DEL RESUMEN. */
+
 .mac-mockup {
-  width: 90%;
-  max-width: 540px;
+  width: 92%;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  perspective: 1200px;
   pointer-events: auto;
-}
-
-.login-perspective:hover .mac-mockup {
-  transform: translateY(-4px);
 }
 
 .mac-mockup__lid {
   position: relative;
   width: 100%;
-  padding: 10px 10px 8px;
-  border-radius: 1.25rem 1.25rem 0.35rem 0.35rem;
-  background: #1c1c1e;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  padding: 12px 12px 10px;
+  border-radius: 1.35rem 1.35rem 0.35rem 0.35rem;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 28px rgba(0, 40, 120, 0.14);
+  transform-origin: bottom center;
+  animation: mac-lid-open 980ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
-.mac-mockup__notch {
+@keyframes mac-lid-open {
+  0% {
+    opacity: 0.45;
+    transform: rotateX(-86deg) scale(0.96);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg) scale(1);
+  }
+}
+
+.mac-mockup__camera {
   position: absolute;
-  top: 0;
+  top: 5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 4.5rem;
-  height: 0.65rem;
-  border-radius: 0 0 0.5rem 0.5rem;
-  background: #1c1c1e;
-  z-index: 4;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d1d1d6;
 }
 
 .mac-mockup__base {
   position: relative;
   width: 108%;
-  height: 0.75rem;
-  border-radius: 0.15rem 0.15rem 0.75rem 0.75rem;
-  background: #e5e5ea;
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  height: 0.85rem;
+  border-radius: 0.15rem 0.15rem 0.8rem 0.8rem;
+  background: #f2f2f7;
+  border: 1px solid #ffffff;
+  box-shadow: 0 8px 18px rgba(0, 40, 120, 0.12);
 }
 
 .mac-mockup__lip {
@@ -50,203 +66,218 @@
   transform: translateX(-50%);
   width: 4.5rem;
   height: 0.25rem;
-  border-radius: 0 0 0.3rem 0.3rem;
-  background: #c7c7cc;
+  border-radius: 0 0 0.35rem 0.35rem;
+  background: #d1d1d6;
 }
 
-.login-preview {
-  --preview-dot-red: #ff5f57;
-  --preview-dot-amber: #febc2e;
-  --preview-dot-green: #28c840;
+.mac-screen {
   width: 100%;
-  background: rgba(255, 255, 255, 0.94);
+  background: #f5f5f7;
   border-radius: 0.75rem;
-  padding: 0.85rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
+  animation: mac-screen-wake 600ms ease 420ms both;
 }
 
-.login-preview__chart {
-  background: #f5f5f7;
-  border-radius: 0.85rem;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+@keyframes mac-screen-wake {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.login-preview__chart-head {
+.mac-screen__topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #1d1d1f;
-  margin-bottom: 0.45rem;
-}
-
-.login-preview__chart-tag {
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: #007aff;
-}
-
-.login-preview__bars {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
   gap: 0.5rem;
-  align-items: end;
-  height: 4.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.login-preview__bar-col {
+.mac-screen__dots {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  height: 100%;
+  gap: 0.28rem;
 }
 
-.login-preview__bar-track {
-  flex: 1;
-  width: 100%;
-  max-width: 1.5rem;
-  border-radius: 0.4rem;
-  background: rgba(0, 122, 255, 0.1);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
+.mac-screen__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
 }
 
-.login-preview__bar-fill {
-  width: 100%;
-  border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
-  background: rgba(0, 122, 255, 0.55);
+.mac-screen__dot--red {
+  background: #ff5f57;
 }
 
-.login-preview__bar-fill--active {
-  background: #007aff;
+.mac-screen__dot--amber {
+  background: #febc2e;
 }
 
-.login-preview__bar-label {
+.mac-screen__dot--green {
+  background: #28c840;
+}
+
+.mac-screen__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.045);
+}
+
+.mac-screen__tab {
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
   font-size: 0.62rem;
   font-weight: 600;
   color: #6e6e73;
 }
 
-.login-preview__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.login-preview__dots, .login-preview__bar-right { display: flex; align-items: center; gap: var(--space-2); }
-.login-preview__dot { width: 0.75rem; height: 0.75rem; border-radius: var(--radius-pill); display: inline-block; }
-.login-preview__dot--red { background-color: var(--preview-dot-red); }
-.login-preview__dot--amber { background-color: var(--preview-dot-amber); }
-.login-preview__dot--green { background-color: var(--preview-dot-green); }
-.login-preview__label { margin-left: var(--space-1); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
-.login-preview__badge {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  background: var(--brand-soft);
-  color: var(--text-brand);
-}
-.login-preview__avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-brand);
-  color: var(--text-brand);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.mac-screen__tab--active {
+  background: #ffffff;
+  color: #007aff;
+  font-weight: 700;
 }
 
-.login-preview__kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
-.login-preview__kpi {
-  background: rgba(255, 255, 255, 0.62);
-  border-radius: 1rem;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+.mac-screen__org {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.mac-screen__hero {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
-.login-preview__kpi-title { font-size: var(--font-size-sm); color: var(--text-secondary); font-weight: var(--font-weight-medium); }
-.login-preview__kpi-value { font-size: var(--font-size-2xl); color: var(--text-primary); font-weight: var(--font-weight-bold); line-height: 1.15; letter-spacing: -0.01em; }
-.login-preview__kpi-delta { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
-.login-preview__kpi-delta--up { color: var(--text-success); }
-.login-preview__kpi-delta--warn { color: var(--text-warning); }
 
-.login-preview__table {
-  background: rgba(255, 255, 255, 0.68);
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+.mac-screen__hero strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  letter-spacing: -0.02em;
+}
+
+.mac-screen__hero span {
+  font-size: 0.65rem;
+  color: #6e6e73;
+}
+
+.mac-screen__insight {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  font-size: 0.64rem;
+  color: #1d1d1f;
+  font-weight: 500;
+}
+
+.mac-screen__insight-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #007aff;
+  flex-shrink: 0;
+}
+
+.mac-screen__charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.mac-screen__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.mac-screen__card--pie {
+  align-items: center;
+}
+
+.mac-screen__card-title {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  align-self: flex-start;
+}
+
+.mac-screen__card-meta {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #007aff;
+}
+
+.mac-screen__line-svg {
+  width: 100%;
+  height: 54px;
+}
+
+.mac-screen__bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem;
+  align-items: end;
+  height: 66px;
+}
+
+.mac-screen__bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  height: 100%;
+}
+
+.mac-screen__bar-track {
+  flex: 1;
+  width: 100%;
+  border-radius: 0.28rem;
+  background: rgba(0, 0, 0, 0.045);
+  display: flex;
+  align-items: flex-end;
   overflow: hidden;
 }
-.login-preview__table-header {
-  padding: var(--space-2) var(--space-4);
-  background: color-mix(in oklch, var(--surface-sunken) 75%, var(--surface-canvas));
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.login-preview__table-link { color: var(--text-brand); font-weight: var(--font-weight-medium); }
-.login-preview__row {
-  padding: var(--space-2) var(--space-4);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.login-preview__row + .login-preview__row { border-top: 1px solid var(--border-subtle); }
-.login-preview__row-main, .login-preview__row-side { display: flex; flex-direction: column; gap: var(--space-1); }
-.login-preview__row-side { align-items: flex-end; }
-.login-preview__row-title { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
-.login-preview__row-sub { font-size: var(--font-size-xs); color: var(--text-secondary); }
-.login-preview__row-amount { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.login-preview__status {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2;
-}
-.login-preview__status--paid { background: var(--surface-success); color: var(--text-success); }
-.login-preview__status--pending { background: var(--surface-warning); color: var(--text-warning); }
 
-@media (max-width: 899px) {
-  .login-preview {
-    width: 100%;
-    transform: none;
-    box-shadow: var(--shadow-lg);
-  }
-  .login-perspective:hover .login-preview {
-    transform: none;
-    box-shadow: var(--shadow-lg);
-  }
+.mac-screen__bar-fill {
+  width: 100%;
+  border-radius: 0.28rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .login-preview {
-    transition: none;
-  }
-  .login-perspective:hover .login-preview {
-    transform: rotateY(-12deg);
-  }
-  @media (max-width: 899px) {
-    .login-perspective:hover .login-preview { transform: none; }
-  }
+.mac-screen__bar-lbl {
+  font-size: 0.52rem;
+  color: #6e6e73;
+  font-weight: 600;
+}
+
+.mac-screen__pie-svg {
+  width: 66px;
+  height: 66px;
 }
