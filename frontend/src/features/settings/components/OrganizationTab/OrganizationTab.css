@@ -3,12 +3,33 @@
 .org-tab {
   background: var(--surface-canvas);
   border-radius: var(--radius-2xl);
-  padding: var(--space-8);
+  padding: var(--space-6);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
+  gap: var(--space-5);
+}
+
+.org-tab__sections {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-6);
+}
+
+.org-tab__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.org-tab__section-title {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 .org-tab__card-header {
@@ -341,11 +362,17 @@
 }
 
 .org-tab__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-  padding-top: var(--space-5);
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--border-subtle);
+  background: var(--surface-canvas);
+  box-shadow: 0 -8px 16px -12px rgba(15, 23, 42, 0.35);
 }

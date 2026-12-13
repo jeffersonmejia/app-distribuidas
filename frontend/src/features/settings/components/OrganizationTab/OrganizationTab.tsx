@@ -292,287 +292,302 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
 
   return (
     <section className="org-tab" aria-label="Datos de la organización">
-      <div className="org-tab__card-header">
-        <div className="org-tab__card-heading">
-          <div className="org-tab__card-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path
-                d="M4 20h16M6 20V6l6-3 6 3v14M9 9h2m-2 4h2m4-4h2m-2 4h2"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <div>
-            <h2 className="org-tab__title">Datos de la organización</h2>
-            <p className="org-tab__subtitle">
-              Identidad legal y tributaria para facturación electrónica y reportes oficiales.
-            </p>
-          </div>
-        </div>
-
-        <span className="org-tab__env-badge">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 3 4 7v5c0 4.6 3.4 8.7 8 9.8 4.6-1.1 8-5.2 8-9.8V7l-8-4Z"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            />
-            <path d="m9 12 2 2 4-4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>Ambiente SRI: Producción</span>
-        </span>
-      </div>
-
-      {/* Bloque logotipo corporativo */}
-      <div className="org-tab__logo-panel">
-        <div className="org-tab__logo-info">
-          <div className="org-tab__logo-box">
-            {logoPreviewUrl ? (
-              <img
-                src={logoPreviewUrl}
-                alt="Vista previa del logotipo corporativo"
-                className="org-tab__logo-img"
-              />
-            ) : (
-              <div className="org-tab__logo-placeholder" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 12V5M12 12l6.6-2.4M12 12l4.2 5.8M12 12l-4.2 5.8M12 12 5.4 9.6"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-                  <circle cx="12" cy="4.5" r="1.6" fill="currentColor" />
-                  <circle cx="19" cy="9.5" r="1.6" fill="currentColor" />
-                  <circle cx="16.5" cy="18.2" r="1.6" fill="currentColor" />
-                  <circle cx="7.5" cy="18.2" r="1.6" fill="currentColor" />
-                  <circle cx="5" cy="9.5" r="1.6" fill="currentColor" />
-                </svg>
-                <span className="org-tab__logo-caption">{settings.organizationCode}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="org-tab__logo-text">
-            <h3 className="org-tab__logo-title">Logotipo corporativo</h3>
-            <p className="org-tab__logo-desc">
-              Se mostrará en facturas emitidas, proformas, cotizaciones y portales de clientes.
-            </p>
-            <p className="org-tab__logo-spec">
-              Especificación: PNG o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
-              {logoFileName ? ` · Archivo seleccionado: ${logoFileName}` : ''}
-            </p>
-            {logoError ? (
-              <p className="org-tab__error" role="alert">
-                {logoError}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="org-tab__logo-action">
-          <input
-            ref={logoInputRef}
-            id={`${baseId}-logo-input`}
-            type="file"
-            accept="image/png,image/svg+xml,.png,.svg"
-            className="org-tab__file-input"
-            onChange={handleLogoChange}
-            aria-label="Seleccionar archivo de logotipo PNG o SVG"
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => logoInputRef.current?.click()}
-          >
-            Cambiar logotipo
-          </Button>
-        </div>
-      </div>
-
-      {successMessage ? (
-        <div role="status" className="org-tab__status-banner">
-          {successMessage}
-        </div>
-      ) : null}
-
-      {submitError ? (
-        <Alert variant="error" title="No se pudieron guardar los cambios">
-          {submitError}
-        </Alert>
-      ) : null}
-
       <form className="org-tab__form" onSubmit={(e) => void handleSubmit(e)} noValidate>
-        <div className="org-tab__grid">
-          <IconField
-            id={`${baseId}-legalName`}
-            label="Nombre / Razón social"
-            required
-            meta="Persona Jurídica"
-            error={fieldErrors.legalName}
-            icon={
-              <svg viewBox="0 0 24 24" fill="none">
-                <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.75" />
-                <path d="M8 9h8M8 13h5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-              </svg>
-            }
-          >
-            {(props) => (
-              <input
-                {...props}
-                type="text"
-                value={form.legalName}
-                onChange={(e) => handleFieldChange('legalName', e.target.value)}
-              />
-            )}
-          </IconField>
-
-          <IconField
-            id={`${baseId}-ruc`}
-            label="RUC (Registro Único de Contribuyentes)"
-            required
-            meta={<span className="org-tab__sri-ok">Válido SRI</span>}
-            error={fieldErrors.ruc}
-            icon={
+        <div className="org-tab__card-header">
+          <div className="org-tab__card-heading">
+            <div className="org-tab__card-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
                 <path
-                  d="M7 7h10v10H7z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                />
-                <path d="M10 11h4M10 14h2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-              </svg>
-            }
-          >
-            {(props) => (
-              <input
-                {...props}
-                type="text"
-                inputMode="numeric"
-                maxLength={13}
-                value={form.ruc}
-                onChange={(e) => handleFieldChange('ruc', e.target.value)}
-              />
-            )}
-          </IconField>
-
-          <IconField
-            id={`${baseId}-currency`}
-            label="Moneda predeterminada"
-            meta={<span className="org-tab__currency-chip">Oficial Ecuador</span>}
-            icon={
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 3v18M16 7.5c0-1.66-1.79-3-4-3s-4 1.34-4 3 1.79 3 4 3 4 1.34 4 3-1.79 3-4 3-4-1.34-4-3"
+                  d="M4 20h16M6 20V6l6-3 6 3v14M9 9h2m-2 4h2m4-4h2m-2 4h2"
                   stroke="currentColor"
                   strokeWidth="1.75"
                   strokeLinecap="round"
-                />
-              </svg>
-            }
-          >
-            {(props) => (
-              <div className="org-tab__locked-wrap">
-                <input
-                  {...props}
-                  type="text"
-                  value="USD - Dólar estadounidense ($)"
-                  readOnly
-                  disabled
-                  aria-label="Moneda predeterminada: USD - Dólar estadounidense ($)"
-                />
-                <span className="org-tab__lock-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.75" />
-                    <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.75" />
-                  </svg>
-                </span>
-              </div>
-            )}
-          </IconField>
-
-          <IconField
-            id={`${baseId}-phone`}
-            label="Teléfono corporativo"
-            required
-            error={fieldErrors.phone}
-            icon={
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
                   strokeLinejoin="round"
                 />
               </svg>
-            }
-          >
-            {(props) => (
-              <input
-                {...props}
-                type="tel"
-                value={form.phone}
-                onChange={(e) => handleFieldChange('phone', e.target.value)}
-              />
-            )}
-          </IconField>
+            </div>
+            <div>
+              <h2 className="org-tab__title">Datos de la organización</h2>
+              <p className="org-tab__subtitle">
+                Identidad legal y tributaria para facturación electrónica y reportes oficiales.
+              </p>
+            </div>
+          </div>
 
-          <IconField
-            id={`${baseId}-fiscalAddress`}
-            label="Dirección fiscal principal"
-            required
-            fullWidth
-            error={fieldErrors.fiscalAddress}
-            icon={
-              <svg viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
+          <span className="org-tab__env-badge">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 3 4 7v5c0 4.6 3.4 8.7 8 9.8 4.6-1.1 8-5.2 8-9.8V7l-8-4Z"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinejoin="round"
+              />
+              <path d="m9 12 2 2 4-4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Ambiente SRI: Producción</span>
+          </span>
+        </div>
+
+        {successMessage ? (
+          <div role="status" className="org-tab__status-banner">
+            {successMessage}
+          </div>
+        ) : null}
+
+        {submitError ? (
+          <Alert variant="error" title="No se pudieron guardar los cambios">
+            {submitError}
+          </Alert>
+        ) : null}
+
+        <div className="org-tab__sections">
+          <section className="org-tab__section" aria-labelledby={`${baseId}-identity-title`}>
+            <h3 id={`${baseId}-identity-title`} className="org-tab__section-title">
+              Identidad
+            </h3>
+
+            <div className="org-tab__logo-panel">
+              <div className="org-tab__logo-info">
+                <div className="org-tab__logo-box">
+                  {logoPreviewUrl ? (
+                    <img
+                      src={logoPreviewUrl}
+                      alt="Vista previa del logotipo corporativo"
+                      className="org-tab__logo-img"
+                    />
+                  ) : (
+                    <div className="org-tab__logo-placeholder" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M12 12V5M12 12l6.6-2.4M12 12l4.2 5.8M12 12l-4.2 5.8M12 12 5.4 9.6"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                        />
+                        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                        <circle cx="12" cy="4.5" r="1.6" fill="currentColor" />
+                        <circle cx="19" cy="9.5" r="1.6" fill="currentColor" />
+                        <circle cx="16.5" cy="18.2" r="1.6" fill="currentColor" />
+                        <circle cx="7.5" cy="18.2" r="1.6" fill="currentColor" />
+                        <circle cx="5" cy="9.5" r="1.6" fill="currentColor" />
+                      </svg>
+                      <span className="org-tab__logo-caption">{settings.organizationCode}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="org-tab__logo-text">
+                  <h4 className="org-tab__logo-title">Logotipo corporativo</h4>
+                  <p className="org-tab__logo-desc">
+                    Se mostrará en facturas emitidas, proformas, cotizaciones y portales de clientes.
+                  </p>
+                  <p className="org-tab__logo-spec">
+                    Especificación: PNG o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
+                    {logoFileName ? ` · Archivo seleccionado: ${logoFileName}` : ''}
+                  </p>
+                  {logoError ? (
+                    <p className="org-tab__error" role="alert">
+                      {logoError}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="org-tab__logo-action">
+                <input
+                  ref={logoInputRef}
+                  id={`${baseId}-logo-input`}
+                  type="file"
+                  accept="image/png,image/svg+xml,.png,.svg"
+                  className="org-tab__file-input"
+                  onChange={handleLogoChange}
+                  aria-label="Seleccionar archivo de logotipo PNG o SVG"
                 />
-                <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.75" />
-              </svg>
-            }
-          >
-            {(props) => (
-              <input
-                {...props}
-                type="text"
-                value={form.fiscalAddress}
-                onChange={(e) => handleFieldChange('fiscalAddress', e.target.value)}
-              />
-            )}
-          </IconField>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => logoInputRef.current?.click()}
+                >
+                  Cambiar logotipo
+                </Button>
+              </div>
+            </div>
 
-          <IconField
-            id={`${baseId}-taxEmail`}
-            label="Correo tributario"
-            required
-            fullWidth
-            meta="Para recepción de comprobantes electrónicos"
-            error={fieldErrors.taxEmail}
-            icon={
-              <svg viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.75" />
-                <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
-              </svg>
-            }
-          >
-            {(props) => (
-              <input
-                {...props}
-                type="email"
-                value={form.taxEmail}
-                onChange={(e) => handleFieldChange('taxEmail', e.target.value)}
-              />
-            )}
-          </IconField>
+            <div className="org-tab__grid org-tab__grid--identity">
+              <IconField
+                id={`${baseId}-legalName`}
+                label="Nombre / Razón social"
+                required
+                meta="Persona Jurídica"
+                error={fieldErrors.legalName}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" strokeWidth="1.75" />
+                    <path d="M8 9h8M8 13h5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="text"
+                    value={form.legalName}
+                    onChange={(e) => handleFieldChange('legalName', e.target.value)}
+                  />
+                )}
+              </IconField>
+
+              <IconField
+                id={`${baseId}-ruc`}
+                label="RUC (Registro Único de Contribuyentes)"
+                required
+                meta={<span className="org-tab__sri-ok">Válido SRI</span>}
+                error={fieldErrors.ruc}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M7 7h10v10H7z"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M10 11h4M10 14h2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={13}
+                    value={form.ruc}
+                    onChange={(e) => handleFieldChange('ruc', e.target.value)}
+                  />
+                )}
+              </IconField>
+
+              <IconField
+                id={`${baseId}-currency`}
+                label="Moneda predeterminada"
+                meta={<span className="org-tab__currency-chip">Oficial Ecuador</span>}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 3v18M16 7.5c0-1.66-1.79-3-4-3s-4 1.34-4 3 1.79 3 4 3 4 1.34 4 3-1.79 3-4 3-4-1.34-4-3"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <div className="org-tab__locked-wrap">
+                    <input
+                      {...props}
+                      type="text"
+                      value="USD - Dólar estadounidense ($)"
+                      readOnly
+                      disabled
+                      aria-label="Moneda predeterminada: USD - Dólar estadounidense ($)"
+                    />
+                    <span className="org-tab__lock-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.75" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.75" />
+                      </svg>
+                    </span>
+                  </div>
+                )}
+              </IconField>
+            </div>
+          </section>
+
+          <section className="org-tab__section" aria-labelledby={`${baseId}-contact-title`}>
+            <h3 id={`${baseId}-contact-title`} className="org-tab__section-title">
+              Contacto
+            </h3>
+
+            <div className="org-tab__grid org-tab__grid--contact">
+              <IconField
+                id={`${baseId}-phone`}
+                label="Teléfono corporativo"
+                required
+                error={fieldErrors.phone}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                  />
+                )}
+              </IconField>
+
+              <IconField
+                id={`${baseId}-fiscalAddress`}
+                label="Dirección fiscal principal"
+                required
+                fullWidth
+                error={fieldErrors.fiscalAddress}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                    />
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.75" />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="text"
+                    value={form.fiscalAddress}
+                    onChange={(e) => handleFieldChange('fiscalAddress', e.target.value)}
+                  />
+                )}
+              </IconField>
+
+              <IconField
+                id={`${baseId}-taxEmail`}
+                label="Correo tributario"
+                required
+                fullWidth
+                meta="Para recepción de comprobantes electrónicos"
+                error={fieldErrors.taxEmail}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.75" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="email"
+                    value={form.taxEmail}
+                    onChange={(e) => handleFieldChange('taxEmail', e.target.value)}
+                  />
+                )}
+              </IconField>
+            </div>
+          </section>
         </div>
 
         <div className="org-tab__actions">
