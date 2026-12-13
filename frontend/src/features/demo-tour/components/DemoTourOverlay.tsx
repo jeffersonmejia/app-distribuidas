@@ -130,6 +130,7 @@ export function DemoTourOverlay() {
   const [restartNonce, setRestartNonce] = useState<number>(0)
 
   const runTokenRef = useRef<number>(0)
+  const zoomedElRef = useRef<HTMLElement | null>(null)
   const navigateRef = useRef(navigate)
   const pathnameRef = useRef(pathname)
   useEffect(() => {
@@ -144,8 +145,27 @@ export function DemoTourOverlay() {
     return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
   }, [currentStep.weight, totalDurationSeconds])
 
+  const clearZoom = useCallback(() => {
+    if (zoomedElRef.current) {
+      zoomedElRef.current.classList.remove('demo-tour-zoomed')
+      zoomedElRef.current = null
+    }
+  }, [])
+
+  const applyZoomTo = useCallback((el: HTMLElement | null) => {
+    clearZoom()
+    if (!el) return
+    const tag = el.tagName.toLowerCase()
+    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('app-topbar__subnav')) {
+      return
+    }
+    el.classList.add('demo-tour-zoomed')
+    zoomedElRef.current = el
+  }, [clearZoom])
+
   const measureTargets = useCallback(() => {
     if (!isRunning) {
+      clearZoom()
       setSpotlight(null)
       setInnerSpot(null)
       return
@@ -157,10 +177,12 @@ export function DemoTourOverlay() {
     const inner = findElementBySelectors(currentStep.innerSelector)
     if (inner && outer && inner !== outer) {
       setInnerSpot(clampHighlightRect(inner.getBoundingClientRect()))
+      applyZoomTo(inner)
     } else {
       setInnerSpot(null)
+      applyZoomTo(outer)
     }
-  }, [currentStep.innerSelector, currentStep.targetSelector, isRunning])
+  }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
 
   const restartFromCleanLogout = useCallback(() => {
     runTokenRef.current += 1
@@ -211,12 +233,15 @@ export function DemoTourOverlay() {
 
   const handleStopTour = () => {
     runTokenRef.current += 1
+    clearZoom()
     setIsRunning(false)
     setIsPaused(false)
     setSpotlight(null)
     setInnerSpot(null)
     setCursor((c) => ({ ...c, visible: false }))
   }
+
+  useEffect(() => () => clearZoom(), [clearZoom])
 
   // Temporizador global en segundos
   useEffect(() => {
@@ -298,6 +323,8 @@ export function DemoTourOverlay() {
           if (!isActive()) return
         }
         syncBoxes()
+        await sleep(1400)
+        if (!isActive()) return
 
         const emailInput = document.querySelector<HTMLInputElement>('#email')
         const passInput = document.querySelector<HTMLInputElement>('#password')
@@ -311,7 +338,7 @@ export function DemoTourOverlay() {
           for (let i = 1; i <= email.length; i += 1) {
             if (!isActive()) return
             setNativeInputValue(emailInput, email.slice(0, i))
-            await sleep(48)
+            await sleep(70)
           }
         }
 
@@ -323,9 +350,12 @@ export function DemoTourOverlay() {
           for (let i = 1; i <= 14; i += 1) {
             if (!isActive()) return
             setNativeInputValue(passInput, '*'.repeat(i))
-            await sleep(38)
+            await sleep(55)
           }
         }
+
+        await sleep(900)
+        if (!isActive()) return
 
         if (submitBtn) {
           await moveAndClick(submitBtn)
@@ -335,7 +365,7 @@ export function DemoTourOverlay() {
         const ok = await performLocalTourLogin(email, kind)
         if (!isActive()) return
         if (ok) {
-          await sleep(320)
+          await sleep(800)
           if (!isActive()) return
           navigateRef.current(step.route === '/login' ? '/' : step.route, { replace: true })
         }

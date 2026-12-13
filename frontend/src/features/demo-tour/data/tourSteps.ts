@@ -20,7 +20,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     ],
     techJustification:
       'Se eligió Keycloak 26 con OIDC y PKCE junto a React 19 y Azure Container Apps con HTTPS administrado para delegar la autenticación a un estándar abierto, evitar contraseñas en el cliente y habilitar proveedores federados en producción.',
-    weight: 1,
+    weight: 2.2,
   },
   {
     id: 'auto-login-admin',
@@ -41,7 +41,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     ],
     techJustification:
       'Spring Boot 3.5.6 sobre Java 21 LTS valida el token JWT en cada petición y consulta PostgreSQL 16 bajo políticas RLS fail-closed para descubrir las membresías activas sin confiar en datos enviados desde el navegador.',
-    weight: 1.1,
+    weight: 2.2,
   },
   {
     id: 'sidebar-rbac',
