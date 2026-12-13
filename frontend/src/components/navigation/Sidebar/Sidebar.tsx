@@ -156,10 +156,10 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
   return (
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
-        <Link to="/" className="app-sidebar__brand" title="ERP + CRM" aria-label="Ir a Panel general">
+        <Link to="/" className="app-sidebar__brand" title="ERP" aria-label="Ir a Panel general">
           <BrandIcon />
           <span className="app-sidebar__tooltip" aria-hidden="true">
-            Nexo ERP + CRM
+            ERP
           </span>
         </Link>
 

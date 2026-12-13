@@ -1,6 +1,5 @@
-// SOLID: SRP — PANTALLA DEL PANEL GENERAL CON SUBSECCIONES TIPO TABS DEBAJO DEL NAVBAR.
+// SOLID: SRP — PANTALLA DEL PANEL GENERAL CON SUBSECCIONES CONTROLADAS DESDE EL NAVBAR.
 
-import { useState } from 'react'
 import { Link } from '../../../../app/router/Link'
 import { PageHeader } from '../../../../components/navigation'
 import { Badge, Card, MetricCard, type BadgeVariant } from '../../../../components/ui'
@@ -9,20 +8,12 @@ import { useSession } from '../../../identity/hooks/useSession'
 import { formatMoney } from '../../../../utils/formatMoney'
 import type { SaleStatus } from '../../../pos/types/sale'
 import { useDashboardData, type DashboardRepositories } from '../../hooks'
+import { useDashboardSection } from '../../state/dashboardSectionStore'
 import './DashboardPage.css'
 
 export interface DashboardPageProps {
   repositories?: DashboardRepositories
 }
-
-type DashboardSectionId = 'kpis' | 'operations' | 'management' | 'all'
-
-const DASHBOARD_SECTIONS: { id: DashboardSectionId; label: string }[] = [
-  { id: 'kpis', label: 'Indicadores' },
-  { id: 'operations', label: 'Operaciones' },
-  { id: 'management', label: 'Gestión y Finanzas' },
-  { id: 'all', label: 'Vista completa' },
-]
 
 function getSaleBadge(status: SaleStatus): { label: string; variant: BadgeVariant } {
   switch (status) {
@@ -40,7 +31,7 @@ function getSaleBadge(status: SaleStatus): { label: string; variant: BadgeVarian
 export function DashboardPage({ repositories }: DashboardPageProps) {
   const { tenant, user } = useSession()
   const { data } = useDashboardData(repositories)
-  const [activeSection, setActiveSection] = useState<DashboardSectionId>('kpis')
+  const [activeSection] = useDashboardSection()
 
   const showKpis = activeSection === 'kpis' || activeSection === 'all'
   const showOperations = activeSection === 'operations' || activeSection === 'all'
@@ -100,26 +91,6 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
 
   return (
     <div className="dashboard-page">
-      {/* Barra de subsecciones tipo TikTok justo debajo del navbar */}
-      <nav className="dashboard-subnav" aria-label="Subsecciones del resumen" role="tablist">
-        {DASHBOARD_SECTIONS.map((section) => {
-          const isActive = activeSection === section.id
-          return (
-            <button
-              key={section.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`dashboard-subnav__tab${isActive ? ' dashboard-subnav__tab--active' : ''}`}
-              onClick={() => setActiveSection(section.id)}
-            >
-              <span>{section.label}</span>
-              {isActive ? <span className="dashboard-subnav__indicator" aria-hidden="true" /> : null}
-            </button>
-          )
-        })}
-      </nav>
-
       <PageHeader
         title="Panel general"
         description={`Resumen operativo y financiero de ${organizationName}`}

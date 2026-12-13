@@ -186,7 +186,7 @@ function LoginPage() {
             </svg>
           </div>
           <div>
-            <p className="login-logo-name">ERP + CRM</p>
+            <p className="login-logo-name">ERP</p>
             <p className="login-logo-desc">Panel de gestión empresarial</p>
           </div>
         </header>
@@ -342,7 +342,7 @@ function LoginPage() {
 
         {/* Pie */}
         <footer className="login-footer">
-          <span>� 2026 ERP + CRM</span>
+          <span>© 2026 ERP</span>
         </footer>
       </section>
       </div>

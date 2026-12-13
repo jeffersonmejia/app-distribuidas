@@ -66,7 +66,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     id: 'dashboard-subnav',
     route: '/',
     targetSelector: '.dashboard-page',
-    innerSelector: '.dashboard-subnav',
+    innerSelector: '.app-topbar__subnav',
     innerLabel: 'Subsecciones del resumen',
     title: 'Indicadores clave del resumen',
     icon: 'dashboard',
@@ -83,7 +83,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   {
     id: 'dashboard-operations',
     route: '/',
-    clickSelector: '.dashboard-subnav button:nth-child(2)',
+    clickSelector: '.app-topbar__subnav button:nth-child(2)',
     targetSelector: '.dashboard-page',
     innerSelector: '.dashboard-page__row-2',
     innerLabel: 'Ventas recientes y stock crítico',
@@ -102,7 +102,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   {
     id: 'dashboard-management',
     route: '/',
-    clickSelector: '.dashboard-subnav button:nth-child(3)',
+    clickSelector: '.app-topbar__subnav button:nth-child(3)',
     targetSelector: '.dashboard-page',
     innerSelector: '.dashboard-page__row-3',
     innerLabel: 'Proyectos, marketing y contabilidad',

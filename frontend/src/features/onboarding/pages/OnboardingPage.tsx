@@ -121,7 +121,7 @@ export function OnboardingPage() {
       <div className="onboarding-container">
         <header className="onboarding-header">
           <div className="onboarding-brand">
-            <h1 className="onboarding-brand__title">Registro de organización — Nexo ERP + CRM</h1>
+            <h1 className="onboarding-brand__title">Registro de organización — ERP</h1>
             <p className="onboarding-brand__subtitle">
               Sesión verificada: <strong>{user?.email}</strong> · Zona de registro aislada (requiere aprobación administrativa)
             </p>
@@ -190,7 +190,7 @@ export function OnboardingPage() {
                 </Alert>
               ) : (
                 <Alert variant="success" title="¡Cuenta aprobada!">
-                  Tu organización fue aprobada. Vuelve a iniciar sesión para ingresar a tu panel ERP + CRM.
+                  Tu organización fue aprobada. Vuelve a iniciar sesión para ingresar a tu panel ERP.
                 </Alert>
               )}
 

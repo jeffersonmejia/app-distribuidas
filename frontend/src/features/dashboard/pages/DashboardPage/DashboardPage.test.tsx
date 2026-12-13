@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DashboardPage } from './DashboardPage'
+import { setDashboardSection } from '../../state/dashboardSectionStore'
+import { TopBar } from '../../../../components/navigation/TopBar/TopBar'
 import type { DashboardRepositories } from '../../hooks'
 import type { CustomerRepository } from '../../../crm/services'
 import type { InventoryRepository } from '../../../inventory/services'
@@ -187,6 +189,7 @@ function createMockRepos(): DashboardRepositories {
 describe('DashboardPage', () => {
   beforeEach(() => {
     cleanupSessionTestState()
+    setDashboardSection('kpis')
   })
 
   afterEach(() => {
@@ -195,11 +198,17 @@ describe('DashboardPage', () => {
 
   it('muestra el encabezado con el nombre de la organización y subsecciones navegables tipo tabs', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<DashboardPage repositories={createMockRepos()} />, { initialPath: '/' })
+    renderWithProviders(
+      <>
+        <TopBar currentPath="/" />
+        <DashboardPage repositories={createMockRepos()} />
+      </>,
+      { initialPath: '/' },
+    )
 
     expect(screen.getByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.getByText(/Andina Importaciones S\.A\./i)).toBeInTheDocument()
+      expect(screen.getAllByText(/Andina Importaciones S\.A\./i).length).toBeGreaterThanOrEqual(1)
     })
 
     const kpis = screen.getByRole('region', { name: 'Indicadores clave del negocio' })
@@ -238,7 +247,13 @@ describe('DashboardPage', () => {
       getMetrics: vi.fn().mockRejectedValue(new PosApiError('Servicio de ventas en backend no disponible todavía.', 'service_unavailable')),
     }
 
-    renderWithProviders(<DashboardPage repositories={repos} />, { initialPath: '/' })
+    renderWithProviders(
+      <>
+        <TopBar currentPath="/" />
+        <DashboardPage repositories={repos} />
+      </>,
+      { initialPath: '/' },
+    )
     await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
 
     await waitFor(() => {

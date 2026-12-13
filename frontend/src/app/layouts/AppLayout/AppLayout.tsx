@@ -18,7 +18,7 @@ export function AppLayout({ currentPath, children }: AppLayoutProps) {
       </a>
 
       <Sidebar currentPath={currentPath} />
-      <TopBar />
+      <TopBar currentPath={currentPath} />
 
       <main id="main-content" className="app-layout__content" tabIndex={-1}>
         {children}
