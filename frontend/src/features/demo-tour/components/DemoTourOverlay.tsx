@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from '../../../app/router'
+import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
 import { DEMO_TOUR_STEPS } from '../data/tourSteps'
 import {
   isTourFeatureAvailable,
@@ -127,6 +128,7 @@ export function DemoTourOverlay() {
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
   const [cursor, setCursor] = useState<CursorPos>({ x: 180, y: 180, clicking: false, visible: false })
 
+  const [restartNonce, setRestartNonce] = useState<number>(0)
   const runTokenRef = useRef<number>(0)
   const currentStep: TourStep = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
 
@@ -160,13 +162,30 @@ export function DemoTourOverlay() {
     }
   }
 
-  const handleStartTour = () => {
-    setTourEnabled(true)
-    saveTourTogglePreference(true)
+  const restartFromCleanLogout = useCallback(() => {
+    runTokenRef.current += 1
+    clearAuthSession()
+    notifySessionChanged()
+    navigate('/login', { replace: true })
     setStepIndex(0)
     setElapsedSeconds(0)
     setIsPaused(false)
+    setSpotlight(null)
+    setRestartNonce((n) => n + 1)
+  }, [navigate])
+
+  const handleStartTour = () => {
+    setTourEnabled(true)
+    saveTourTogglePreference(true)
+    restartFromCleanLogout()
     setIsRunning(true)
+  }
+
+  const handleDurationChange = (nextMinutes: TourDurationMinutes) => {
+    setDurationMinutes(nextMinutes)
+    if (isRunning) {
+      restartFromCleanLogout()
+    }
   }
 
   const handleStopTour = () => {
@@ -295,6 +314,18 @@ export function DemoTourOverlay() {
         navigate(currentStep.route)
       }
 
+      // 3. Si la etapa interactúa con una subsección interna (ej. tabs de Resumen), mover cursor y hacer clic
+      if (currentStep.clickSelector) {
+        await sleep(320)
+        if (!isActive()) return
+        const innerEl = document.querySelector<HTMLElement>(currentStep.clickSelector)
+        if (innerEl) {
+          await moveAndClick(innerEl)
+          if (!isActive()) return
+          innerEl.click()
+        }
+      }
+
       await sleep(340)
       if (!isActive()) return
       measureTarget()
@@ -312,7 +343,7 @@ export function DemoTourOverlay() {
     }
 
     void executeStep()
-  }, [isRunning, stepIndex, currentStep, navigate, pathname, measureTarget])
+  }, [isRunning, stepIndex, restartNonce, currentStep, navigate, pathname, measureTarget])
 
   // Avance automático según duración configurada
   useEffect(() => {
@@ -353,7 +384,7 @@ export function DemoTourOverlay() {
               <span className="demo-tour-start-btn__icon">
                 <TourStepIcon name="sparkles" />
               </span>
-              <span>Iniciar tour ({durationMinutes}m)</span>
+              <span>Iniciar tour {durationMinutes}m</span>
             </button>
           ) : null}
         </div>
@@ -409,7 +440,7 @@ export function DemoTourOverlay() {
                 aria-label="Duración del tour"
                 className="demo-tour-popover__select"
                 value={durationMinutes}
-                onChange={(e) => setDurationMinutes(Number(e.target.value) as TourDurationMinutes)}
+                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
               >
                 <option value={3}>3m</option>
                 <option value={5}>5m</option>

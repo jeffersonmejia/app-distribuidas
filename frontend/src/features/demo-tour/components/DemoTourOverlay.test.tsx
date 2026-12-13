@@ -18,13 +18,17 @@ describe('DemoTourOverlay', () => {
       await user.click(toggle)
     }
 
-    await user.click(screen.getByRole('button', { name: /Iniciar tour \(10m\)/i }))
+    await user.click(screen.getByRole('button', { name: /Iniciar tour 10m/i }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByText('Etapa 1/15')).toBeInTheDocument()
+    expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()
     expect(screen.getByText(/00:00 \/ 10:00/)).toBeInTheDocument()
 
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(screen.getByText('Etapa 2/17')).toBeInTheDocument()
+
     await user.selectOptions(screen.getByLabelText('Duración del tour'), '5')
+    expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()
     expect(screen.getByText(/00:00 \/ 05:00/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Salir' }))

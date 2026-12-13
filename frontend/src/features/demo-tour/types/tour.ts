@@ -26,6 +26,7 @@ export interface TourStep {
   id: string
   route: string
   navSelector?: string
+  clickSelector?: string
   targetSelector: string
   title: string
   icon: TourIconName
