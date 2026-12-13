@@ -1,32 +1,38 @@
-/* SOLID: SRP — MAC BLANCA CON ANIMACIÓN 3D DE APERTURA Y VISTA ANALÍTICA DEL RESUMEN. */
+/* SOLID: SRP — MAC BLANCA PREMIUM CON APERTURA 3D Y RÉPLICA REALISTA DEL ERP. */
+
+.mac-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  pointer-events: auto;
+}
 
 .mac-mockup {
   width: 92%;
-  max-width: 560px;
+  max-width: 550px;
   display: flex;
   flex-direction: column;
   align-items: center;
   perspective: 1200px;
-  pointer-events: auto;
 }
 
 .mac-mockup__lid {
   position: relative;
   width: 100%;
-  padding: 12px 12px 10px;
-  border-radius: 1.35rem 1.35rem 0.35rem 0.35rem;
+  padding: 13px 13px 10px;
+  border-radius: 1.4rem 1.4rem 0.35rem 0.35rem;
   background: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 10px 28px rgba(0, 40, 120, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 40, 120, 0.14);
   transform-origin: bottom center;
   animation: mac-lid-open 980ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
 @keyframes mac-lid-open {
   0% {
-    opacity: 0.45;
+    opacity: 0.4;
     transform: rotateX(-86deg) scale(0.96);
   }
   55% {
@@ -53,7 +59,7 @@
   position: relative;
   width: 108%;
   height: 0.85rem;
-  border-radius: 0.15rem 0.15rem 0.8rem 0.8rem;
+  border-radius: 0.15rem 0.15rem 0.85rem 0.85rem;
   background: #f2f2f7;
   border: 1px solid #ffffff;
   box-shadow: 0 8px 18px rgba(0, 40, 120, 0.12);
@@ -65,190 +71,222 @@
   left: 50%;
   transform: translateX(-50%);
   width: 4.5rem;
-  height: 0.25rem;
+  height: 0.26rem;
   border-radius: 0 0 0.35rem 0.35rem;
   background: #d1d1d6;
 }
 
 .mac-screen {
   width: 100%;
+  min-height: 258px;
   background: #f5f5f7;
   border-radius: 0.75rem;
   border: 1px solid rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  animation: mac-screen-wake 600ms ease 420ms both;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  overflow: hidden;
+  animation: mac-screen-wake 620ms ease 420ms both;
 }
 
 @keyframes mac-screen-wake {
   from {
-    opacity: 0.2;
+    opacity: 0.15;
   }
   to {
     opacity: 1;
   }
 }
 
-.mac-screen__topbar {
+.mac-erp__sidebar {
+  background: #ffffff;
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0;
+}
+
+.mac-erp__brand-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: #007aff;
+  margin-bottom: 0.25rem;
+}
+
+.mac-erp__nav-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: #e5e5ea;
+}
+
+.mac-erp__nav-dot--active {
+  background: rgba(0, 122, 255, 0.2);
+  border: 1.5px solid #007aff;
+}
+
+.mac-erp__main {
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.mac-erp__topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.88);
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
-.mac-screen__dots {
-  display: flex;
-  align-items: center;
-  gap: 0.28rem;
-}
-
-.mac-screen__dot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-}
-
-.mac-screen__dot--red {
-  background: #ff5f57;
-}
-
-.mac-screen__dot--amber {
-  background: #febc2e;
-}
-
-.mac-screen__dot--green {
-  background: #28c840;
-}
-
-.mac-screen__tabs {
+.mac-erp__tabs {
   display: inline-flex;
   align-items: center;
   gap: 0.15rem;
-  padding: 0.15rem;
+  padding: 0.12rem;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.045);
+  background: #f2f2f7;
 }
 
-.mac-screen__tab {
-  padding: 0.18rem 0.5rem;
+.mac-erp__tab {
+  padding: 0.16rem 0.48rem;
   border-radius: 999px;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 600;
   color: #6e6e73;
 }
 
-.mac-screen__tab--active {
+.mac-erp__tab--active {
   background: #ffffff;
   color: #007aff;
   font-weight: 700;
 }
 
-.mac-screen__org {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #1d1d1f;
+.mac-erp__org-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.05);
+  background: #f2f2f7;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #1d1d1f;
 }
 
-.mac-screen__hero {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 0.75rem;
+.mac-erp__org-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #34c759;
+}
+
+.mac-erp__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.mac-erp__kpi {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
-.mac-screen__hero strong {
-  font-size: 0.82rem;
+.mac-erp__kpi-lbl {
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: #86868b;
+}
+
+.mac-erp__kpi-val {
+  font-size: 0.92rem;
   font-weight: 700;
   color: #1d1d1f;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-.mac-screen__hero span {
-  font-size: 0.65rem;
-  color: #6e6e73;
-}
-
-.mac-screen__insight {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.65rem;
-  border-radius: 0.65rem;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  font-size: 0.64rem;
-  color: #1d1d1f;
-  font-weight: 500;
-}
-
-.mac-screen__insight-dot {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: #007aff;
-  flex-shrink: 0;
-}
-
-.mac-screen__charts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.mac-screen__card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.35rem;
-  padding: 0.6rem;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-}
-
-.mac-screen__card--pie {
-  align-items: center;
-}
-
-.mac-screen__card-title {
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: #1d1d1f;
+.mac-erp__kpi-chip {
   align-self: flex-start;
+  font-size: 0.54rem;
+  font-weight: 700;
+  padding: 0.08rem 0.35rem;
+  border-radius: 999px;
 }
 
-.mac-screen__card-meta {
-  font-size: 0.68rem;
-  font-weight: 700;
+.mac-erp__kpi-chip--up {
+  background: rgba(52, 199, 89, 0.14);
+  color: #15803d;
+}
+
+.mac-erp__kpi-chip--blue {
+  background: rgba(0, 122, 255, 0.12);
   color: #007aff;
 }
 
-.mac-screen__line-svg {
-  width: 100%;
-  height: 54px;
+.mac-erp__kpi-chip--amber {
+  background: rgba(255, 149, 0, 0.14);
+  color: #b45309;
 }
 
-.mac-screen__bars {
+.mac-erp__charts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.25rem;
+  grid-template-columns: 1.55fr 1fr 0.78fr;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.mac-erp__chart-box {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.mac-erp__chart-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+.mac-erp__chart-top strong {
+  color: #34c759;
+  font-size: 0.58rem;
+}
+
+.mac-erp__line {
+  width: 100%;
+  height: 66px;
+}
+
+.mac-erp__bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.2rem;
   align-items: end;
   height: 66px;
 }
 
-.mac-screen__bar-col {
+.mac-erp__bar-col {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -256,28 +294,48 @@
   height: 100%;
 }
 
-.mac-screen__bar-track {
+.mac-erp__bar-track {
   flex: 1;
   width: 100%;
-  border-radius: 0.28rem;
-  background: rgba(0, 0, 0, 0.045);
+  border-radius: 3px;
+  background: #f2f2f7;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
 }
 
-.mac-screen__bar-fill {
+.mac-erp__bar-fill {
   width: 100%;
-  border-radius: 0.28rem;
+  border-radius: 3px;
 }
 
-.mac-screen__bar-lbl {
-  font-size: 0.52rem;
-  color: #6e6e73;
+.mac-erp__bar-col span {
+  font-size: 0.5rem;
+  color: #86868b;
   font-weight: 600;
 }
 
-.mac-screen__pie-svg {
-  width: 66px;
-  height: 66px;
+.mac-erp__chart-box--donut {
+  align-items: center;
+  justify-content: center;
+}
+
+.mac-erp__donut {
+  width: 58px;
+  height: 58px;
+}
+
+.mac-erp__donut-lbl {
+  font-size: 0.56rem;
+  font-weight: 600;
+  color: #6e6e73;
+}
+
+.mac-stage__caption {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  text-align: center;
+  letter-spacing: -0.01em;
 }

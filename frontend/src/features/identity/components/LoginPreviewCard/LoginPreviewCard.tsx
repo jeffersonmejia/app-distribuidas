@@ -1,123 +1,137 @@
-// SOLID: SRP — RENDERIZA UNA MAC BLANCA QUE SE ABRE AL CARGAR MOSTRANDO LA VISTA ANALÍTICA DEL RESUMEN.
+// SOLID: SRP — RENDERIZA UNA MAC BLANCA CON APERTURA 3D MOSTRANDO UNA RÉPLICA REALISTA DEL ERP Y MENSAJE INFERIOR.
 import './LoginPreviewCard.css'
 
-const MINI_BARS = [
-  { label: 'Fact.', height: 84, color: '#007aff' },
-  { label: 'Cobr.', height: 42, color: '#ff9500' },
-  { label: 'Déb.', height: 68, color: '#5856d6' },
-  { label: 'Clien.', height: 76, color: '#34c759' },
+const BAR_SERIES = [
+  { label: 'E', h: 46, color: '#bfdbfe' },
+  { label: 'F', h: 62, color: '#93c5fd' },
+  { label: 'M', h: 54, color: '#93c5fd' },
+  { label: 'A', h: 78, color: '#60a5fa' },
+  { label: 'M', h: 70, color: '#3b82f6' },
+  { label: 'J', h: 94, color: '#007aff' },
 ]
 
 export function LoginPreviewCard() {
   return (
-    <div className="mac-mockup" aria-hidden="true">
-      <div className="mac-mockup__lid">
-        <div className="mac-mockup__camera" />
-        <div className="mac-screen login-preview">
-          {/* Mini topbar igual al Resumen */}
-          <div className="mac-screen__topbar">
-            <div className="mac-screen__dots">
-              <span className="mac-screen__dot mac-screen__dot--red" />
-              <span className="mac-screen__dot mac-screen__dot--amber" />
-              <span className="mac-screen__dot mac-screen__dot--green" />
-            </div>
-            <div className="mac-screen__tabs">
-              <span className="mac-screen__tab mac-screen__tab--active">Analítica</span>
-              <span className="mac-screen__tab">Indicadores</span>
-              <span className="mac-screen__tab">Operaciones</span>
-            </div>
-            <span className="mac-screen__org">ERP</span>
-          </div>
-
-          {/* Mini encabezado Panel general */}
-          <div className="mac-screen__hero">
-            <strong>Panel general</strong>
-            <span>Resumen operativo y financiero</span>
-          </div>
-
-          {/* Mini banner de recomendación */}
-          <div className="mac-screen__insight">
-            <span className="mac-screen__insight-dot" />
-            <span>Operación estable: 88% de cartera cobrada y stock óptimo.</span>
-          </div>
-
-          {/* Los 3 gráficos iguales a la primera página (Línea, Barras verticales, Pie Chart) */}
-          <div className="mac-screen__charts">
-            {/* 1. Línea */}
-            <div className="mac-screen__card">
-              <span className="mac-screen__card-title">Tendencia</span>
-              <svg className="mac-screen__line-svg" viewBox="0 0 110 56" fill="none">
-                <line x1="6" y1="16" x2="104" y2="16" stroke="rgba(0,0,0,0.06)" strokeDasharray="2 3" />
-                <line x1="6" y1="34" x2="104" y2="34" stroke="rgba(0,0,0,0.06)" strokeDasharray="2 3" />
-                <polyline
-                  points="10,42 36,30 62,34 86,18 102,12"
-                  stroke="#007aff"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle cx="102" cy="12" r="3.5" fill="#ffffff" stroke="#007aff" strokeWidth="2" />
-              </svg>
-              <span className="mac-screen__card-meta">$148.2k</span>
+    <div className="mac-stage" aria-hidden="true">
+      <div className="mac-mockup">
+        <div className="mac-mockup__lid">
+          <div className="mac-mockup__camera" />
+          <div className="mac-screen login-preview">
+            {/* Sidebar miniatura del ERP */}
+            <div className="mac-erp__sidebar">
+              <span className="mac-erp__brand-dot" />
+              <span className="mac-erp__nav-dot mac-erp__nav-dot--active" />
+              <span className="mac-erp__nav-dot" />
+              <span className="mac-erp__nav-dot" />
+              <span className="mac-erp__nav-dot" />
+              <span className="mac-erp__nav-dot" />
             </div>
 
-            {/* 2. Barras verticales */}
-            <div className="mac-screen__card">
-              <span className="mac-screen__card-title">Finanzas</span>
-              <div className="mac-screen__bars">
-                {MINI_BARS.map((bar) => (
-                  <div key={bar.label} className="mac-screen__bar-col">
-                    <div className="mac-screen__bar-track">
-                      <div
-                        className="mac-screen__bar-fill"
-                        style={{ height: `${bar.height}%`, backgroundColor: bar.color }}
-                      />
-                    </div>
-                    <span className="mac-screen__bar-lbl">{bar.label}</span>
-                  </div>
-                ))}
+            {/* Área principal del ERP */}
+            <div className="mac-erp__main">
+              {/* Topbar */}
+              <div className="mac-erp__topbar">
+                <div className="mac-erp__tabs">
+                  <span className="mac-erp__tab mac-erp__tab--active">Analítica</span>
+                  <span className="mac-erp__tab">Indicadores</span>
+                  <span className="mac-erp__tab">Operaciones</span>
+                </div>
+                <div className="mac-erp__org-pill">
+                  <span className="mac-erp__org-dot" />
+                  <span>ERP</span>
+                </div>
               </div>
-            </div>
 
-            {/* 3. Pie / Donut */}
-            <div className="mac-screen__card mac-screen__card--pie">
-              <span className="mac-screen__card-title">Cartera</span>
-              <svg className="mac-screen__pie-svg" viewBox="0 0 64 64">
-                <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="8" />
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="22"
-                  fill="none"
-                  stroke="#34c759"
-                  strokeWidth="8"
-                  strokeDasharray="116 138"
-                  transform="rotate(-90 32 32)"
-                />
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="22"
-                  fill="none"
-                  stroke="#ff9500"
-                  strokeWidth="8"
-                  strokeDasharray="22 138"
-                  strokeDashoffset="-116"
-                  transform="rotate(-90 32 32)"
-                />
-                <text x="32" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1d1d1f">
-                  88%
-                </text>
-              </svg>
+              {/* KPIs compactos */}
+              <div className="mac-erp__kpis">
+                <div className="mac-erp__kpi">
+                  <span className="mac-erp__kpi-lbl">Ingresos mes</span>
+                  <strong className="mac-erp__kpi-val">$148,250</strong>
+                  <span className="mac-erp__kpi-chip mac-erp__kpi-chip--up">+14.2%</span>
+                </div>
+                <div className="mac-erp__kpi">
+                  <span className="mac-erp__kpi-lbl">Clientes activos</span>
+                  <strong className="mac-erp__kpi-val">342</strong>
+                  <span className="mac-erp__kpi-chip mac-erp__kpi-chip--blue">98% ret.</span>
+                </div>
+                <div className="mac-erp__kpi">
+                  <span className="mac-erp__kpi-lbl">Cartera sana</span>
+                  <strong className="mac-erp__kpi-val">88%</strong>
+                  <span className="mac-erp__kpi-chip mac-erp__kpi-chip--amber">4 pend.</span>
+                </div>
+              </div>
+
+              {/* Fila de gráficos: Línea + Barras + Donut */}
+              <div className="mac-erp__charts">
+                <div className="mac-erp__chart-box mac-erp__chart-box--wide">
+                  <div className="mac-erp__chart-top">
+                    <span>Flujo de ventas</span>
+                    <strong>+18.4%</strong>
+                  </div>
+                  <svg className="mac-erp__line" viewBox="0 0 180 62" fill="none">
+                    <path
+                      d="M4 52 C28 48, 38 30, 62 34 C86 38, 102 18, 126 22 C148 25, 162 10, 176 8 L176 58 L4 58 Z"
+                      fill="rgba(0, 122, 255, 0.1)"
+                    />
+                    <path
+                      d="M4 52 C28 48, 38 30, 62 34 C86 38, 102 18, 126 22 C148 25, 162 10, 176 8"
+                      stroke="#007aff"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="176" cy="8" r="3.5" fill="#ffffff" stroke="#007aff" strokeWidth="2" />
+                  </svg>
+                </div>
+
+                <div className="mac-erp__chart-box">
+                  <div className="mac-erp__chart-top">
+                    <span>Semestre</span>
+                  </div>
+                  <div className="mac-erp__bars">
+                    {BAR_SERIES.map((b) => (
+                      <div key={b.label} className="mac-erp__bar-col">
+                        <div className="mac-erp__bar-track">
+                          <div className="mac-erp__bar-fill" style={{ height: `${b.h}%`, background: b.color }} />
+                        </div>
+                        <span>{b.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mac-erp__chart-box mac-erp__chart-box--donut">
+                  <svg className="mac-erp__donut" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="21" fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="7" />
+                    <circle
+                      cx="30"
+                      cy="30"
+                      r="21"
+                      fill="none"
+                      stroke="#34c759"
+                      strokeWidth="7"
+                      strokeDasharray="114 132"
+                      strokeLinecap="round"
+                      transform="rotate(-90 30 30)"
+                    />
+                    <text x="30" y="34" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d1d1f">
+                      88%
+                    </text>
+                  </svg>
+                  <span className="mac-erp__donut-lbl">Liquidez</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+
+        <div className="mac-mockup__base">
+          <div className="mac-mockup__lip" />
+        </div>
       </div>
 
-      {/* Base blanca aluminio de la Mac */}
-      <div className="mac-mockup__base">
-        <div className="mac-mockup__lip" />
-      </div>
+      <p className="mac-stage__caption">
+        Control financiero, operativo y comercial en tiempo real.
+      </p>
     </div>
   )
 }
