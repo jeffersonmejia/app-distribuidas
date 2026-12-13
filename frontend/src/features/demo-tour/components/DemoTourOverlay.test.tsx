@@ -18,10 +18,11 @@ describe('DemoTourOverlay', () => {
       await user.click(toggle)
     }
 
-    expect(screen.getByRole('button', { name: 'Ejecutivo' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Técnico' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('switch', { name: 'Ejecutivo' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('switch', { name: 'Técnico' })).toHaveAttribute('aria-checked', 'true')
 
-    await user.click(screen.getByRole('button', { name: /Iniciar tour 10m/i }))
+    await user.selectOptions(screen.getByLabelText('Duración inicial del tour'), '10')
+    await user.click(screen.getByRole('button', { name: /Iniciar tour/i }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()

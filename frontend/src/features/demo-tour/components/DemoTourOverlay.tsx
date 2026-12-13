@@ -395,7 +395,7 @@ export function DemoTourOverlay() {
 
   return (
     <>
-      {/* Launcher visible antes de iniciar: toggle global + temas Ejecutivo y Técnico */}
+      {/* Launcher visible antes de iniciar: switch global, switches iOS Ejecutivo/Técnico, duración e iniciar */}
       {!isRunning ? (
         <div className="demo-tour-launcher" role="region" aria-label="Control de modo tour">
           <button
@@ -410,29 +410,52 @@ export function DemoTourOverlay() {
 
           {tourEnabled ? (
             <>
-              <div className="demo-tour-themes" role="group" aria-label="Temas del tour">
+              <div className="demo-tour-switches" role="group" aria-label="Temas del tour">
                 <button
                   type="button"
-                  aria-pressed={showExecutive}
-                  className={`demo-tour-theme-chip${showExecutive ? ' demo-tour-theme-chip--on' : ''}`}
+                  role="switch"
+                  aria-checked={showExecutive}
+                  className={`demo-tour-ios${showExecutive ? ' demo-tour-ios--on' : ''}`}
                   onClick={handleToggleExecutive}
                 >
-                  Ejecutivo
+                  <span className="demo-tour-ios__label">Ejecutivo</span>
+                  <span className="demo-tour-ios__track" aria-hidden="true">
+                    <span className="demo-tour-ios__thumb" />
+                  </span>
                 </button>
                 <button
                   type="button"
-                  aria-pressed={showTechnical}
-                  className={`demo-tour-theme-chip${showTechnical ? ' demo-tour-theme-chip--on' : ''}`}
+                  role="switch"
+                  aria-checked={showTechnical}
+                  className={`demo-tour-ios${showTechnical ? ' demo-tour-ios--on' : ''}`}
                   onClick={handleToggleTechnical}
                 >
-                  Técnico
+                  <span className="demo-tour-ios__label">Técnico</span>
+                  <span className="demo-tour-ios__track" aria-hidden="true">
+                    <span className="demo-tour-ios__thumb" />
+                  </span>
                 </button>
               </div>
+
+              <select
+                aria-label="Duración inicial del tour"
+                className="demo-tour-launcher__select"
+                value={durationMinutes}
+                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
+              >
+                <option value={3}>3 min</option>
+                <option value={5}>5 min</option>
+                <option value={10}>10 min</option>
+                <option value={15}>15 min</option>
+              </select>
+
               <button type="button" className="demo-tour-start-btn" onClick={handleStartTour}>
-                <span className="demo-tour-start-btn__icon">
-                  <TourStepIcon name="sparkles" />
+                <span className="demo-tour-start-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+                  </svg>
                 </span>
-                <span>Iniciar tour {durationMinutes}m</span>
+                <span>Iniciar tour</span>
               </button>
             </>
           ) : null}
