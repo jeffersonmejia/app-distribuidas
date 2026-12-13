@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
 import { AppLayout } from './AppLayout'
 import { PlaceholderPage } from '../PlaceholderPage'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
@@ -18,7 +18,7 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido de prueba</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const skipLink = screen.getByRole('link', { name: 'Saltar al contenido principal' })
@@ -31,7 +31,7 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const main = screen.getByRole('main')
@@ -44,11 +44,35 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido CRM</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const crmLink = screen.getByRole('link', { name: 'Clientes' })
     expect(crmLink).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('renderiza la barra superior con buscador desactivado y estado de conexión', () => {
+    renderWithProviders(
+      <AppLayout currentPath="/crm">
+        <div>Contenido CRM</div>
+      </AppLayout>,
+      { initialPath: '/crm' },
+    )
+
+    expect(screen.getByRole('banner', { name: 'Barra superior' })).toBeInTheDocument()
+    const search = screen.getByLabelText(/Buscar clientes, facturas, transacciones/i)
+    expect(search).toBeDisabled()
+    expect(search).toHaveAttribute('aria-disabled', 'true')
+    expect(search).toHaveAccessibleDescription('Próximamente')
+
+    const status = screen.getByRole('status', { name: /Estado de conexión/i })
+    expect(status).toHaveTextContent('Online')
+
+    fireEvent(window, new Event('offline'))
+    expect(status).toHaveTextContent('Sin conexión')
+
+    fireEvent(window, new Event('online'))
+    expect(status).toHaveTextContent('Online')
   })
 
   it('PlaceholderPage renderiza el PageHeader y Card con EmptyState conforme a arquitectura', () => {
@@ -56,16 +80,14 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/projects">
         <PlaceholderPage
           title="Proyectos"
-          description="18 proyectos activos · Seguimiento y ejecución de entregables"
+          description="Seguimiento y ejecución de entregables"
         />
       </AppLayout>,
-      { initialPath: '/projects' }
+      { initialPath: '/projects' },
     )
 
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeInTheDocument()
-    expect(
-      screen.getByText('18 proyectos activos · Seguimiento y ejecución de entregables')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Seguimiento y ejecución de entregables')).toBeInTheDocument()
     expect(screen.getByText('Módulo en desarrollo')).toBeInTheDocument()
   })
 })

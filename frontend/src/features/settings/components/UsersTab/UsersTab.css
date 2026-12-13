@@ -1,0 +1,76 @@
+/* SOLID: SRP — ESTILOS DE LA PESTAÑA USUARIOS Y ROLES EN CONFIGURACIÓN CON TOKENS CSS. */
+
+.users-tab {
+  background: var(--surface-canvas);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.users-tab__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.users-tab__title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.users-tab__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.users-tab__filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: end;
+}
+
+@media (min-width: 640px) {
+  .users-tab__filters {
+    grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  }
+}
+
+.users-tab__state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 12rem;
+}
+
+.users-tab__error-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.users-tab__cell {
+  vertical-align: middle;
+}
+
+.users-tab__cell--center {
+  text-align: center;
+}
+
+.users-tab__name {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.users-tab__email {
+  color: var(--text-secondary);
+}

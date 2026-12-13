@@ -5,6 +5,7 @@ import {
   //MOCK_USER,
   MOCK_TENANT,
 } from './sessionMock'
+import { SessionApiError, getSessionRepository, setSessionRepository } from './index'
 
 describe('SessionMockRepository', () => {
   let repo: SessionMockRepository
@@ -63,5 +64,31 @@ describe('SessionMockRepository', () => {
 
     getItemSpy.mockRestore()
     setItemSpy.mockRestore()
+  })
+
+  it('inicia sesión simulada mediante Google y Microsoft con signInWithProvider', async () => {
+    await repo.signOut()
+    expect(await repo.getCurrentUser()).toBeNull()
+
+    const googleUser = await repo.signInWithProvider('google')
+    expect(googleUser.tenantId).toBe(MOCK_TENANT.id)
+
+    await repo.signOut()
+    const msUser = await repo.signInWithProvider('microsoft')
+    expect(msUser.email).toBe('carlos.mendoza@ficcion.test')
+  })
+
+  it('getSessionRepository devuelve error seguro cuando VITE_DATA_SOURCE=api', async () => {
+    const original = import.meta.env.VITE_DATA_SOURCE
+    import.meta.env.VITE_DATA_SOURCE = 'api'
+    setSessionRepository(null)
+
+    const apiRepo = getSessionRepository()
+    await expect(apiRepo.signInWithProvider?.('google')).rejects.toSatisfy((err: unknown) => {
+      return err instanceof SessionApiError && err.kind === 'service_unavailable'
+    })
+
+    import.meta.env.VITE_DATA_SOURCE = original
+    setSessionRepository(null)
   })
 })

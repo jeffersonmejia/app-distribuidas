@@ -1,46 +1,57 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { InventoryPage } from './InventoryPage'
 import {
   InventoryMockRepository,
   resetInventoryMockStore,
+  setInventoryMockLatency,
   type InventoryRepository,
 } from '../services'
+import { formatMoney } from '../utils/formatters'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
 
 describe('InventoryPage', () => {
   let mockRepo: InventoryMockRepository
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
     cleanupSessionTestState()
+    setInventoryMockLatency(0)
     resetInventoryMockStore()
     mockRepo = new InventoryMockRepository()
   })
 
   afterEach(() => {
+    resetInventoryMockStore()
+    setInventoryMockLatency(300)
     cleanupSessionTestState()
+    vi.useRealTimers()
   })
 
-  it('renderiza encabezado, métricas KPI y tabla con productos cargados', async () => {
+  it('renderiza encabezado, métricas KPI exactas y tabla con productos cargados', async () => {
+    const expectedMetrics = await mockRepo.getMetrics()
     renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })
 
     // Encabezado
     expect(screen.getByRole('heading', { level: 1, name: 'Inventario' })).toBeInTheDocument()
 
-    // Métricas KPI
-    await waitFor(() => {
-      expect(screen.getByText('Total de productos')).toBeInTheDocument()
-      expect(screen.getByText('Stock bajo')).toBeInTheDocument()
-      expect(screen.getByText('Valor del inventario')).toBeInTheDocument()
-    }, { timeout: 4000 })
+    // Métricas KPI deterministas en centavos enteros
+    const metricsRegion = await screen.findByRole('region', { name: 'Métricas de inventario' })
+    expect(within(metricsRegion).getByText('Total de productos')).toBeInTheDocument()
+    expect(within(metricsRegion).getByText(String(expectedMetrics.totalProducts))).toBeInTheDocument()
+    expect(within(metricsRegion).getByText('Stock bajo')).toBeInTheDocument()
+    expect(within(metricsRegion).getByText(String(expectedMetrics.lowStockCount))).toBeInTheDocument()
+    expect(within(metricsRegion).getByText('Valor del inventario')).toBeInTheDocument()
+    expect(
+      within(metricsRegion).getByText(formatMoney(expectedMetrics.totalInventoryValueCents)),
+    ).toBeInTheDocument()
 
     // Tabla de productos y pie de paginación
-    await waitFor(() => {
-      expect(screen.getByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
-      expect(screen.getByText('SKU: MAT-2026-081')).toBeInTheDocument()
-      expect(screen.getByText(/mostrando/i)).toHaveTextContent(/productos/i)
-    }, { timeout: 4000 })
+    expect(await screen.findByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
+    expect(screen.getByText('SKU: MAT-2026-081')).toBeInTheDocument()
+    expect(screen.getByText(/mostrando/i)).toHaveTextContent(/productos/i)
   })
 
   it('permite filtrar por categoría al hacer clic en las pestañas', async () => {
