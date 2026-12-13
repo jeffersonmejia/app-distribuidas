@@ -52,6 +52,18 @@
   position: relative;
   overflow: hidden;
   user-select: none;
+  animation: ios-glass-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ios-glass-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .login-glow {
@@ -164,6 +176,7 @@
   flex-direction: column;
   justify-content: space-between;
   position: relative;
+  animation: ios-glass-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .login-logo-header {

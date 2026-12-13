@@ -94,7 +94,6 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
       <PageHeader
         title="Panel general"
         description={`Resumen operativo y financiero de ${organizationName}`}
-        badgeText="Panel Ejecutivo · Resumen General"
       />
 
       {/* Fila 1: 4 MetricCards */}
