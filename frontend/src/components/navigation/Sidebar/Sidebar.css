@@ -122,7 +122,11 @@
 .app-sidebar__item:hover .app-sidebar__tooltip,
 .app-sidebar__item:focus-visible .app-sidebar__tooltip,
 .app-sidebar__brand:hover .app-sidebar__tooltip,
-.app-sidebar__brand:focus-visible .app-sidebar__tooltip {
+.app-sidebar__brand:focus-visible .app-sidebar__tooltip,
+.notification-bell__trigger:hover .app-sidebar__tooltip,
+.notification-bell__trigger:focus-visible .app-sidebar__tooltip,
+.user-menu__trigger:hover .app-sidebar__tooltip,
+.user-menu__trigger:focus-visible .app-sidebar__tooltip {
   opacity: 1;
   visibility: visible;
   transform: translateY(-50%) translateX(0);
