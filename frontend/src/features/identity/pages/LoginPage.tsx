@@ -140,9 +140,6 @@ function LoginPage() {
           <h1 id="login-brand-heading" className="login-brand-heading">
             Gestiona tu organización en un solo lugar
           </h1>
-          <p className="login-brand-subheading">
-            Controla contabilidad, clientes, inventario y ventas desde un solo panel.
-          </p>
         </div>
 
         <div className="login-perspective" aria-hidden="true">
