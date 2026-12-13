@@ -159,7 +159,7 @@ export function LoginPreviewCard() {
               width={116}
               height={116}
             />
-            <span className="mac-stage__qr-label">Disponible aquí</span>
+            <span className="mac-stage__qr-label">Accede aquí</span>
           </div>
 
           {/* Burbuja de pensamiento explicando brevemente el sistema */}
