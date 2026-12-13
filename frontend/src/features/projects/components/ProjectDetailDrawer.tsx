@@ -1,13 +1,22 @@
 // SOLID: SRP - MUESTRA EL DETALLE DE UN PROYECTO Y SU TABLERO KANBAN DE TAREAS.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { Drawer, Button, Badge } from '../../../components/ui'
+import { ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Alert, Spinner } from '../../../components/feedback'
 import type { Project, Task, TaskStatus } from '../types/project'
 import type { ProjectRepository } from '../services'
 import { formatProjectDate, getProjectProgress } from '../utils/projectFormat'
 import { KanbanBoard, type KanbanColumnState } from '../components/KanbanBoard'
 import { TaskDrawer } from '../components/TaskDrawer'
+
+type DetailSectionId = 'tareas' | 'resumen'
+
+const DETAIL_SECTIONS: ModuleTabItem<DetailSectionId>[] = [
+  { id: 'tareas', label: 'Tareas' },
+  { id: 'resumen', label: 'Resumen' },
+]
+
 
 export interface ProjectDetailDrawerProps {
   isOpen: boolean
@@ -77,6 +86,8 @@ export function ProjectDetailDrawer({
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [activeSection, setActiveSection] = useState<DetailSectionId>('tareas')
+  const detailSectionsPrefix = useId()
   const [taskDrawerOpen, setTaskDrawerOpen] = useState(false)
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -172,61 +183,73 @@ export function ProjectDetailDrawer({
       }
     >
       <div className="projects-detail-drawer__content">
-        <section className="projects-detail-drawer__summary" aria-label="Resumen del proyecto">
-          {project.description && <p className="projects-detail-drawer__description">{project.description}</p>}
-          <div className="projects-detail-drawer__meta">
-            <div>
-              <span className="projects-detail-drawer__meta-label">Inicio</span>
-              <span className="projects-detail-drawer__meta-value">{formatProjectDate(project.startDate)}</span>
-            </div>
-            <div>
-              <span className="projects-detail-drawer__meta-label">Fin</span>
-              <span className="projects-detail-drawer__meta-value">{formatProjectDate(project.endDate)}</span>
-            </div>
-            <div>
-              <span className="projects-detail-drawer__meta-label">Avance</span>
-              <span className="projects-detail-drawer__meta-value">
-                <Badge variant={progress.percentage === 100 ? 'success' : 'info'}>
-                  {progress.percentage}% ({progress.completedTasks}/{progress.totalTasks})
-                </Badge>
-              </span>
-            </div>
-          </div>
-        </section>
-
         {notice && (
           <div role="status" className="projects-detail-drawer__notice">
             {notice}
           </div>
         )}
 
-        {loading ? (
-          <div className="projects-detail-drawer__loading">
-            <Spinner size="lg" label="Cargando tareas..." />
-          </div>
-        ) : error && tasks.length === 0 ? (
-          <Alert variant="error" title="Error al cargar tareas">
-            <p>{error}</p>
-            <Button variant="secondary" size="sm" onClick={handleRetry}>
-              Reintentar
-            </Button>
-          </Alert>
-        ) : (
-          <>
-            {error && (
-              <Alert variant="error" title="No se pudo actualizar la tarea">
+        <ModuleTabs
+          tabs={DETAIL_SECTIONS}
+          activeTab={activeSection}
+          onChange={setActiveSection}
+          ariaLabel="Secciones del proyecto"
+          idPrefix={detailSectionsPrefix}
+        >
+          {activeSection === 'tareas' ? (
+            loading ? (
+              <div className="projects-detail-drawer__loading">
+                <Spinner size="lg" label="Cargando tareas..." />
+              </div>
+            ) : error && tasks.length === 0 ? (
+              <Alert variant="error" title="Error al cargar tareas">
                 <p>{error}</p>
+                <Button variant="secondary" size="sm" onClick={handleRetry}>
+                  Reintentar
+                </Button>
               </Alert>
-            )}
-            <KanbanBoard
-              columns={columns}
-              onPageChange={handlePageChange}
-              onRetry={handleRetry}
-              onStatusChange={handleStatusChange}
-              updatingTaskId={updatingTaskId}
-            />
-          </>
-        )}
+            ) : (
+              <>
+                {error && (
+                  <Alert variant="error" title="No se pudo actualizar la tarea">
+                    <p>{error}</p>
+                  </Alert>
+                )}
+                <KanbanBoard
+                  columns={columns}
+                  onPageChange={handlePageChange}
+                  onRetry={handleRetry}
+                  onStatusChange={handleStatusChange}
+                  updatingTaskId={updatingTaskId}
+                />
+              </>
+            )
+          ) : (
+            <section className="projects-detail-drawer__summary" aria-label="Resumen del proyecto">
+              {project.description && (
+                <p className="projects-detail-drawer__description">{project.description}</p>
+              )}
+              <div className="projects-detail-drawer__meta">
+                <div>
+                  <span className="projects-detail-drawer__meta-label">Inicio</span>
+                  <span className="projects-detail-drawer__meta-value">{formatProjectDate(project.startDate)}</span>
+                </div>
+                <div>
+                  <span className="projects-detail-drawer__meta-label">Fin</span>
+                  <span className="projects-detail-drawer__meta-value">{formatProjectDate(project.endDate)}</span>
+                </div>
+                <div>
+                  <span className="projects-detail-drawer__meta-label">Avance</span>
+                  <span className="projects-detail-drawer__meta-value">
+                    <Badge variant={progress.percentage === 100 ? 'success' : 'info'}>
+                      {progress.percentage}% ({progress.completedTasks}/{progress.totalTasks})
+                    </Badge>
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
+        </ModuleTabs>
       </div>
 
       <TaskDrawer
