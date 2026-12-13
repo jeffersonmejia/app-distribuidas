@@ -299,7 +299,7 @@ export function AccountingPage({ repository }: AccountingPageProps) {
 
         {activeTab === 'libro' ? (
           <div className="accounting-page__content">
-            <div className="accounting-page__toolbar">
+            <div className="accounting-page__toolbar" role="group" aria-label="Filtros del libro diario">
               <label className="accounting-page__search" htmlFor="accounting-search">
                 <span className="accounting-page__search-label">Buscar</span>
                 <input

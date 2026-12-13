@@ -121,6 +121,12 @@ describe('AccountingPage', () => {
     renderWithProviders(<AccountingPage repository={new FastAccountingRepo()} />, { initialPath: '/accounting' })
     await waitFor(() => expect(screen.getByText('AS-2026-0412')).toBeInTheDocument())
 
+    const toolbar = screen.getByRole('group', { name: 'Filtros del libro diario' })
+    expect(within(toolbar).getByRole('searchbox')).toHaveAccessibleName('Buscar')
+    expect(
+      within(toolbar).getByRole('combobox', { name: /seleccionar período contable/i }),
+    ).toBeInTheDocument()
+
     await user.type(screen.getByPlaceholderText(/buscar por código, glosa o cuenta/i), 'nómina')
     await waitFor(() => {
       expect(screen.getByText('Pago de nómina')).toBeInTheDocument()
