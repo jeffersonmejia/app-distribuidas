@@ -86,6 +86,42 @@ export const APP_ROUTES: Record<string, RouteDefinition> = {
     label: 'Configuración',
     requiresLayout: true,
   },
+  forbidden: {
+    path: '/no-autorizado',
+    title: 'Acceso restringido — ERP',
+    label: 'Acceso restringido',
+    requiresLayout: true,
+  },
+  unauthorized: {
+    path: '/sesion-expirada',
+    title: 'Sesión no verificada — ERP',
+    label: 'Sesión no verificada',
+    requiresLayout: false,
+  },
+  badRequest: {
+    path: '/solicitud-invalida',
+    title: 'Solicitud no procesada — ERP',
+    label: 'Solicitud no procesada',
+    requiresLayout: true,
+  },
+  rateLimited: {
+    path: '/limite-solicitudes',
+    title: 'Demasiadas solicitudes — ERP',
+    label: 'Demasiadas solicitudes',
+    requiresLayout: true,
+  },
+  serverError: {
+    path: '/error',
+    title: 'Inconveniente inesperado — ERP',
+    label: 'Inconveniente inesperado',
+    requiresLayout: true,
+  },
+  serviceUnavailable: {
+    path: '/no-disponible',
+    title: 'Servicio no disponible — ERP',
+    label: 'Servicio no disponible',
+    requiresLayout: true,
+  },
 }
 
 export const NOT_FOUND_ROUTE: RouteDefinition = {

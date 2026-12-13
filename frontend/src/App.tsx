@@ -15,8 +15,9 @@ import { AccountingPage } from './features/accounting/pages'
 import { MarketingPage } from './features/marketing/pages'
 import { SettingsPage } from './features/settings/pages'
 import { DashboardPage } from './features/dashboard/pages'
-import { Card } from './components/ui/Card'
-import { EmptyState } from './components/feedback/EmptyState'
+import { StatusPage } from './components/feedback/StatusPage/StatusPage'
+import { AppErrorBoundary } from './components/feedback/AppErrorBoundary/AppErrorBoundary'
+import { getAuthSession } from './lib/sessionStore'
 import { SessionProvider } from './features/identity/context'
 import { useSession } from './features/identity/hooks'
 
@@ -86,6 +87,10 @@ export function AppContent() {
     return <AuthCallbackPage />
   }
 
+  if (route.path === '/sesion-expirada') {
+    return <StatusPage variant="unauthorized" />
+  }
+
   if (isLoading) {
     return null
   }
@@ -98,19 +103,57 @@ export function AppContent() {
     return <OnboardingPage />
   }
 
-  // Si la ruta no está registrada en la tabla de rutas
+  // Si la ruta no está registrada en la tabla de rutas (sin exponer código numérico)
   if (route.path === '*') {
     return (
       <AppLayout currentPath={pathname}>
-        <Card>
-          <EmptyState
-            title="Página no encontrada"
-            description="La ruta solicitada no existe o no se encuentra disponible."
-          />
-        </Card>
+        <StatusPage variant="not_found" />
       </AppLayout>
     )
   }
+
+  if (route.path === '/no-autorizado') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="forbidden" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/solicitud-invalida') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="bad_request" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/limite-solicitudes') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="rate_limited" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/error') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="server_error" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/no-disponible') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="service_unavailable" />
+      </AppLayout>
+    )
+  }
+
+  const activePermissions = user.permissions?.length ? user.permissions : getAuthSession().permissions
+  const canManageOnboarding = activePermissions.includes('tenancy:onboarding:manage')
 
   // Rutas base registradas dentro de AppLayout
   const moduleInfo = MODULE_DESCRIPTIONS[route.path] ?? {
@@ -139,7 +182,7 @@ export function AppContent() {
       ) : route.path === '/settings' ? (
         <SettingsPage />
       ) : route.path === '/admin' ? (
-        <AdminApprovalsPage />
+        canManageOnboarding ? <AdminApprovalsPage /> : <StatusPage variant="forbidden" />
       ) : (
         <PlaceholderPage
           title={moduleInfo.title}
@@ -154,7 +197,9 @@ function App() {
   return (
     <SessionProvider>
       <RouterProvider>
-        <AppContent />
+        <AppErrorBoundary>
+          <AppContent />
+        </AppErrorBoundary>
         <DemoTourOverlay />
       </RouterProvider>
     </SessionProvider>
