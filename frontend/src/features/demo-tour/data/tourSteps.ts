@@ -1,4 +1,4 @@
-// SOLID: SRP — GUION DE 15 ETAPAS DEL TOUR DE DEFENSA (10 MINUTOS AJUSTABLES).
+// SOLID: SRP — GUION DE 15 ETAPAS DEL TOUR DE DEFENSA (1 PÁRRAFO BREVE POR ETAPA, 10 MINUTOS AJUSTABLES).
 
 import type { TourStep } from '../types/tour'
 
@@ -6,60 +6,43 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   {
     id: 'welcome-auth',
     route: '/login',
-    targetSelector: '.login-card, main',
-    badge: 'Etapa 1 · Seguridad & OIDC',
-    title: 'Nexo ERP + CRM · Identidad Federada',
+    targetSelector: '.login-form-card, main',
+    title: 'Identidad federada y acceso seguro',
     icon: 'sparkles',
-    bullets: [
-      'Autenticación OIDC + PKCE con Keycloak y federación Google / Microsoft.',
-      'Arquitectura Feature-First, ORM Code First con Flyway y RLS fail-closed.',
-      'Despliegue HTTPS en Azure Container Apps y entorno local reproducible.',
-    ],
+    summary:
+      'Nexo ERP + CRM utiliza OIDC con PKCE en Keycloak, inicio federado con Google y Microsoft, y aislamiento multitenant con PostgreSQL RLS desde el primer ingreso.',
     weight: 1,
   },
   {
     id: 'auto-login-admin',
     route: '/login',
-    targetSelector: '.login-card, main',
-    badge: 'Etapa 2 · Acceso Automático',
-    title: 'Inicio de sesión: Administrador Global',
+    targetSelector: '.login-form-card, main',
+    title: 'Acceso automático: Administrador Global',
     icon: 'key',
     action: 'login-admin',
     demoEmail: 'jefferson@admin.com',
-    demoRoleLabel: 'Administrador Global (33 permisos)',
-    bullets: [
-      'Credenciales escritas automáticamente contra Keycloak local.',
-      'El backend valida el JWT y descubre membresías activas vía RLS.',
-      'Acceso exclusivo al módulo de Administración Global (/admin).',
-    ],
+    summary:
+      'Ingresamos automáticamente con jefferson@admin.com contra Keycloak local; el backend valida el JWT y carga los 33 permisos, incluido el módulo exclusivo de Administración.',
     weight: 1.1,
   },
   {
     id: 'sidebar-rbac',
     route: '/',
     targetSelector: '.app-sidebar__nav',
-    badge: 'Etapa 3 · Navegación & RBAC',
-    title: 'Barra lateral inteligente por rol',
+    title: 'Navegación lateral adaptada al rol',
     icon: 'sidebar',
-    bullets: [
-      'Cada módulo muestra tooltip instantáneo al pasar el cursor.',
-      'El escudo Administración solo se renderiza con tenancy:onboarding:manage.',
-      'La sesión persiste al recargar y se limpia al cerrar sesión.',
-    ],
+    summary:
+      'La barra lateral muestra tooltips instantáneos al pasar el cursor y renderiza el escudo Administración únicamente cuando el usuario posee el permiso tenancy:onboarding:manage.',
     weight: 0.9,
   },
   {
     id: 'dashboard-kpis',
     route: '/',
     targetSelector: '.dashboard-metrics, .page-header, main',
-    badge: 'Etapa 4 · Panel Ejecutivo',
-    title: 'Resumen operativo multitenant',
+    title: 'Panel ejecutivo multitenant',
     icon: 'dashboard',
-    bullets: [
-      'Consolidación en vivo de ventas, clientes, stock crítico y proyectos.',
-      'Todas las consultas filtran por tenant_id validado en backend y RLS.',
-      'Paginación estricta de máximo 5 elementos por consulta en PostgreSQL.',
-    ],
+    summary:
+      'Consolida en tiempo real ventas, cartera, clientes activos, stock crítico y proyectos de la organización autenticada, siempre filtrados por tenant_id y RLS en PostgreSQL.',
     weight: 1,
   },
   {
@@ -67,14 +50,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/admin',
     navSelector: 'a[href="/admin"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 5 · Onboarding & PayPal Sandbox',
-    title: 'Administración Global y Aprobaciones',
+    title: 'Administración global y PayPal Sandbox',
     icon: 'shield',
-    bullets: [
-      'Usuarios nuevos completan registro aislado (/onboarding) con 3 planes USD + 15% IVA.',
-      'PayPal Sandbox API v2 crea la orden, descuenta el saldo real y emite factura.',
-      'Al aprobar, el backend crea tenant, membresía y permisos en transacción ACID.',
-    ],
+    summary:
+      'Las empresas nuevas completan un registro aislado con 3 planes de Santo Domingo (USD + 15% IVA) y débito real en PayPal Sandbox; aquí el administrador aprueba y aprovisiona el tenant en una transacción ACID.',
     weight: 1.2,
   },
   {
@@ -82,14 +61,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/crm',
     navSelector: 'a[href="/crm"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 6 · CRM',
-    title: 'Gestión comercial de clientes',
+    title: 'CRM · Directorio comercial',
     icon: 'users',
-    bullets: [
-      'Validación de RUC/cédula ecuatoriana y unicidad protegida por tenant.',
-      'Búsqueda y paginación en base de datos (≤ 5 registros por página).',
-      'Control de acceso granular: crm:customers:read / write.',
-    ],
+    summary:
+      'Administra clientes con validación de RUC/cédula ecuatoriana, unicidad protegida por tenant y paginación estricta en base de datos de máximo 5 registros por página.',
     weight: 1,
   },
   {
@@ -97,14 +72,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/inventory',
     navSelector: 'a[href="/inventory"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 7 · Inventario',
-    title: 'Catálogo, existencias y Kardex',
+    title: 'Inventario, existencias y Kardex',
     icon: 'inventory',
-    bullets: [
-      'Control de SKUs, alertas de stock mínimo y movimientos de bodega.',
-      'Integridad referencial con constraints PostgreSQL y borrado seguro.',
-      'Sincronizado atómicamente con las ventas del Punto de Venta.',
-    ],
+    summary:
+      'Controla catálogo de productos, stock mínimo y movimientos de bodega con integridad referencial en PostgreSQL, sincronizado automáticamente con cada venta emitida.',
     weight: 1,
   },
   {
@@ -112,14 +83,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/pos',
     navSelector: 'a[href="/pos"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 8 · Ventas / POS',
-    title: 'Punto de Venta y comprobantes',
+    title: 'Punto de Venta (POS) y facturación',
     icon: 'pos',
-    bullets: [
-      'Cálculo exacto con BigDecimal e IVA Ecuador (15%).',
-      'Transacción ACID: registra venta, rebaja stock y genera asiento contable.',
-      'Historial consultable y filtrado por organización.',
-    ],
+    summary:
+      'Registra ventas con cálculo exacto en BigDecimal e IVA Ecuador del 15%, descontando inventario y generando el respaldo contable dentro de una sola transacción ACID.',
     weight: 1,
   },
   {
@@ -127,14 +94,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/accounting',
     navSelector: 'a[href="/accounting"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 9 · Contabilidad',
-    title: 'Libro diario y partida doble',
+    title: 'Contabilidad y partida doble',
     icon: 'accounting',
-    bullets: [
-      'Plan de cuentas y asientos contables validados (Debe = Haber).',
-      'Evita escrituras parciales mediante límites transaccionales explícitos.',
-      'Auditoría de creación y trazabilidad por actor autenticado.',
-    ],
+    summary:
+      'Gestiona el plan de cuentas y libro diario garantizando asientos balanceados (Debe = Haber), auditoría por actor autenticado y cero escrituras parciales.',
     weight: 1,
   },
   {
@@ -142,13 +105,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/projects',
     navSelector: 'a[href="/projects"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 10 · Proyectos',
-    title: 'Gestión de proyectos y tareas',
+    title: 'Proyectos y seguimiento operativo',
     icon: 'projects',
-    bullets: [
-      'Seguimiento de avance, responsables y estados por cliente/organización.',
-      'Aislamiento estricto por tenant en consultas y escrituras.',
-    ],
+    summary:
+      'Organiza proyectos, tareas y estados de avance por organización, aplicando el mismo aislamiento multitenant y control de permisos granulares del backend.',
     weight: 0.9,
   },
   {
@@ -156,13 +116,10 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/marketing',
     navSelector: 'a[href="/marketing"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 11 · Marketing',
-    title: 'Campañas y captación comercial',
+    title: 'Marketing y campañas comerciales',
     icon: 'marketing',
-    bullets: [
-      'Planificación de campañas, presupuestos y seguimiento de leads.',
-      'Integrado al mismo modelo multitenant y permisos RBAC.',
-    ],
+    summary:
+      'Planifica campañas segmentadas, presupuestos y seguimiento de captación conectados directamente al directorio de clientes del CRM.',
     weight: 0.9,
   },
   {
@@ -170,61 +127,44 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/settings',
     navSelector: 'a[href="/settings"]',
     targetSelector: '.page-header, main',
-    badge: 'Etapa 12 · Configuración',
-    title: 'Identidad fiscal y usuarios de empresa',
+    title: 'Configuración fiscal de empresa',
     icon: 'settings',
-    bullets: [
-      'Configuración de Razón Social, RUC SRI y moneda oficial USD.',
-      'Separado del panel global (/admin) para respetar el principio de mínimo privilegio.',
-    ],
+    summary:
+      'Permite configurar razón social, RUC SRI, logotipo y usuarios internos de cada organización, separado del panel global para cumplir el principio de mínimo privilegio.',
     weight: 0.9,
   },
   {
     id: 'role-vendedor',
     route: '/pos',
-    targetSelector: '.app-sidebar__nav',
-    badge: 'Etapa 13 · Demo RBAC en vivo',
-    title: 'Cambio a rol Vendedor (vendedor@ventas.com)',
+    targetSelector: '.login-form-card, .app-sidebar__nav',
+    title: 'Demo RBAC: rol Vendedor',
     icon: 'role',
     action: 'login-vendedor',
     demoEmail: 'vendedor@ventas.com',
-    demoRoleLabel: 'Vendedor · POS + CRM (5 permisos)',
-    bullets: [
-      'El sistema inicia sesión con vendedor@ventas.com automáticamente.',
-      'Desaparece el módulo Administración y se restringe el acceso backend (403).',
-      'Demuestra autorización real en backend + PostgreSQL RLS.',
-    ],
+    summary:
+      'Cambiamos en vivo a vendedor@ventas.com (5 permisos de POS y CRM). Al autenticarse desaparece Administración y el backend bloquea con 403 cualquier ruta no autorizada.',
     weight: 1.1,
   },
   {
     id: 'role-contador',
     route: '/accounting',
-    targetSelector: '.app-sidebar__nav',
-    badge: 'Etapa 14 · Demo RBAC en vivo',
-    title: 'Cambio a rol Contador (contador@contabilidad.com)',
+    targetSelector: '.login-form-card, .app-sidebar__nav',
+    title: 'Demo RBAC: rol Contador',
     icon: 'role',
     action: 'login-contador',
     demoEmail: 'contador@contabilidad.com',
-    demoRoleLabel: 'Contador · Finanzas (4 permisos)',
-    bullets: [
-      'Cambio en vivo a contador@contabilidad.com con permisos financieros.',
-      'Solo autoriza operaciones contables y consulta de ventas.',
-      'Sin privilegios administrativos ni acceso a otros tenants.',
-    ],
+    summary:
+      'Cambiamos en vivo a contador@contabilidad.com (4 permisos financieros). Solo autoriza operaciones de contabilidad y lectura de ventas, sin privilegios administrativos.',
     weight: 1.1,
   },
   {
     id: 'defense-summary',
     route: '/accounting',
     targetSelector: 'main',
-    badge: 'Etapa 15 · Cierre de Defensa',
-    title: 'Calidad, Seguridad y Observabilidad',
+    title: 'Calidad, observabilidad y cierre',
     icon: 'check',
-    bullets: [
-      'CI/CD con cobertura diferencial ≥ 80%, CodeQL sin alertas High/Critical y Playwright E2E.',
-      'Observabilidad local con Prometheus, Grafana, logs JSON y Kibana.',
-      '¡Tour completado! Puedes reiniciarlo o desactivar el modo tour para probar libremente.',
-    ],
+    summary:
+      'El sistema integra Quality Gate con ≥ 80% de cobertura diferencial, CodeQL sin alertas críticas, pruebas E2E con Playwright y observabilidad local con Prometheus, Grafana y Kibana.',
     weight: 0.9,
   },
 ]

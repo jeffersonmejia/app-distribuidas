@@ -9,7 +9,7 @@ describe('DemoTourOverlay', () => {
     window.localStorage.clear()
   })
 
-  it('permite activar el toggle del tour, iniciar la presentación de 10m y cambiar duración', async () => {
+  it('muestra 1 solo párrafo, etapa abajo y controles integrados con duración ajustable', async () => {
     const user = userEvent.setup()
     renderWithProviders(<DemoTourOverlay />, { initialPath: '/login' })
 
@@ -18,13 +18,13 @@ describe('DemoTourOverlay', () => {
       await user.click(toggle)
     }
 
-    const startBtn = screen.getByRole('button', { name: /Iniciar tour \(10m\)/i })
-    await user.click(startBtn)
+    await user.click(screen.getByRole('button', { name: /Iniciar tour \(10m\)/i }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('Etapa 1/15')).toBeInTheDocument()
     expect(screen.getByText(/00:00 \/ 10:00/)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: '5m' }))
+    await user.selectOptions(screen.getByLabelText('Duración del tour'), '5')
     expect(screen.getByText(/00:00 \/ 05:00/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Salir' }))

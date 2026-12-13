@@ -27,14 +27,12 @@ export interface TourStep {
   route: string
   navSelector?: string
   targetSelector: string
-  badge: string
   title: string
   icon: TourIconName
-  bullets: string[]
+  summary: string
   weight: number
   action?: TourActionType
   demoEmail?: string
-  demoRoleLabel?: string
 }
 
 export type TourDurationMinutes = 3 | 5 | 10 | 15
