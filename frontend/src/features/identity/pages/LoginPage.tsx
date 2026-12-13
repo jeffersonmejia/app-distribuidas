@@ -173,15 +173,16 @@ function LoginPage() {
           <div className="login-glow login-glow--bottom" />
         </div>
 
-        {/* Encabezado de texto */}
-        <div className="login-brand-copy">
-          <h1 id="login-brand-heading" className="login-brand-heading">
-            Gestiona tu organización en un solo lugar
-          </h1>
-        </div>
-
-        <div className="login-perspective" aria-hidden="true">
-          <LoginPreviewCard />
+        <div className="login-perspective">
+          <LoginPreviewCard
+            heading={
+              <div className="login-brand-copy">
+                <h1 id="login-brand-heading" className="login-brand-heading">
+                  Gestiona tu organización en un solo lugar
+                </h1>
+              </div>
+            }
+          />
         </div>
       </section>
 

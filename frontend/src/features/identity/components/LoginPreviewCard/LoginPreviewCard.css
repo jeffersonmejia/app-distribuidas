@@ -3,19 +3,18 @@
 .mac-stage {
   position: relative;
   width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.9rem;
+  align-items: center;
   pointer-events: auto;
 }
 
 .mac-stage__aura {
   position: absolute;
-  width: 68%;
-  height: 60%;
-  top: 18%;
-  left: 6%;
+  width: 66%;
+  height: 58%;
+  top: 20%;
+  left: 4%;
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.2);
   filter: blur(54px);
@@ -29,13 +28,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1.25rem;
+}
+
+.mac-stage__left {
+  flex: 1 1 68%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.15rem;
 }
 
 .mac-stage__frame {
   position: relative;
-  flex: 1 1 70%;
-  max-width: 560px;
+  width: 100%;
+  max-width: 550px;
   display: flex;
   justify-content: flex-start;
   padding: 0;

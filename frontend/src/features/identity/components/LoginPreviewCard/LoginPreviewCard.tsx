@@ -1,5 +1,5 @@
 // SOLID: SRP — RENDERIZA UNA MAC BLANCA CON APERTURA 3D MOSTRANDO UNA RÉPLICA REALISTA DEL ERP Y MENSAJE INFERIOR.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import './LoginPreviewCard.css'
 
 const THOUGHT_PHRASES = [
@@ -17,7 +17,11 @@ const BAR_SERIES = [
   { id: 'jun', label: 'J', h: 94, color: '#2563eb' },
 ]
 
-export function LoginPreviewCard() {
+interface LoginPreviewCardProps {
+  heading?: ReactNode
+}
+
+export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [thoughtIndex, setThoughtIndex] = useState(0)
 
   useEffect(() => {
@@ -28,11 +32,13 @@ export function LoginPreviewCard() {
   }, [])
 
   return (
-    <div className="mac-stage" aria-hidden="true">
-      <div className="mac-stage__aura" />
+    <div className="mac-stage">
+      <div className="mac-stage__aura" aria-hidden="true" />
       <div className="mac-stage__scene">
-        <div className="mac-stage__frame">
-          <div className="mac-mockup">
+        <div className="mac-stage__left">
+          {heading}
+          <div className="mac-stage__frame" aria-hidden="true">
+            <div className="mac-mockup">
         <div className="mac-mockup__lid">
           <div className="mac-mockup__camera" />
           <div className="mac-screen login-preview">
@@ -146,10 +152,15 @@ export function LoginPreviewCard() {
         <div className="mac-mockup__base">
           <div className="mac-mockup__lip" />
         </div>
-        </div>
+            </div>
+          </div>
+
+          <p className="mac-stage__caption" aria-hidden="true">
+            Control financiero, operativo y comercial en tiempo real.
+          </p>
         </div>
 
-        <div className="mac-stage__side">
+        <div className="mac-stage__side" aria-hidden="true">
           {/* QR grande arriba del señor, sin caja exterior */}
           <div className="mac-stage__qr-bare">
             <span className="mac-stage__qr-label">Disponible en cualquier dispositivo</span>
@@ -186,10 +197,6 @@ export function LoginPreviewCard() {
           />
         </div>
       </div>
-
-      <p className="mac-stage__caption">
-        Control financiero, operativo y comercial en tiempo real.
-      </p>
     </div>
   )
 }
