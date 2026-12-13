@@ -56,10 +56,15 @@ function makePosRepo(overrides?: Partial<PosRepository>): PosRepository {
       saleId: input.saleId,
       movementId: 'mov-123',
       createdAt: '2026-11-20T12:00:00Z',
-      lines: input.lines.map((l) => ({
-        ...l,
-        netAmount: (Number(l.quantity) * Number(l.unitPrice)).toFixed(2),
-      })),
+      lines: input.lines.map((l) => {
+        const net = Number(l.quantity) * 8.5
+        return {
+          ...l,
+          unitPrice: '8.50',
+          netAmount: net.toFixed(2),
+          taxAmount: (net * 0.15).toFixed(2),
+        }
+      }),
     })),
     ...overrides,
   }
@@ -88,12 +93,12 @@ describe('ContractSaleForm & ProductSelectModal (FRONT-004)', () => {
     await user.click(screen.getByRole('button', { name: 'Agregar producto' }))
 
     const qtyInput = screen.getByLabelText(/Cantidad/i)
-    const taxInput = screen.getByLabelText(/Impuesto por línea/i)
+    expect(screen.queryByLabelText(/Precio unitario/i)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Impuesto por línea/i)).not.toBeInTheDocument()
 
     // Cantidad cero
     await user.clear(qtyInput)
     await user.type(qtyInput, '0')
-    await user.type(taxInput, '1.28')
     await user.click(screen.getByRole('button', { name: /Confirmar venta/i }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/cantidades positivas/i)
     expect(posRepo.createFromContract).not.toHaveBeenCalled()
@@ -104,11 +109,8 @@ describe('ContractSaleForm & ProductSelectModal (FRONT-004)', () => {
     await user.click(screen.getByRole('button', { name: /Confirmar venta/i }))
     expect(posRepo.createFromContract).not.toHaveBeenCalled()
 
-    // Precio vacío / no numérico
-    const priceInput = screen.getByLabelText(/Precio unitario/i)
+    // Cantidad vacía
     await user.clear(qtyInput)
-    await user.type(qtyInput, '2')
-    await user.clear(priceInput)
     await user.click(screen.getByRole('button', { name: /Confirmar venta/i }))
     expect(posRepo.createFromContract).not.toHaveBeenCalled()
   })
@@ -137,7 +139,6 @@ describe('ContractSaleForm & ProductSelectModal (FRONT-004)', () => {
     await waitFor(() => expect(screen.getByRole('option', { name: /Cemento Portland Tipo I/i })).toBeInTheDocument())
     await user.selectOptions(screen.getByLabelText('Producto de inventario'), 'prd-1')
     await user.click(screen.getByRole('button', { name: 'Agregar producto' }))
-    await user.type(screen.getByLabelText(/Impuesto por línea/i), '1.28')
 
     // Primer intento falla con stock insuficiente -> NO confirma
     await user.click(screen.getByRole('button', { name: /Confirmar venta/i }))

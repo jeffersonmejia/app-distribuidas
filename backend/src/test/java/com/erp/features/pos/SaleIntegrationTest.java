@@ -59,6 +59,7 @@ class SaleIntegrationTest {
     @MockBean JwtDecoder decoder;
     @SpyBean SaleStore store;
     private final UUID product = UUID.randomUUID();
+    private final UUID productB = UUID.randomUUID();
 
     @DynamicPropertySource static void properties(DynamicPropertyRegistry p) {
         p.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -84,25 +85,32 @@ class SaleIntegrationTest {
                     }
                     if (user.equals(ACTOR)) {
                         execute(db, "insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values (?,?,?) on conflict do nothing",
+                                tenant.value(), member, "inventory:catalog:read");
+                        execute(db, "insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values (?,?,?) on conflict do nothing",
                                 tenant.value(), member, "accounting:entry:create");
                         execute(db, "insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values (?,?,?) on conflict do nothing",
                                 tenant.value(), member, "pos:sale:read");
                     }
                 }
             }
+            seedProduct(db, A, product, "4.10");
+            seedProduct(db, B, productB, "4.10");
         }
     }
 
     @Test void persistedSalesAreListedAndReadThroughTenantApi() throws Exception {
-        receive(A, "5");
+        receive(A, product, "5");
         UUID saleId = UUID.randomUUID();
         String path = "/api/v1/pos/sales";
+        // SEC-001-H2: incluso si el cliente intenta enviar unitPrice/taxAmount manipulados, el backend los ignora.
         String body = "{\"saleId\":\"" + saleId + "\",\"lines\":[{\"productId\":\"" + product
-                + "\",\"unit\":\"unit\",\"quantity\":\"2\",\"unitPrice\":\"4.10\",\"taxAmount\":\"0.25\"}]}";
+                + "\",\"unit\":\"unit\",\"quantity\":\"2\",\"unitPrice\":\"0.01\",\"taxAmount\":\"0.00\"}]}";
         mvc.perform(post(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
                         .header("X-Tenant-ID", A.value()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.saleId").value(saleId.toString()))
-                .andExpect(jsonPath("$.lines[0].netAmount").value("8.20"));
+                .andExpect(jsonPath("$.lines[0].unitPrice").value("4.10"))
+                .andExpect(jsonPath("$.lines[0].netAmount").value("8.20"))
+                .andExpect(jsonPath("$.lines[0].taxAmount").value("1.23"));
         mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
                         .header("X-Tenant-ID", A.value()).param("search", saleId.toString()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].saleId").value(saleId.toString()));
@@ -114,33 +122,36 @@ class SaleIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
     }
     @Test void successRetryConflictAndTenantIsolation() {
-        receive(A, "10"); receive(B, "10");
+        receive(A, product, "10"); receive(B, productB, "10");
         UUID id = UUID.randomUUID();
-        Sales.Command command = command(id, "2", "4.10", "0.25");
-        Sales.Sale first = sales.register(A, command);
-        assertEquals(first, sales.register(A, command));
+        Sales.Command commandA = command(id, product, "2");
+        Sales.Command commandB = command(id, productB, "2");
+        Sales.Sale first = sales.register(A, commandA);
+        assertEquals(first, sales.register(A, commandA));
+        assertEquals(new BigDecimal("4.10"), first.lines().get(0).unitPrice());
         assertEquals(new BigDecimal("8.20"), first.lines().get(0).netAmount());
+        assertEquals(new BigDecimal("1.23"), first.lines().get(0).taxAmount());
         assertEquals(0, new BigDecimal("8").compareTo(inventory.availability(A, product).onHand()));
         assertEquals(SaleException.Code.IDEMPOTENCY_CONFLICT, assertThrows(SaleException.class,
-                () -> sales.register(A, command(id, "2", "5.00", "0.25"))).code());
+                () -> sales.register(A, command(id, product, "3"))).code());
         assertEquals(0, new BigDecimal("8").compareTo(inventory.availability(A, product).onHand()));
-        assertNotEquals(first.movementId(), sales.register(B, command).movementId());
-        assertEquals(0, new BigDecimal("8").compareTo(inventory.availability(B, product).onHand()));
+        assertNotEquals(first.movementId(), sales.register(B, commandB).movementId());
+        assertEquals(0, new BigDecimal("8").compareTo(inventory.availability(B, productB).onHand()));
     }
     @Test void insufficientStockAndPermissionAreRejected() {
-        receive(A, "1");
+        receive(A, product, "1");
         UUID id = UUID.randomUUID();
         SaleException insufficient = assertThrows(SaleException.class,
-                () -> sales.register(A, command(id, "2", "1.00", "0.00")));
+                () -> sales.register(A, command(id, product, "2")));
         assertEquals(SaleException.Code.INSUFFICIENT_AVAILABILITY, insufficient.code());
         assertNull(insufficient.getCause());
         assertEquals(0, new BigDecimal("1").compareTo(inventory.availability(A, product).onHand()));
         when(actor.actorId()).thenReturn(new ActorId(READER));
-        assertThrows(AccessDeniedException.class, () -> sales.register(A, command(id, "1", "1.00", "0.00")));
+        assertThrows(AccessDeniedException.class, () -> sales.register(A, command(id, product, "1")));
     }
     @Test void concurrentRetriesCreateOneSaleAndOneMovement() throws Exception {
-        receive(A, "5");
-        Sales.Command command = command(UUID.randomUUID(), "2", "1.00", "0.00");
+        receive(A, product, "5");
+        Sales.Command command = command(UUID.randomUUID(), product, "2");
         CountDownLatch start = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
             var first = executor.submit(() -> { start.await(); return sales.register(A, command); });
@@ -151,26 +162,26 @@ class SaleIntegrationTest {
         assertEquals(0, new BigDecimal("3").compareTo(inventory.availability(A, product).onHand()));
     }
     @Test void retryPreservesQuantityRepresentationAfterDatabaseRoundTrip() {
-        receive(A, "200");
-        Sales.Command command = command(UUID.randomUUID(), "100.00", "1.00", "0.00");
+        receive(A, product, "200");
+        Sales.Command command = command(UUID.randomUUID(), product, "100.00");
         Sales.Sale first = sales.register(A, command);
         assertEquals(first, sales.register(A, command));
     }
     @Test void rowSecurityFailsClosedWithoutTenantContext() throws Exception {
-        receive(A, "5");
-        sales.register(A, command(UUID.randomUUID(), "2", "1.00", "0.00"));
+        receive(A, product, "5");
+        sales.register(A, command(UUID.randomUUID(), product, "2"));
         try (Connection runtime = DriverManager.getConnection(postgres.getJdbcUrl(), "erp_runtime_login", "runtime-test-only");
              PreparedStatement query = runtime.prepareStatement("select count(*) from pos_sale")) {
             try (var rows = query.executeQuery()) { rows.next(); assertEquals(0, rows.getInt(1)); }
         }
     }
     @Test void failureAfterSalePersistenceRollsBackSaleAndInventory() {
-        receive(A, "5");
+        receive(A, product, "5");
         UUID saleId = UUID.randomUUID();
         doAnswer(invocation -> { invocation.callRealMethod(); throw new IllegalStateException("rollback"); })
                 .when(store).save(any(), any(), any(), any());
         var failure = assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,
-                () -> sales.register(A, command(saleId, "2", "1.00", "0.00")));
+                () -> sales.register(A, command(saleId, product, "2")));
         assertInstanceOf(IllegalStateException.class, failure.getCause());
         assertEquals(0, new BigDecimal("5").compareTo(inventory.availability(A, product).onHand()));
         try (Connection db = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
@@ -179,16 +190,25 @@ class SaleIntegrationTest {
             try (var rows = q.executeQuery()) { rows.next(); assertEquals(0, rows.getInt(1)); }
         } catch (java.sql.SQLException exception) { throw new AssertionError(exception); }
         reset(store);
-        assertEquals(saleId, sales.register(A, command(saleId, "2", "1.00", "0.00")).saleId());
+        assertEquals(saleId, sales.register(A, command(saleId, product, "2")).saleId());
         assertEquals(0, new BigDecimal("3").compareTo(inventory.availability(A, product).onHand()));
     }
-    private void receive(TenantId tenant, String amount) {
+    private void receive(TenantId tenant, UUID productId, String amount) {
         inventory.receive(tenant, new InventoryMovements.StockCommand(UUID.randomUUID().toString(), "test",
-                List.of(new InventoryMovements.Line(product, "unit", new BigDecimal(amount)))));
+                List.of(new InventoryMovements.Line(productId, "unit", new BigDecimal(amount)))));
     }
-    private Sales.Command command(UUID id, String quantity, String price, String tax) {
-        return new Sales.Command(id, List.of(new Sales.Line(product, "unit", new BigDecimal(quantity),
-                new BigDecimal(price), new BigDecimal(tax))));
+    private Sales.Command command(UUID id, UUID productId, String quantity) {
+        return new Sales.Command(id, List.of(new Sales.Line(productId, "unit", new BigDecimal(quantity))));
+    }
+    private static void seedProduct(Connection db, TenantId tenant, UUID productId, String sellingPrice) throws java.sql.SQLException {
+        execute(db, """
+                insert into inventory_product
+                    (id, tenant_id, name, sku, category, unit, purchase_price, selling_price, min_stock,
+                     created_at, created_by, updated_at, updated_by)
+                values (?, ?, 'Producto POS', ?, 'Materiales', 'unit', 2.00, ?, 1, now(), ?, now(), ?)
+                on conflict do nothing
+                """, productId, tenant.value(), "SKU-" + productId.toString().substring(0, 8),
+                new BigDecimal(sellingPrice), ACTOR, ACTOR);
     }
     private static void execute(Connection db, String query, Object... parameters) throws java.sql.SQLException {
         try (PreparedStatement q = db.prepareStatement(query)) {

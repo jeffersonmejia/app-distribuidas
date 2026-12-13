@@ -97,3 +97,22 @@ variable "auth_audience" {
   type    = string
   default = ""
 }
+
+variable "cors_allowed_origins" {
+  description = "Lista separada por comas de orígenes permitidos para CORS en backend."
+  type        = string
+  default     = ""
+}
+
+variable "marketing_smtp_user" {
+  description = "Cuenta SMTP de Gmail para envíos de marketing (solo configuración por entorno)."
+  type        = string
+  default     = ""
+}
+
+variable "marketing_smtp_app_password" {
+  description = "Contraseña de aplicación SMTP inyectada desde Key Vault / secretos del entorno."
+  type        = string
+  sensitive   = true
+  default     = ""
+}

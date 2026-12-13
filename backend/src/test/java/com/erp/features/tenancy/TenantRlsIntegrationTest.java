@@ -135,6 +135,25 @@ class TenantRlsIntegrationTest {
         }
     }
 
+    @Test
+    void actorDiscoveryExposesOnlyOwnActiveTenantsAndFailsClosedOtherwise() throws Exception {
+        try (Connection runtime = runtimeConnection()) {
+            runtime.setAutoCommit(false);
+            setContext(runtime, "app.actor_discovery", "true");
+            assertEquals(0, count(runtime, "SELECT count(*) FROM tenant"));
+            assertEquals(0, count(runtime, "SELECT count(*) FROM tenant_membership"));
+
+            setContext(runtime, "app.actor_id", ACTOR_A.toString());
+            assertEquals(1, count(runtime, "SELECT count(*) FROM tenant"));
+            assertEquals(1, count(runtime, "SELECT count(*) FROM tenant_membership"));
+            assertEquals(2, count(runtime, "SELECT count(*) FROM tenant_membership_permission"));
+
+            setContext(runtime, "app.requested_tenant_id", TENANT_B.toString());
+            assertEquals(0, count(runtime, "SELECT count(*) FROM tenant_membership"));
+            runtime.rollback();
+        }
+    }
+
     private static Connection adminConnection() throws SQLException {
         return DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
     }

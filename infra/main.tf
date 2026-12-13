@@ -24,7 +24,7 @@ module "postgres" {
   database_name          = var.postgres_database_name
   administrator_login    = var.postgres_admin_username
   administrator_password = var.postgres_admin_password
-  allow_azure_services   = var.enable_backend && var.allow_azure_services_postgres
+  allow_azure_services   = var.environment != "prod" && var.enable_backend && var.allow_azure_services_postgres
   tags                   = local.common_tags
 }
 
@@ -41,17 +41,21 @@ module "application" {
   registry_login_server = module.registry.login_server
   enable_backend        = var.enable_backend
   backend_environment = {
-    AUTH_ISSUER_URI   = var.auth_issuer_uri
-    AUTH_AUDIENCE     = var.auth_audience
-    DB_RUNTIME_URL    = "jdbc:postgresql://${module.postgres.fqdn}:5432/${var.postgres_database_name}?sslmode=require"
-    DB_RUNTIME_USER   = "erp_runtime_login"
-    DB_MIGRATION_URL  = "jdbc:postgresql://${module.postgres.fqdn}:5432/${var.postgres_database_name}?sslmode=require"
-    DB_MIGRATION_USER = "erp_migrator"
-    JAVA_TOOL_OPTIONS = "-XX:MaxRAMPercentage=70"
+    SPRING_PROFILES_ACTIVE = var.environment == "prod" ? "prod" : "dev"
+    AUTH_ISSUER_URI        = var.auth_issuer_uri
+    AUTH_AUDIENCE          = var.auth_audience
+    CORS_ALLOWED_ORIGINS   = var.cors_allowed_origins
+    DB_RUNTIME_URL         = "jdbc:postgresql://${module.postgres.fqdn}:5432/${var.postgres_database_name}?sslmode=require"
+    DB_RUNTIME_USER        = "erp_runtime_login"
+    DB_MIGRATION_URL       = "jdbc:postgresql://${module.postgres.fqdn}:5432/${var.postgres_database_name}?sslmode=require"
+    DB_MIGRATION_USER      = "erp_migrator"
+    MARKETING_SMTP_USER    = var.marketing_smtp_user
+    JAVA_TOOL_OPTIONS      = "-XX:MaxRAMPercentage=70"
   }
   backend_secure_environment = {
-    DB_RUNTIME_PASSWORD   = var.db_runtime_password
-    DB_MIGRATION_PASSWORD = var.db_migration_password
+    DB_RUNTIME_PASSWORD         = var.db_runtime_password
+    DB_MIGRATION_PASSWORD       = var.db_migration_password
+    MARKETING_SMTP_APP_PASSWORD = var.marketing_smtp_app_password
   }
   tags = local.common_tags
 }

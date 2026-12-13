@@ -97,8 +97,6 @@ describe('PosApiRepository (HTTP con fetch simulado)', () => {
           productId: 'prd-1',
           unit: 'unidad',
           quantity: '1',
-          unitPrice: '10.00',
-          taxAmount: '1.50',
         },
       ],
     })
