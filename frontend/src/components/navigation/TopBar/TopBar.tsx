@@ -1,16 +1,8 @@
-import { useEffect, useState } from 'react'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import './TopBar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA SUPERIOR CON BUSCADOR DESACTIVADO Y CONTEXTO DE ORGANIZACION.
-
-function getOnlineStatus(): boolean {
-  if (typeof navigator === 'undefined') {
-    return true
-  }
-  return navigator.onLine
-}
 
 export interface TopBarProps {
   organizationRuc?: string | null
@@ -19,28 +11,9 @@ export interface TopBarProps {
 export function TopBar({ organizationRuc }: TopBarProps) {
   const { tenant, user } = useSession()
   const { settings } = useOrganizationSettings()
-  const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
-
-  useEffect(() => {
-    function handleOnline() {
-      setIsOnline(true)
-    }
-
-    function handleOffline() {
-      setIsOnline(false)
-    }
-
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [])
 
   const organizationName = tenant?.name ?? user?.tenantName ?? 'Organización'
   const resolvedRuc = organizationRuc !== undefined ? organizationRuc : (settings?.ruc ?? null)
-  const statusLabel = isOnline ? 'Online' : 'Sin conexión'
 
   return (
     <header className="app-topbar" aria-label="Barra superior">
@@ -89,16 +62,6 @@ export function TopBar({ organizationRuc }: TopBarProps) {
           {resolvedRuc ? (
             <span className="app-topbar__org-ruc">RUC {resolvedRuc}</span>
           ) : null}
-        </div>
-
-        <span className="app-topbar__divider" aria-hidden="true" />
-
-        <div className="app-topbar__status" role="status" aria-live="polite" aria-label={`Estado de conexión: ${statusLabel}`}>
-          <span
-            className={`app-topbar__status-dot ${isOnline ? 'app-topbar__status-dot--online' : 'app-topbar__status-dot--offline'}`}
-            aria-hidden="true"
-          />
-          <span>{statusLabel}</span>
         </div>
       </div>
     </header>
