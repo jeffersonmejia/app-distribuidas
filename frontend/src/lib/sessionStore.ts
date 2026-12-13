@@ -52,6 +52,7 @@ function writePersistedSession(next: AuthSessionState): void {
 let state: AuthSessionState = readPersistedSession()
 
 const unauthorizedListeners = new Set<UnauthorizedListener>()
+const sessionChangedListeners = new Set<UnauthorizedListener>()
 
 // SOLID: SRP — OBTIENE EL FALLBACK DE DESARROLLO LOCAL SI NO EXISTE SESIÓN EN MEMORIA.
 function readDevFallback(): Pick<AuthSessionState, 'accessToken' | 'tenantId'> {
@@ -109,6 +110,19 @@ export function subscribeUnauthorized(listener: UnauthorizedListener): () => voi
 export function notifyUnauthorized(): void {
   clearAuthSession()
   for (const listener of unauthorizedListeners) {
+    listener()
+  }
+}
+
+export function subscribeSessionChanged(listener: UnauthorizedListener): () => void {
+  sessionChangedListeners.add(listener)
+  return () => {
+    sessionChangedListeners.delete(listener)
+  }
+}
+
+export function notifySessionChanged(): void {
+  for (const listener of sessionChangedListeners) {
     listener()
   }
 }

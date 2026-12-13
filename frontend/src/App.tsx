@@ -5,6 +5,7 @@ import LoginPage from './features/identity/pages/LoginPage'
 import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
 import { OnboardingPage } from './features/onboarding/pages/OnboardingPage'
 import { AdminApprovalsPage } from './features/onboarding/pages/AdminApprovalsPage'
+import { DemoTourOverlay } from './features/demo-tour'
 import { CustomersPage } from './features/crm/pages/CustomersPage'
 import { InventoryPage } from './features/inventory/pages/InventoryPage'
 import { PosPage } from './features/pos/pages/PosPage'
@@ -154,6 +155,7 @@ function App() {
     <SessionProvider>
       <RouterProvider>
         <AppContent />
+        <DemoTourOverlay />
       </RouterProvider>
     </SessionProvider>
   )
