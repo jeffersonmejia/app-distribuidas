@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { DashboardPage } from './DashboardPage'
 import type { DashboardRepositories } from '../../hooks'
 import type { CustomerRepository } from '../../../crm/services'
@@ -192,7 +193,8 @@ describe('DashboardPage', () => {
     cleanupSessionTestState()
   })
 
-  it('muestra el encabezado con el nombre de la organización y todos los bloques del panel', async () => {
+  it('muestra el encabezado con el nombre de la organización y subsecciones navegables tipo tabs', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<DashboardPage repositories={createMockRepos()} />, { initialPath: '/' })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument()
@@ -207,6 +209,8 @@ describe('DashboardPage', () => {
       expect(within(kpis).getByText('9')).toBeInTheDocument()
       expect(within(kpis).getByText('3')).toBeInTheDocument()
     })
+
+    await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
 
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
@@ -225,6 +229,7 @@ describe('DashboardPage', () => {
   })
 
   it('aísla fallos por módulo: un error en ventas muestra error seguro sin tumbar los demás bloques', async () => {
+    const user = userEvent.setup()
     const repos = createMockRepos()
     repos.pos = {
       list: vi.fn().mockRejectedValue(new PosApiError('Servicio de ventas en backend no disponible todavía.', 'service_unavailable')),
@@ -234,6 +239,7 @@ describe('DashboardPage', () => {
     }
 
     renderWithProviders(<DashboardPage repositories={repos} />, { initialPath: '/' })
+    await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
 
     await waitFor(() => {
       expect(screen.getByText('Ventas no disponible')).toBeInTheDocument()

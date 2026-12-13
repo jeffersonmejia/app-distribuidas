@@ -1,5 +1,6 @@
-// SOLID: SRP — PANTALLA DEL PANEL GENERAL DE SOLO LECTURA CON MÉTRICAS Y RESÚMENES POR MÓDULO.
+// SOLID: SRP — PANTALLA DEL PANEL GENERAL CON SUBSECCIONES TIPO TABS DEBAJO DEL NAVBAR.
 
+import { useState } from 'react'
 import { Link } from '../../../../app/router/Link'
 import { PageHeader } from '../../../../components/navigation'
 import { Badge, Card, MetricCard, type BadgeVariant } from '../../../../components/ui'
@@ -13,6 +14,15 @@ import './DashboardPage.css'
 export interface DashboardPageProps {
   repositories?: DashboardRepositories
 }
+
+type DashboardSectionId = 'kpis' | 'operations' | 'management' | 'all'
+
+const DASHBOARD_SECTIONS: { id: DashboardSectionId; label: string }[] = [
+  { id: 'kpis', label: 'Indicadores' },
+  { id: 'operations', label: 'Operaciones' },
+  { id: 'management', label: 'Gestión y Finanzas' },
+  { id: 'all', label: 'Vista completa' },
+]
 
 function getSaleBadge(status: SaleStatus): { label: string; variant: BadgeVariant } {
   switch (status) {
@@ -30,6 +40,12 @@ function getSaleBadge(status: SaleStatus): { label: string; variant: BadgeVarian
 export function DashboardPage({ repositories }: DashboardPageProps) {
   const { tenant, user } = useSession()
   const { data } = useDashboardData(repositories)
+  const [activeSection, setActiveSection] = useState<DashboardSectionId>('kpis')
+
+  const showKpis = activeSection === 'kpis' || activeSection === 'all'
+  const showOperations = activeSection === 'operations' || activeSection === 'all'
+  const showManagement = activeSection === 'management' || activeSection === 'all'
+  const showShortcuts = activeSection === 'kpis' || activeSection === 'all'
 
   const organizationName = tenant?.name ?? user?.tenantName ?? 'Organización'
 
@@ -84,6 +100,26 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
 
   return (
     <div className="dashboard-page">
+      {/* Barra de subsecciones tipo TikTok justo debajo del navbar */}
+      <nav className="dashboard-subnav" aria-label="Subsecciones del resumen" role="tablist">
+        {DASHBOARD_SECTIONS.map((section) => {
+          const isActive = activeSection === section.id
+          return (
+            <button
+              key={section.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`dashboard-subnav__tab${isActive ? ' dashboard-subnav__tab--active' : ''}`}
+              onClick={() => setActiveSection(section.id)}
+            >
+              <span>{section.label}</span>
+              {isActive ? <span className="dashboard-subnav__indicator" aria-hidden="true" /> : null}
+            </button>
+          )
+        })}
+      </nav>
+
       <PageHeader
         title="Panel general"
         description={`Resumen operativo y financiero de ${organizationName}`}
@@ -91,6 +127,7 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
       />
 
       {/* Fila 1: 4 MetricCards */}
+      {showKpis ? (
       <section className="dashboard-page__kpis" aria-label="Indicadores clave del negocio">
         <MetricCard
           title="Ventas del mes"
@@ -164,8 +201,10 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
           }
         />
       </section>
+      ) : null}
 
       {/* Fila 2: Últimas operaciones (2/3) + Stock crítico (1/3) */}
+      {showOperations ? (
       <div className="dashboard-page__row-2">
         <Card className="dashboard-page__panel">
           <div className="dashboard-page__panel-header">
@@ -266,8 +305,10 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
           )}
         </Card>
       </div>
+      ) : null}
 
       {/* Fila 3: Proyectos en curso, Marketing y Contabilidad */}
+      {showManagement ? (
       <div className="dashboard-page__row-3">
         <Card className="dashboard-page__panel">
           <div className="dashboard-page__panel-header">
@@ -393,8 +434,10 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
           ) : null}
         </Card>
       </div>
+      ) : null}
 
       {/* Accesos rápidos */}
+      {showShortcuts ? (
       <section className="dashboard-page__shortcuts" aria-label="Accesos rápidos">
         <h2 className="dashboard-page__shortcuts-title">Accesos rápidos</h2>
         <div className="dashboard-page__shortcuts-grid">
@@ -416,6 +459,7 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
           </Link>
         </div>
       </section>
+      ) : null}
     </div>
   )
 }
