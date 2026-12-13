@@ -3,6 +3,8 @@ import { RouterProvider, useRouter } from './app/router'
 import { AppLayout, PlaceholderPage } from './app/layouts'
 import LoginPage from './features/identity/pages/LoginPage'
 import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
+import { OnboardingPage } from './features/onboarding/pages/OnboardingPage'
+import { AdminApprovalsPage } from './features/onboarding/pages/AdminApprovalsPage'
 import { CustomersPage } from './features/crm/pages/CustomersPage'
 import { InventoryPage } from './features/inventory/pages/InventoryPage'
 import { PosPage } from './features/pos/pages/PosPage'
@@ -56,6 +58,10 @@ export const MODULE_DESCRIPTIONS: Record<string, { title: string; description: s
     title: 'Configuración',
     description: 'Ajustes generales del sistema y preferencias.',
   },
+  '/admin': {
+    title: 'Administración de cuentas',
+    description: 'Aprobación de nuevas organizaciones y pagos en PayPal Sandbox.',
+  },
 }
 
 export function AppContent() {
@@ -65,10 +71,12 @@ export function AppContent() {
   useEffect(() => {
     if (!isLoading && !user && route.path !== '/login' && route.path !== '/auth/callback') {
       navigate('/login', { replace: true })
+    } else if (!isLoading && user && !user.tenantId && route.path !== '/onboarding') {
+      navigate('/onboarding', { replace: true })
     }
   }, [isLoading, user, route.path, navigate])
 
-  // Rutas que se renderizan fuera del layout (Login, callback OIDC y accesos)
+  // Rutas que se renderizan fuera del layout (Login, callback OIDC y registro aislado)
   if (route.path === '/login') {
     return <LoginPage />
   }
@@ -83,6 +91,10 @@ export function AppContent() {
 
   if (!user) {
     return null
+  }
+
+  if (route.path === '/onboarding' || !user.tenantId) {
+    return <OnboardingPage />
   }
 
   // Si la ruta no está registrada en la tabla de rutas
@@ -125,6 +137,8 @@ export function AppContent() {
         <MarketingPage />
       ) : route.path === '/settings' ? (
         <SettingsPage />
+      ) : route.path === '/admin' ? (
+        <AdminApprovalsPage />
       ) : (
         <PlaceholderPage
           title={moduleInfo.title}

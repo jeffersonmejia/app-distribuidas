@@ -26,6 +26,18 @@ export const APP_ROUTES: Record<string, RouteDefinition> = {
     label: 'Autenticando',
     requiresLayout: false,
   },
+  onboarding: {
+    path: '/onboarding',
+    title: 'Registro de organización — ERP + CRM',
+    label: 'Registro',
+    requiresLayout: false,
+  },
+  admin: {
+    path: '/admin',
+    title: 'Administración de cuentas — ERP + CRM',
+    label: 'Administración',
+    requiresLayout: true,
+  },
   accounting: {
     path: '/accounting',
     title: 'Contabilidad — ERP + CRM',

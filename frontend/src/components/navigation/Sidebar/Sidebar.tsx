@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
+import { getAuthSession } from '../../../lib/sessionStore'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
 import './Sidebar.css'
@@ -130,7 +131,21 @@ function BrandIcon() {
   )
 }
 
+function AdminShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="m9.2 12.2 1.9 1.9 3.8-4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function Sidebar({ currentPath, footer }: SidebarProps) {
+  const isAdmin = getAuthSession().permissions.includes('tenancy:onboarding:manage')
+  const navItems: NavItemConfig[] = isAdmin
+    ? [...SIDEBAR_NAV_ITEMS, { path: '/admin', label: 'Aprobaciones', icon: AdminShieldIcon }]
+    : SIDEBAR_NAV_ITEMS
+
   return (
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
@@ -139,7 +154,7 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
-          {SIDEBAR_NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = isSidebarItemActive(item.path, currentPath)
             return (
               <Link
