@@ -259,7 +259,7 @@ function LoginPage() {
               disabled={isBusy}
               isLoading={submittingTarget === 'credentials'}
             >
-              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión →'}
+              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
 
             {/* Separador */}
@@ -327,9 +327,12 @@ function LoginPage() {
             </div>
           ) : null}
 
-          {/* Aviso de estado */}
-          <p role="status" aria-live="polite" className="login-notice">
-            {notice || 'Inicia sesión con tu correo o continúa con Google o Microsoft.'}
+          <p
+            role="status"
+            aria-live="polite"
+            className={notice ? 'login-notice' : 'login-notice login-notice--empty'}
+          >
+            {notice}
           </p>
         </div>
 
