@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
 import { getAuthSession } from '../../../lib/sessionStore'
+import { useSession } from '../../../features/identity/hooks'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
 import './Sidebar.css'
@@ -141,9 +142,11 @@ function AdminShieldIcon() {
 }
 
 export function Sidebar({ currentPath, footer }: SidebarProps) {
-  const isAdmin = getAuthSession().permissions.includes('tenancy:onboarding:manage')
+  const { user } = useSession()
+  const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
+  const isAdmin = permissions.includes('tenancy:onboarding:manage')
   const navItems: NavItemConfig[] = isAdmin
-    ? [...SIDEBAR_NAV_ITEMS, { path: '/admin', label: 'Aprobaciones', icon: AdminShieldIcon }]
+    ? [...SIDEBAR_NAV_ITEMS, { path: '/admin', label: 'Administración', icon: AdminShieldIcon }]
     : SIDEBAR_NAV_ITEMS
 
   return (
@@ -151,21 +154,28 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
       <div className="app-sidebar__top">
         <Link to="/" className="app-sidebar__brand" title="ERP + CRM" aria-label="Ir a Panel general">
           <BrandIcon />
+          <span className="app-sidebar__tooltip" aria-hidden="true">
+            Nexo ERP + CRM
+          </span>
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
           {navItems.map((item) => {
             const isActive = isSidebarItemActive(item.path, currentPath)
+            const isAdminItem = item.path === '/admin'
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}`}
+                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}`}
                 title={item.label}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="app-sidebar__icon">{item.icon()}</span>
+                <span className="app-sidebar__tooltip" aria-hidden="true">
+                  {item.label}
+                </span>
               </Link>
             )
           })}

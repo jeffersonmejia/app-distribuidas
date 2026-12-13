@@ -24,6 +24,7 @@
 }
 
 .app-sidebar__brand {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,6 +62,7 @@
 }
 
 .app-sidebar__item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,6 +77,53 @@
     box-shadow var(--transition-fast);
   text-decoration: none;
   outline: none;
+}
+
+.app-sidebar__item--admin {
+  color: var(--brand);
+}
+
+.app-sidebar__tooltip {
+  position: absolute;
+  left: calc(100% + 0.75rem);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1000;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    visibility 140ms ease;
+}
+
+.app-sidebar__tooltip::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 5px solid transparent;
+  border-right-color: #0f172a;
+}
+
+.app-sidebar__item:hover .app-sidebar__tooltip,
+.app-sidebar__item:focus-visible .app-sidebar__tooltip,
+.app-sidebar__brand:hover .app-sidebar__tooltip,
+.app-sidebar__brand:focus-visible .app-sidebar__tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
 }
 
 .app-sidebar__item:hover:not(.app-sidebar__item--active) {
@@ -147,6 +196,10 @@
   }
 
   .app-sidebar__brand {
+    display: none;
+  }
+
+  .app-sidebar__tooltip {
     display: none;
   }
 
