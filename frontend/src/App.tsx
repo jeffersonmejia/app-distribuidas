@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { RouterProvider, useRouter } from './app/router'
-import { AppLayout, PlaceholderPage } from './app/layouts'
+import { AppLayout, ModuleLayout, PlaceholderPage } from './app/layouts'
 import LoginPage from './features/identity/pages/LoginPage'
 import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
 import { CustomersPage } from './features/crm/pages/CustomersPage'
@@ -89,12 +89,14 @@ export function AppContent() {
   if (route.path === '*') {
     return (
       <AppLayout currentPath={pathname}>
-        <Card>
-          <EmptyState
-            title="Página no encontrada"
-            description="La ruta solicitada no existe o no se encuentra disponible."
-          />
-        </Card>
+        <ModuleLayout>
+          <Card>
+            <EmptyState
+              title="Página no encontrada"
+              description="La ruta solicitada no existe o no se encuentra disponible."
+            />
+          </Card>
+        </ModuleLayout>
       </AppLayout>
     )
   }
@@ -126,10 +128,12 @@ export function AppContent() {
       ) : route.path === '/settings' ? (
         <SettingsPage />
       ) : (
-        <PlaceholderPage
-          title={moduleInfo.title}
-          description={moduleInfo.description}
-        />
+        <ModuleLayout>
+          <PlaceholderPage
+            title={moduleInfo.title}
+            description={moduleInfo.description}
+          />
+        </ModuleLayout>
       )}
     </AppLayout>
   )

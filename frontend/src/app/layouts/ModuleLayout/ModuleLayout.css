@@ -4,17 +4,10 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: calc(100dvh - var(--topbar-height));
+  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: var(--surface-page);
-}
-
-.module-layout__tabs {
-  flex-shrink: 0;
-  background: var(--surface-canvas);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 0 var(--space-6);
 }
 
 .module-layout__body {
@@ -34,11 +27,7 @@
 
 @media (max-width: 1023px) {
   .module-layout {
-    height: calc(100dvh - 3.5rem - 4rem);
-  }
-
-  .module-layout__tabs {
-    padding: 0 var(--space-4);
+    height: calc(100dvh - 4rem);
   }
 
   .module-layout__body {

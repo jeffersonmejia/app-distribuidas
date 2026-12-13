@@ -39,6 +39,7 @@ export function DashboardPage({ repositories, initialTab = 'indicadores' }: Dash
     <ModuleLayout
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
+      showGlobalSearch
       tabs={
         <ModuleTabs
           tabs={DASHBOARD_TABS}

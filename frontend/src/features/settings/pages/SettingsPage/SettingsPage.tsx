@@ -62,6 +62,7 @@ export function SettingsPage({ repository, initialTab = 'empresa' }: SettingsPag
     <ModuleLayout
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
+      showGlobalSearch
       bodyClassName="settings-page__layout-body"
       tabs={
         <ModuleTabs
