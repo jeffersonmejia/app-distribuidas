@@ -8,7 +8,7 @@ Scripts aprobados para medir los 3 flujos críticos contra el backend local con 
 
 ## Perfil por defecto (`docs/tasks/QA-004.md`)
 
-- Ramp-up de 1 a 10 VUs (`K6_RAMP=30s`) y sostenimiento en 10 VUs durante 5 minutos (`K6_DURATION=5m`).
+- Ramp-up de 1 a 10 VUs (`ERP_K6_RAMP=30s`) y sostenimiento en 10 VUs durante 5 minutos (`ERP_K6_HOLD=5m`).
 - Variables de entorno requeridas en runtime (nunca versionadas):
   - `BASE_URL` (p. ej. `http://host.docker.internal:8080`)
   - `ACCESS_TOKEN` (JWT efímero emitido por Keycloak local)

@@ -5,8 +5,8 @@ const BASE_URL = (__ENV.BASE_URL || 'http://host.docker.internal:8080').replace(
 const ACCESS_TOKEN = __ENV.ACCESS_TOKEN || '';
 const TENANT_ID = __ENV.TENANT_ID || '';
 const SEARCH_TERM = __ENV.CRM_SEARCH || 'Cliente';
-const RAMP_DURATION = __ENV.K6_RAMP || '30s';
-const HOLD_DURATION = __ENV.K6_DURATION || '5m';
+const RAMP_DURATION = __ENV.ERP_K6_RAMP || '30s';
+const HOLD_DURATION = __ENV.ERP_K6_HOLD || '5m';
 
 export const options = {
   stages: [
