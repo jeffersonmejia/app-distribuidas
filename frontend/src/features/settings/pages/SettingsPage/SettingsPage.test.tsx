@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SettingsPage } from './SettingsPage'
 import { SettingsApiError, SettingsMockRepository, type SettingsRepository } from '../../services'
@@ -92,6 +92,27 @@ describe('SettingsPage — Pestaña Empresa', () => {
     const currencyInput = screen.getByLabelText(/Moneda predeterminada/i)
     expect(currencyInput).toBeDisabled()
     expect(currencyInput).toHaveValue('USD - Dólar estadounidense ($)')
+  })
+
+  it('compacta el logotipo en una fila y distribuye los campos en tres columnas por sección', async () => {
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+
+    const logoTitle = await screen.findByText('Logotipo corporativo')
+    const logoPanel = logoTitle.closest('.org-tab__logo-panel')
+    expect(logoPanel).not.toBeNull()
+
+    const scope = within(logoPanel as HTMLElement)
+    expect(scope.getByRole('button', { name: 'Cambiar logotipo' })).toBeInTheDocument()
+    expect(scope.getByText(/Especificación: PNG o SVG hasta 2 MB/i)).toBeInTheDocument()
+    expect(logoPanel?.querySelector('.org-tab__logo-box')).not.toBeNull()
+
+    const identity = screen.getByRole('region', { name: 'Identidad' })
+    const contact = screen.getByRole('region', { name: 'Contacto' })
+
+    expect(within(identity).getAllByRole('textbox')).toHaveLength(3)
+    expect(within(contact).getAllByRole('textbox')).toHaveLength(3)
+    expect(identity.querySelector('.org-tab__grid--identity')).not.toBeNull()
+    expect(contact.querySelector('.org-tab__grid--contact')).not.toBeNull()
   })
 
   it('soporta navegación por teclado en el tablist (flechas, Home y End)', async () => {

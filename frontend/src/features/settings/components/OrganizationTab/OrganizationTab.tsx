@@ -377,9 +377,11 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                 </div>
 
                 <div className="org-tab__logo-text">
-                  <h4 className="org-tab__logo-title">Logotipo corporativo</h4>
-                  <p className="org-tab__logo-desc">
-                    Se mostrará en facturas emitidas, proformas, cotizaciones y portales de clientes.
+                  <p className="org-tab__logo-line">
+                    <span className="org-tab__logo-title">Logotipo corporativo</span>
+                    <span className="org-tab__logo-desc">
+                      Se mostrará en facturas emitidas, proformas, cotizaciones y portales de clientes.
+                    </span>
                   </p>
                   <p className="org-tab__logo-spec">
                     Especificación: PNG o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
@@ -537,10 +539,32 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
               </IconField>
 
               <IconField
+                id={`${baseId}-taxEmail`}
+                label="Correo tributario"
+                required
+                meta="Para recepción de comprobantes electrónicos"
+                error={fieldErrors.taxEmail}
+                icon={
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.75" />
+                    <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                  </svg>
+                }
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    type="email"
+                    value={form.taxEmail}
+                    onChange={(e) => handleFieldChange('taxEmail', e.target.value)}
+                  />
+                )}
+              </IconField>
+
+              <IconField
                 id={`${baseId}-fiscalAddress`}
                 label="Dirección fiscal principal"
                 required
-                fullWidth
                 error={fieldErrors.fiscalAddress}
                 icon={
                   <svg viewBox="0 0 24 24" fill="none">
@@ -559,30 +583,6 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                     type="text"
                     value={form.fiscalAddress}
                     onChange={(e) => handleFieldChange('fiscalAddress', e.target.value)}
-                  />
-                )}
-              </IconField>
-
-              <IconField
-                id={`${baseId}-taxEmail`}
-                label="Correo tributario"
-                required
-                fullWidth
-                meta="Para recepción de comprobantes electrónicos"
-                error={fieldErrors.taxEmail}
-                icon={
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.75" />
-                    <path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
-                  </svg>
-                }
-              >
-                {(props) => (
-                  <input
-                    {...props}
-                    type="email"
-                    value={form.taxEmail}
-                    onChange={(e) => handleFieldChange('taxEmail', e.target.value)}
                   />
                 )}
               </IconField>
