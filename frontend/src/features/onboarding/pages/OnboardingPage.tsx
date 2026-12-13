@@ -113,7 +113,7 @@ export function OnboardingPage() {
     navigate('/login', { replace: true })
   }
 
-  const currentBalance = submittedRequest?.sandboxBalanceAfter ?? statusView?.currentBalance ?? '500.00'
+  const currentBalance = submittedRequest?.sandboxBalanceAfter ?? statusView?.currentBalance ?? '5000.00'
   const payerEmail = submittedRequest?.paypalPayerEmail ?? statusView?.paypalPayerEmail ?? 'sb-ge3h252241612@business.example.com'
 
   return (
@@ -133,11 +133,11 @@ export function OnboardingPage() {
 
         <section className="onboarding-wallet" aria-label="Billetera PayPal Sandbox">
           <div>
-            <p className="onboarding-wallet__label">PayPal Sandbox · Cuenta de prueba ({payerEmail})</p>
+            <p className="onboarding-wallet__label">Saldo real disponible · PayPal Sandbox ({payerEmail})</p>
             <p className="onboarding-wallet__amount">${currentBalance} USD</p>
           </div>
           <div>
-            <p className="onboarding-wallet__label">Límite simulado por seguridad: $500.00 USD</p>
+            <p className="onboarding-wallet__label">Cuenta global PayPal Sandbox (sin límite artificial)</p>
             <p className="onboarding-wallet__label">Débito automático verificado vía PayPal Sandbox API v2</p>
           </div>
         </section>

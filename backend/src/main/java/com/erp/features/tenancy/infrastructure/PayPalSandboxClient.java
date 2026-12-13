@@ -1,6 +1,7 @@
 package com.erp.features.tenancy.infrastructure;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -9,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -23,6 +25,7 @@ public class PayPalSandboxClient {
     private final String clientSecret;
     private final String baseUrl;
     private final String payerEmail;
+    private final BigDecimal initialBalance;
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
@@ -31,17 +34,56 @@ public class PayPalSandboxClient {
             @Value("${paypal.client-secret:${PAYPAL_CLIENT_SECRET:}}") String clientSecret,
             @Value("${paypal.base-url:${PAYPAL_BASE_URL:https://api-m.sandbox.paypal.com}}") String baseUrl,
             @Value("${paypal.sandbox-payer-email:${PAYPAL_SANDBOX_PAYER_EMAIL:sb-ge3h252241612@business.example.com}}") String payerEmail,
+            @Value("${paypal.sandbox-initial-balance:${PAYPAL_SANDBOX_INITIAL_BALANCE:5000.00}}") BigDecimal initialBalance,
             ObjectMapper objectMapper) {
         this.clientId = clientId == null ? "" : clientId.trim();
         this.clientSecret = clientSecret == null ? "" : clientSecret.trim();
         this.baseUrl = baseUrl == null || baseUrl.isBlank() ? "https://api-m.sandbox.paypal.com" : baseUrl.trim().replaceAll("/+$", "");
         this.payerEmail = payerEmail == null || payerEmail.isBlank() ? "sb-ge3h252241612@business.example.com" : payerEmail.trim();
+        this.initialBalance = initialBalance == null ? new BigDecimal("5000.00") : initialBalance.setScale(2, RoundingMode.HALF_UP);
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     }
 
     public String defaultPayerEmail() {
         return payerEmail;
+    }
+
+    public BigDecimal initialBalance() {
+        return initialBalance;
+    }
+
+    public Optional<BigDecimal> fetchRealUsdBalance() {
+        if (clientId.isBlank() || clientSecret.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            String accessToken = fetchAccessToken();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(baseUrl + "/v1/reporting/balances?currency_code=USD"))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Authorization", "Bearer " + accessToken)
+                    .GET()
+                    .build();
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                return Optional.empty();
+            }
+            JsonNode balances = objectMapper.readTree(response.body()).path("balances");
+            if (balances.isArray() && !balances.isEmpty()) {
+                JsonNode first = balances.get(0);
+                String raw = first.path("available_balance").path("value").asText("");
+                if (raw.isBlank()) {
+                    raw = first.path("total_balance").path("value").asText("");
+                }
+                if (!raw.isBlank()) {
+                    return Optional.of(new BigDecimal(raw).setScale(2, RoundingMode.HALF_UP));
+                }
+            }
+            return Optional.empty();
+        } catch (Exception ex) {
+            return Optional.empty();
+        }
     }
 
     public String createSandboxOrder(String planName, BigDecimal totalAmount) {

@@ -28,8 +28,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 //SOLID: SRP — GESTIONA REGISTRO DE CUENTAS CON PAYPAL SANDBOX Y APROBACIÓN ADMINISTRATIVA ACID.
 @Service
 public class OnboardingService {
-    private static final BigDecimal SIMULATED_SANDBOX_BALANCE = new BigDecimal("500.00");
-
     private final AuthenticatedActor authenticatedActor;
     private final TenantAccess tenantAccess;
     private final OnboardingRequestRepository requests;
@@ -85,12 +83,10 @@ public class OnboardingService {
             return requests.findTopByActorIdOrderByCreatedAtDesc(actorId).map(OnboardingService::toView);
         });
         OnboardingRequestView view = latest == null ? null : latest.orElse(null);
-        BigDecimal balance = view == null
-                ? SIMULATED_SANDBOX_BALANCE
-                : new BigDecimal(view.sandboxBalanceAfter());
+        BigDecimal availableBalance = resolveCurrentSandboxBalance(actorId);
         return new MyOnboardingView(
-                SIMULATED_SANDBOX_BALANCE.toPlainString(),
-                balance.toPlainString(),
+                payPalClient.initialBalance().toPlainString(),
+                availableBalance.toPlainString(),
                 payPalClient.defaultPayerEmail(),
                 view);
     }
@@ -100,9 +96,10 @@ public class OnboardingService {
         UUID actorId = authenticatedActor.actorId().value();
         OnboardingPlan plan = input.planCode();
         BigDecimal total = plan.totalAmount();
-        BigDecimal balanceAfter = SIMULATED_SANDBOX_BALANCE.subtract(total).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal balanceBefore = resolveCurrentSandboxBalance(actorId);
+        BigDecimal balanceAfter = balanceBefore.subtract(total).setScale(2, RoundingMode.HALF_UP);
         if (balanceAfter.signum() < 0) {
-            throw new IllegalArgumentException("Saldo simulado insuficiente en PayPal Sandbox.");
+            throw new IllegalArgumentException("Saldo insuficiente en la cuenta PayPal Sandbox.");
         }
 
         String paypalOrderId = payPalClient.createSandboxOrder(plan.displayName(), total);
@@ -126,13 +123,28 @@ public class OnboardingService {
                     city,
                     input.address().trim(),
                     plan,
-                    SIMULATED_SANDBOX_BALANCE,
+                    balanceBefore,
                     balanceAfter,
                     paypalOrderId,
                     payPalClient.defaultPayerEmail(),
                     invoiceNumber);
             return toView(requests.save(entity));
         });
+    }
+
+    private BigDecimal resolveCurrentSandboxBalance(UUID actorId) {
+        Optional<BigDecimal> liveBalance = payPalClient.fetchRealUsdBalance();
+        if (liveBalance.isPresent()) {
+            return liveBalance.get();
+        }
+        BigDecimal debited = selfReadOnlyTransaction.execute(status -> {
+            postgresContext.setActor(actorId.toString());
+            postgresContext.setActorDiscovery(true);
+            BigDecimal sum = requests.sumDebitedByPayerEmail(payPalClient.defaultPayerEmail());
+            return sum == null ? BigDecimal.ZERO : sum;
+        });
+        BigDecimal safeDebited = debited == null ? BigDecimal.ZERO : debited;
+        return payPalClient.initialBalance().subtract(safeDebited).setScale(2, RoundingMode.HALF_UP);
     }
 
     public List<OnboardingRequestView> listAllForAdmin(TenantId adminTenant) {
