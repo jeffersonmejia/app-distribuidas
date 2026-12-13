@@ -425,9 +425,9 @@ export function DemoTourOverlay() {
 
   return (
     <>
-      {/* Launcher visible antes de iniciar: switch global, switches iOS Ejecutivo/Técnico, duración e iniciar */}
+      {/* Isla Dinámica (Dynamic Island): cápsula compacta que se expande suavemente al hacer hover */}
       {!isRunning ? (
-        <div className="demo-tour-launcher" role="region" aria-label="Control de modo tour">
+        <div className="demo-tour-island" role="region" aria-label="Control de modo tour">
           <button
             type="button"
             className={`demo-tour-toggle${tourEnabled ? ' demo-tour-toggle--on' : ''}`}
@@ -439,7 +439,7 @@ export function DemoTourOverlay() {
           </button>
 
           {tourEnabled ? (
-            <>
+            <div className="demo-tour-island__drawer">
               <div className="demo-tour-switches" role="group" aria-label="Temas del tour">
                 <button
                   type="button"
@@ -487,7 +487,7 @@ export function DemoTourOverlay() {
                 </span>
                 <span>Iniciar tour</span>
               </button>
-            </>
+            </div>
           ) : null}
         </div>
       ) : null}

@@ -1,30 +1,24 @@
 .page-header {
   position: relative;
   width: 100%;
-  border-radius: 1.75rem;
-  background: linear-gradient(
-    135deg,
-    rgba(0, 114, 255, 0.82) 0%,
-    rgba(56, 152, 255, 0.72) 52%,
-    rgba(114, 128, 255, 0.78) 100%
-  );
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  padding: 1.75rem 2rem;
+  border-radius: 1.625rem;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(36px) saturate(185%);
+  -webkit-backdrop-filter: blur(36px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  padding: 1.5rem 1.85rem;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
-    0 8px 24px rgba(10, 48, 120, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 4px 20px rgba(0, 0, 0, 0.025);
   overflow: hidden;
-  color: #ffffff;
-  animation: ios-header-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  color: #1d1d1f;
+  animation: ios-header-enter 440ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes ios-header-enter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(8px) scale(0.992);
   }
   to {
     opacity: 1;
@@ -32,27 +26,28 @@
   }
 }
 
-/* Ambient glow circles */
+/* Ambient pastel glass sheen */
 .page-header__glow {
   position: absolute;
   border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
-  filter: blur(48px);
+  background: rgba(0, 122, 255, 0.09);
+  filter: blur(56px);
   pointer-events: none;
 }
 
 .page-header__glow--top-right {
-  top: -4rem;
+  top: -5rem;
   right: -3rem;
-  width: 20rem;
-  height: 20rem;
+  width: 18rem;
+  height: 18rem;
 }
 
 .page-header__glow--bottom-left {
-  bottom: -4rem;
+  bottom: -5rem;
   left: -2rem;
-  width: 16rem;
-  height: 16rem;
+  width: 15rem;
+  height: 15rem;
+  background: rgba(175, 82, 222, 0.07);
 }
 
 .page-header__inner {
@@ -87,34 +82,33 @@
 .page-header__badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem var(--space-3);
+  padding: 0.2rem 0.65rem;
   border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 122, 255, 0.1);
+  border: 1px solid rgba(0, 122, 255, 0.14);
   font-family: var(--font-sans);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--text-on-brand);
+  color: #007aff;
 }
 
 .page-header__title {
   margin: 0;
-  color: var(--text-on-brand);
+  color: #1d1d1f;
   font-family: var(--font-sans);
-  font-size: var(--font-size-3xl); /* 28px */
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .page-header__description {
   margin: 0;
-  color: var(--text-on-brand);
-  opacity: 0.9;
+  color: #6e6e73;
   font-family: var(--font-sans);
-  font-size: var(--font-size-md); /* 15px */
+  font-size: var(--font-size-md);
   line-height: 1.45;
 }
 
