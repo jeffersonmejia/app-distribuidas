@@ -145,21 +145,6 @@ function LoginPage() {
         <div className="login-perspective" aria-hidden="true">
           <LoginPreviewCard />
         </div>
-
-        <div className="login-brand-pill" aria-hidden="true">
-          {/* SF Symbols iOS 27: checkmark.shield.fill */}
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 2.5 4.5 5.6v5.9c0 4.95 3.2 9.25 7.5 10.5 4.3-1.25 7.5-5.55 7.5-10.5V5.6L12 2.5Z"
-              fill="rgba(255,255,255,0.22)"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinejoin="round"
-            />
-            <path d="m9 12.2 2.1 2.1 4.2-4.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>Plataforma empresarial unificada</span>
-        </div>
       </section>
 
       {/* ── TARJETA DERECHA: Formulario Liquid Glass ── */}

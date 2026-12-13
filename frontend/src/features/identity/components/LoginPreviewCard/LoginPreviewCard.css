@@ -1,33 +1,136 @@
-/* SOLID: SRP - ESTILOS DE LA TARJETA DECORATIVA DE VISTA PREVIA DEL LOGIN. */
+/* SOLID: SRP — MOCKUP DE MACBOOK PRO Y PANEL EJECUTIVO CON DIAGRAMA DE BARRAS. */
+.mac-mockup {
+  width: 90%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: auto;
+}
+
+.login-perspective:hover .mac-mockup {
+  transform: translateY(-4px);
+}
+
+.mac-mockup__lid {
+  position: relative;
+  width: 100%;
+  padding: 10px 10px 8px;
+  border-radius: 1.25rem 1.25rem 0.35rem 0.35rem;
+  background: #1c1c1e;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+}
+
+.mac-mockup__notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5rem;
+  height: 0.65rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: #1c1c1e;
+  z-index: 4;
+}
+
+.mac-mockup__base {
+  position: relative;
+  width: 108%;
+  height: 0.75rem;
+  border-radius: 0.15rem 0.15rem 0.75rem 0.75rem;
+  background: #e5e5ea;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.mac-mockup__lip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4.5rem;
+  height: 0.25rem;
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: #c7c7cc;
+}
+
 .login-preview {
   --preview-dot-red: #ff5f57;
   --preview-dot-amber: #febc2e;
   --preview-dot-green: #28c840;
-  width: 86%;
-  max-width: 86%;
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border-radius: 1.65rem;
-  padding: var(--space-5);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
-    0 12px 32px rgba(10, 48, 120, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  transform: rotateY(-10deg);
-  transform-origin: center;
-  transform-style: preserve-3d;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease;
-  pointer-events: auto;
+  gap: 0.65rem;
 }
 
-.login-perspective:hover .login-preview {
-  transform: rotateY(-4deg) translateY(-4px);
-  background: rgba(255, 255, 255, 0.84);
+.login-preview__chart {
+  background: #f5f5f7;
+  border-radius: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.login-preview__chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  margin-bottom: 0.45rem;
+}
+
+.login-preview__chart-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #007aff;
+}
+
+.login-preview__bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+  align-items: end;
+  height: 4.75rem;
+}
+
+.login-preview__bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+}
+
+.login-preview__bar-track {
+  flex: 1;
+  width: 100%;
+  max-width: 1.5rem;
+  border-radius: 0.4rem;
+  background: rgba(0, 122, 255, 0.1);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.login-preview__bar-fill {
+  width: 100%;
+  border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
+  background: rgba(0, 122, 255, 0.55);
+}
+
+.login-preview__bar-fill--active {
+  background: #007aff;
+}
+
+.login-preview__bar-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #6e6e73;
 }
 
 .login-preview__bar {
