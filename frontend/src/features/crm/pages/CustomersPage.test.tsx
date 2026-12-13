@@ -129,17 +129,27 @@ describe('CustomersPage', () => {
   })
 
   it('el filtro de pestañas de estado llama a list con el status seleccionado', async () => {
+    const user = userEvent.setup()
     const list = vi.fn().mockResolvedValue(makePage([]))
     const repo = makeRepo({ list })
     render(<CustomersPage repository={repo} />)
     await waitFor(() => expect(list).toHaveBeenCalledOnce())
 
-    // En lugar de select nativo, ahora se usan las pestañas de estado tipo píldora
-    await userEvent.click(screen.getByRole('tab', { name: /^activos/i }))
-    await waitFor(() => expect(list).toHaveBeenCalledWith(
+    // Pestañas superiores en ModuleTabs: Todos, Activos, Inactivos
+    await user.click(screen.getByRole('tab', { name: /^activos/i }))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: 'ACTIVE' }),
       0,
     ))
+
+    await user.click(screen.getByRole('tab', { name: /^inactivos/i }))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: 'INACTIVE' }),
+      0,
+    ))
+
+    await user.click(screen.getByRole('tab', { name: /^todos/i }))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({}, 0))
   })
 
   it('abre el drawer al hacer clic en "Nuevo cliente"', async () => {
@@ -440,5 +450,76 @@ describe('CustomersPage', () => {
     expect(within(dialog).getByText('Detalle Ejemplo Persona')).toBeInTheDocument()
     expect(within(dialog).getByText('1799887766')).toBeInTheDocument()
     expect(within(dialog).getByText('detalle@ficcion.test')).toBeInTheDocument()
+  })
+
+  it('renderiza encabezado compacto, pestañas superiores con conteos y panel vinculado', async () => {
+    const repo = makeRepo({
+      list: vi.fn().mockResolvedValue(makePage([makeView({}, 1)], false)),
+      getMetrics: vi.fn().mockResolvedValue({
+        totalClientes: 12,
+        activos: 9,
+        inactivos: 3,
+        nuevosEsteMes: 2,
+      }),
+    })
+
+    render(<CustomersPage repository={repo} />)
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Clientes' })).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: /buscar por nombre, cédula o correo/i })).toBeInTheDocument()
+    const exportBtn = screen.getByRole('button', { name: 'Exportar' })
+    expect(exportBtn).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Nuevo cliente' })).toBeInTheDocument()
+
+    const tablist = screen.getByRole('tablist', { name: 'Filtro de clientes por estado' })
+    expect(tablist).toBeInTheDocument()
+
+    const tabTodos = await screen.findByRole('tab', { name: /Todos\s*12/i })
+    const tabActivos = screen.getByRole('tab', { name: /Activos\s*9/i })
+    const tabInactivos = screen.getByRole('tab', { name: /Inactivos\s*3/i })
+
+    expect(tabTodos).toHaveAttribute('aria-selected', 'true')
+    expect(tabActivos).toHaveAttribute('aria-selected', 'false')
+    expect(tabInactivos).toHaveAttribute('aria-selected', 'false')
+
+    const panel = screen.getByRole('tabpanel')
+    expect(panel).toHaveAttribute('aria-labelledby', tabTodos.id)
+    expect(tabTodos).toHaveAttribute('aria-controls', panel.id)
+  })
+
+  it('soporta navegación por teclado en las pestañas de estado y limita el paginador a 5 botones', async () => {
+    const user = userEvent.setup()
+    const list = vi.fn().mockResolvedValue(
+      makePage([1, 2, 3, 4, 5].map((i) => makeView({}, i)), true, 0),
+    )
+    const repo = makeRepo({ list })
+
+    render(<CustomersPage repository={repo} />)
+    await screen.findAllByRole('row')
+
+    const tabTodos = screen.getByRole('tab', { name: /^todos/i })
+    const tabActivos = screen.getByRole('tab', { name: /^activos/i })
+    const tabInactivos = screen.getByRole('tab', { name: /^inactivos/i })
+
+    tabTodos.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(tabActivos).toHaveFocus()
+    expect(tabActivos).toHaveAttribute('aria-selected', 'true')
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ status: 'ACTIVE' }, 0))
+
+    await user.keyboard('{End}')
+    expect(tabInactivos).toHaveFocus()
+    expect(tabInactivos).toHaveAttribute('aria-selected', 'true')
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ status: 'INACTIVE' }, 0))
+
+    await user.keyboard('{Home}')
+    expect(tabTodos).toHaveFocus()
+    expect(tabTodos).toHaveAttribute('aria-selected', 'true')
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({}, 0))
+
+    const pageButtons = screen.getAllByRole('button', { name: /Ir a página \d+/i })
+    expect(pageButtons.length).toBeLessThanOrEqual(5)
+    await user.click(screen.getByRole('button', { name: 'Ir a página 2' }))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({}, 1))
   })
 })
