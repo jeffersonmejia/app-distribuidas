@@ -1,0 +1,47 @@
+/* SOLID: SRP — ESTILOS DEL LAYOUT DE MÓDULO PARA OCUPAR EL ALTO RESTANTE SIN SCROLL DE PÁGINA. */
+
+.module-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - var(--topbar-height));
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-page);
+}
+
+.module-layout__tabs {
+  flex-shrink: 0;
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 var(--space-6);
+}
+
+.module-layout__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.module-layout__body:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+  .module-layout {
+    height: calc(100dvh - 3.5rem - 4rem);
+  }
+
+  .module-layout__tabs {
+    padding: 0 var(--space-4);
+  }
+
+  .module-layout__body {
+    padding: var(--space-4);
+  }
+}

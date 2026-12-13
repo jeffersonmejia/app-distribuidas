@@ -44,10 +44,13 @@ export function TopBar({ organizationRuc }: TopBarProps) {
 
   return (
     <header className="app-topbar" aria-label="Barra superior">
-      <div
-        className="app-topbar__search"
+      <button
+        type="button"
+        className="app-topbar__search-btn"
+        disabled
         aria-disabled="true"
         title="Próximamente"
+        aria-label="Buscar en el sistema"
       >
         <svg className="app-topbar__search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
@@ -57,20 +60,7 @@ export function TopBar({ organizationRuc }: TopBarProps) {
             strokeLinecap="round"
           />
         </svg>
-        <input
-          className="app-topbar__search-input"
-          type="search"
-          placeholder="Buscar clientes, facturas, transacciones…"
-          disabled
-          aria-disabled="true"
-          aria-label="Buscar clientes, facturas, transacciones"
-          aria-describedby="topbar-search-description"
-          tabIndex={-1}
-        />
-        <span id="topbar-search-description" className="app-topbar__sr-only">
-          Próximamente
-        </span>
-      </div>
+      </button>
 
       <div className="app-topbar__meta">
         <div className="app-topbar__org" aria-label={`Organización actual: ${organizationName}`}>

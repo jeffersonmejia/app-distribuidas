@@ -50,3 +50,17 @@
     padding: calc(3.5rem + var(--space-4)) var(--space-4) calc(4rem + var(--space-6));
   }
 }
+
+.app-layout__content:has(> .module-layout) {
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: var(--topbar-height) 0 0 var(--sidebar-width);
+  gap: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) {
+  .app-layout__content:has(> .module-layout) {
+    padding: 3.5rem 0 4rem 0;
+  }
+}

@@ -60,10 +60,10 @@ describe('AppLayout and PlaceholderPage', () => {
     )
 
     expect(screen.getByRole('banner', { name: 'Barra superior' })).toBeInTheDocument()
-    const search = screen.getByLabelText(/Buscar clientes, facturas, transacciones/i)
-    expect(search).toBeDisabled()
-    expect(search).toHaveAttribute('aria-disabled', 'true')
-    expect(search).toHaveAccessibleDescription('Próximamente')
+    const searchButton = screen.getByRole('button', { name: /Buscar en el sistema/i })
+    expect(searchButton).toBeDisabled()
+    expect(searchButton).toHaveAttribute('aria-disabled', 'true')
+    expect(searchButton).toHaveAttribute('title', 'Próximamente')
 
     const status = screen.getByRole('status', { name: /Estado de conexión/i })
     expect(status).toHaveTextContent('Online')
