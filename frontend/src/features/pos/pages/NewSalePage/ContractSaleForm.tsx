@@ -14,8 +14,6 @@ import './NewSalePage.css'
 interface LineDraft {
   product: Product
   quantity: string
-  unitPrice: string
-  taxAmount: string
 }
 
 interface ContractSaleFormProps {
@@ -60,32 +58,29 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
 
   const selected = useMemo(() => products.find((product) => product.id === selectedId), [products, selectedId])
 
-  //SOLID: SRP — AGREGA EL PRODUCTO CON SU UNIDAD DE CATÁLOGO Y PRECIO EDITABLE.
+  //SOLID: SRP — AGREGA EL PRODUCTO CON SU UNIDAD DE CATÁLOGO; PRECIO E IVA SE CALCULAN EN SERVIDOR.
   function addLine() {
     if (!selected || lines.some((line) => line.product.id === selected.id)) return
     setLines((current) => [...current, {
       product: selected,
       quantity: '1',
-      unitPrice: (selected.sellingPriceCents / 100).toFixed(2),
-      taxAmount: '',
     }])
     setSelectedId('')
     setError(null)
   }
 
-  //SOLID: SRP — MODIFICA UN CAMPO DE UNA LÍNEA SIN CAMBIAR LAS DEMÁS.
-  function updateLine(productId: string, field: 'quantity' | 'unitPrice' | 'taxAmount', value: string) {
-    setLines((current) => current.map((line) => line.product.id === productId ? { ...line, [field]: value } : line))
+  //SOLID: SRP — MODIFICA LA CANTIDAD DE UNA LÍNEA SIN CAMBIAR LAS DEMÁS.
+  function updateQuantity(productId: string, value: string) {
+    setLines((current) => current.map((line) => line.product.id === productId ? { ...line, quantity: value } : line))
   }
 
-  //SOLID: SRP — ENVÍA UN UUID ESTABLE Y LOS IMPORTES DECIMALES QUE POS PERSISTE.
+  //SOLID: SRP — ENVÍA UN UUID ESTABLE Y SOLO PRODUCTO, UNIDAD Y CANTIDAD AL BACKEND (SEC-001-H2).
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     if (lines.length === 0) { setError('Agrega al menos un producto.'); return }
-    if (lines.some((line) => !validDecimal(line.quantity, true)
-      || !validDecimal(line.unitPrice, false) || !validDecimal(line.taxAmount, false))) {
-      setError('Ingresa cantidades positivas y precio e impuesto con máximo dos decimales por línea.')
+    if (lines.some((line) => !validDecimal(line.quantity, true))) {
+      setError('Ingresa cantidades positivas con máximo dos decimales por línea.')
       return
     }
     if (!posRepository.createFromContract) { setError('El repositorio actual no implementa el contrato POS-002.'); return }
@@ -99,8 +94,6 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
         productId: line.product.id,
         unit: line.product.unit,
         quantity: line.quantity,
-        unitPrice: line.unitPrice,
-        taxAmount: line.taxAmount,
       })),
     }
     try {
@@ -160,11 +153,10 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
           <fieldset key={line.product.id}>
             <legend>{line.product.name} · {line.product.unit}</legend>
             <Input id={`contract-quantity-${line.product.id}`} label="Cantidad" type="number" min="0" step="any"
-              value={line.quantity} onChange={(event) => updateLine(line.product.id, 'quantity', event.target.value)} required />
-            <Input id={`contract-price-${line.product.id}`} label="Precio unitario (USD)" type="number" min="0" step="0.01"
-              value={line.unitPrice} onChange={(event) => updateLine(line.product.id, 'unitPrice', event.target.value)} required />
-            <Input id={`contract-tax-${line.product.id}`} label="Impuesto por línea (USD)" type="number" min="0" step="0.01"
-              value={line.taxAmount} onChange={(event) => updateLine(line.product.id, 'taxAmount', event.target.value)} required />
+              value={line.quantity} onChange={(event) => updateQuantity(line.product.id, event.target.value)} required />
+            <p>
+              Precio catálogo: ${(line.product.sellingPriceCents / 100).toFixed(2)} USD (IVA 15% calculado en servidor)
+            </p>
             <Button type="button" variant="secondary" onClick={() => setLines((current) => current.filter((item) => item.product.id !== line.product.id))}>Quitar</Button>
           </fieldset>
         ))}

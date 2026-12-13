@@ -48,8 +48,6 @@ export interface ContractSaleLineInput {
   productId: string
   unit: string
   quantity: string
-  unitPrice: string
-  taxAmount: string
 }
 
 export interface ContractSaleInput {
@@ -61,7 +59,7 @@ export interface ContractSaleView {
   saleId: string
   movementId: string
   createdAt: string
-  lines: Array<ContractSaleLineInput & { netAmount: string }>
+  lines: Array<ContractSaleLineInput & { unitPrice: string; taxAmount: string; netAmount: string }>
 }
 
 export interface CreateSaleLineInput {

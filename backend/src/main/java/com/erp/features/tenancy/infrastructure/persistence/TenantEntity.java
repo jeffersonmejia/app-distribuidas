@@ -36,6 +36,8 @@ public class TenantEntity {
 
     protected TenantEntity() { }
 
+    public UUID getId() { return id; }
+
     public TenantStatus getStatus() { return status; }
 
     public void setStatus(TenantStatus status, UUID actorId) {
