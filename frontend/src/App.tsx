@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { RouterProvider, useRouter } from './app/router'
 import { AppLayout, PlaceholderPage } from './app/layouts'
 import LoginPage from './features/identity/pages/LoginPage'
+import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
 import { CustomersPage } from './features/crm/pages/CustomersPage'
 import { InventoryPage } from './features/inventory/pages/InventoryPage'
 import { PosPage } from './features/pos/pages/PosPage'
@@ -62,14 +63,18 @@ export function AppContent() {
   const { user, isLoading } = useSession()
 
   useEffect(() => {
-    if (!isLoading && !user && route.path !== '/login') {
+    if (!isLoading && !user && route.path !== '/login' && route.path !== '/auth/callback') {
       navigate('/login', { replace: true })
     }
   }, [isLoading, user, route.path, navigate])
 
-  // Rutas que se renderizan fuera del layout (Login y accesos)
+  // Rutas que se renderizan fuera del layout (Login, callback OIDC y accesos)
   if (route.path === '/login') {
     return <LoginPage />
+  }
+
+  if (route.path === '/auth/callback') {
+    return <AuthCallbackPage />
   }
 
   if (isLoading) {

@@ -1,6 +1,6 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DEL CATÁLOGO Y SUS EXISTENCIAS.
 
-import { getApiConfig } from '../../crm/config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import type { InventoryMetrics, Product, ProductInput, ProductPage, ProductFilters, StockConsumptionResult } from '../types/product'
 import { InventoryApiError, type InventoryRepository } from './inventoryRepository'
 
@@ -27,16 +27,6 @@ interface PageDto<T> {
   page: number
   size: number
   hasNext: boolean
-}
-
-//SOLID: SRP — CREA HEADERS DE SESIÓN Y SELECTOR TENANT PARA EL BACKEND.
-function headers(): Record<string, string> {
-  const config = getApiConfig()
-  return {
-    'Content-Type': 'application/json',
-    ...(config.accessToken ? { Authorization: `Bearer ${config.accessToken}` } : {}),
-    ...(config.tenantId ? { 'X-Tenant-ID': config.tenantId } : {}),
-  }
 }
 
 //SOLID: SRP — CONVIERTE EL IMPORTE EN USD A CENTAVOS PARA EL MODELO ACTUAL DE UI.
@@ -80,9 +70,8 @@ async function apiError(response: Response): Promise<InventoryApiError> {
 
 //SOLID: SRP — EJECUTA REQUESTS HTTP Y CENTRALIZA ERRORES DE TRANSPORTE.
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const config = getApiConfig()
   let response: Response
-  try { response = await fetch(`${config.baseUrl}${url}`, { ...init, headers: { ...headers(), ...init?.headers } }) }
+  try { response = await apiFetch(url, init) }
   catch { throw new InventoryApiError('No se pudo conectar con Inventory.', 'service_unavailable') }
   if (!response.ok) throw await apiError(response)
   if (response.status === 204) return undefined as T

@@ -21,5 +21,6 @@ export interface SessionRepository {
   getCurrentTenant(): Promise<Tenant | null>
   signIn?(email?: string): Promise<SessionUser>
   signInWithProvider?(provider: AuthProvider): Promise<SessionUser>
+  completeOidcLogin?(search: string): Promise<SessionUser>
   signOut(): Promise<void>
 }

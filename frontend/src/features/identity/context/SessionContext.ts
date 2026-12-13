@@ -8,6 +8,7 @@ export interface SessionContextValue {
   isLoading: boolean
   signIn: (email?: string) => Promise<void>
   signInWithProvider: (provider: AuthProvider) => Promise<void>
+  completeOidcCallback: (search: string) => Promise<void>
   signOut: () => Promise<void>
 }
 

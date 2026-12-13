@@ -20,6 +20,12 @@ export const APP_ROUTES: Record<string, RouteDefinition> = {
     label: 'Iniciar sesión',
     requiresLayout: false,
   },
+  authCallback: {
+    path: '/auth/callback',
+    title: 'Autenticando — ERP + CRM',
+    label: 'Autenticando',
+    requiresLayout: false,
+  },
   accounting: {
     path: '/accounting',
     title: 'Contabilidad — ERP + CRM',
