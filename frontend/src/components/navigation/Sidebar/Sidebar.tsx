@@ -146,7 +146,11 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
   const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
   const isAdmin = permissions.includes('tenancy:onboarding:manage')
   const navItems: NavItemConfig[] = isAdmin
-    ? [...SIDEBAR_NAV_ITEMS, { path: '/admin', label: 'Administración', icon: AdminShieldIcon }]
+    ? [
+        SIDEBAR_NAV_ITEMS[0],
+        { path: '/admin', label: 'Administración', icon: AdminShieldIcon },
+        ...SIDEBAR_NAV_ITEMS.slice(1),
+      ]
     : SIDEBAR_NAV_ITEMS
 
   return (
