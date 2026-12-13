@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { SessionContext, type SessionContextValue } from './SessionContext'
-import { getSessionRepository, type SessionRepository } from '../services'
+import { getSessionRepository, type AuthProvider, type SessionRepository } from '../services'
 import type { SessionUser, Tenant } from '../types/session'
 
 export interface SessionProviderProps {
@@ -53,6 +53,24 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     [repo],
   )
 
+  const handleSignInWithProvider = useCallback(
+    async (provider: AuthProvider) => {
+      if (repo.signInWithProvider) {
+        const signedInUser = await repo.signInWithProvider(provider)
+        setUser(signedInUser)
+      } else if (repo.signIn) {
+        const signedInUser = await repo.signIn()
+        setUser(signedInUser)
+      } else {
+        const signedInUser = await repo.getCurrentUser()
+        setUser(signedInUser)
+      }
+      const currentTenant = await repo.getCurrentTenant()
+      setTenant(currentTenant)
+    },
+    [repo],
+  )
+
   const handleSignOut = useCallback(async () => {
     await repo.signOut()
     setUser(null)
@@ -64,6 +82,7 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     tenant,
     isLoading,
     signIn: handleSignIn,
+    signInWithProvider: handleSignInWithProvider,
     signOut: handleSignOut,
   }
 

@@ -1,7 +1,7 @@
-// SOLID: SRP — REPOSITORIO EN MEMORIA PARA LA GESTIÓN DE SESIÓN SIMULADA CON TENANT RESUELTO DESDE EL USUARIO.
+// SOLID: SRP - REPOSITORIO EN MEMORIA PARA LA GESTIÓN DE SESIÓN SIMULADA CON TENANT RESUELTO DESDE EL USUARIO.
 
 import type { SessionUser, Tenant } from '../types/session'
-import type { SessionRepository } from './sessionRepository'
+import type { AuthProvider, SessionRepository } from './sessionRepository'
 
 const STORAGE_KEY_AUTH = 'app_session_authenticated'
 
@@ -48,7 +48,7 @@ function removeSafeLocalStorageItem(key: string): void {
   }
 }
 
-// SOLID: SRP — IMPLEMENTA EL REPOSITORIO DE SESIÓN CON TENANT ASOCIADO DIRECTAMENTE AL USUARIO.
+// SOLID: SRP - IMPLEMENTA EL REPOSITORIO DE SESIÓN CON TENANT ASOCIADO DIRECTAMENTE AL USUARIO.
 export class SessionMockRepository implements SessionRepository {
   async getCurrentUser(): Promise<SessionUser | null> {
     const authStored = getSafeLocalStorageItem(STORAGE_KEY_AUTH)
@@ -71,6 +71,12 @@ export class SessionMockRepository implements SessionRepository {
   }
 
   async signIn(_email?: string): Promise<SessionUser> {
+    isSessionActive = true
+    setSafeLocalStorageItem(STORAGE_KEY_AUTH, 'true')
+    return MOCK_USER
+  }
+
+  async signInWithProvider(_provider: AuthProvider): Promise<SessionUser> {
     isSessionActive = true
     setSafeLocalStorageItem(STORAGE_KEY_AUTH, 'true')
     return MOCK_USER

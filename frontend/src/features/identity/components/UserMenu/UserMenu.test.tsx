@@ -13,13 +13,14 @@ describe('UserMenu', () => {
     cleanupSessionTestState()
   })
 
-  it('renderiza el botón de perfil con las iniciales del usuario', async () => {
+  it('renderiza el botón de perfil con icono de persona sin iniciales', async () => {
     renderWithProviders(<UserMenu />)
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: /cuenta de usuario: carlos alberto mendoza/i })
-      ).toBeInTheDocument()
+      const btn = screen.getByRole('button', { name: /cuenta de usuario: carlos alberto mendoza/i })
+      expect(btn).toBeInTheDocument()
+      expect(btn.textContent?.trim()).toBe('')
+      expect(btn.querySelector('svg')).toBeInTheDocument()
     })
   })
 

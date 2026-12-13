@@ -9,6 +9,8 @@ import { NewSalePage } from './features/pos/pages/NewSalePage'
 import { ProjectsPage } from './features/projects/pages'
 import { AccountingPage } from './features/accounting/pages'
 import { MarketingPage } from './features/marketing/pages'
+import { SettingsPage } from './features/settings/pages'
+import { DashboardPage } from './features/dashboard/pages'
 import { Card } from './components/ui/Card'
 import { EmptyState } from './components/feedback/EmptyState'
 import { SessionProvider } from './features/identity/context'
@@ -100,7 +102,9 @@ export function AppContent() {
 
   return (
     <AppLayout currentPath={pathname}>
-      {route.path === '/crm' ? (
+      {route.path === '/' ? (
+        <DashboardPage />
+      ) : route.path === '/crm' ? (
         <CustomersPage />
       ) : route.path === '/inventory' ? (
         <InventoryPage />
@@ -114,6 +118,8 @@ export function AppContent() {
         <AccountingPage />
       ) : route.path === '/marketing' ? (
         <MarketingPage />
+      ) : route.path === '/settings' ? (
+        <SettingsPage />
       ) : (
         <PlaceholderPage
           title={moduleInfo.title}
