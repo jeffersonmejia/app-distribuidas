@@ -53,8 +53,19 @@ export class SessionApiRepository implements SessionRepository {
     return new Promise<SessionUser>(() => { /* redirect */ })
   }
 
-  async signInWithProvider(_provider: AuthProvider): Promise<SessionUser> {
-    return this.signIn()
+  async signInWithProvider(provider: AuthProvider): Promise<SessionUser> {
+    const existing = await this.getCurrentUser()
+    if (existing) {
+      return existing
+    }
+    if (!isOidcConfigured()) {
+      throw new SessionApiError(
+        'Configura VITE_OIDC_ISSUER para iniciar sesión federada con Keycloak.',
+        'service_unavailable',
+      )
+    }
+    await startOidcLogin(provider)
+    return new Promise<SessionUser>(() => { /* redirect */ })
   }
 
   async completeOidcLogin(search: string): Promise<SessionUser> {
