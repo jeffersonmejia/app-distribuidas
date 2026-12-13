@@ -72,6 +72,8 @@ function isValidLogoFile(file: File): boolean {
   return lower.endsWith('.png') || lower.endsWith('.svg')
 }
 
+const SAFE_BLOB_PATH_SEGMENT = /^[A-Za-z0-9._~:-]+$/
+
 function toSafeBlobPreviewUrl(file: File): string | null {
   if (typeof URL.createObjectURL !== 'function') {
     return null
@@ -83,11 +85,18 @@ function toSafeBlobPreviewUrl(file: File): string | null {
       URL.revokeObjectURL(objectUrl)
       return null
     }
+    const safeSegments = parsed.pathname.split('/').map((segment) => {
+      if (segment === '') return ''
+      if (!SAFE_BLOB_PATH_SEGMENT.test(segment)) {
+        throw new Error('Unsafe blob URL segment')
+      }
+      return encodeURIComponent(segment).replace(/%3A/gi, ':')
+    })
+    return `blob:${safeSegments.join('/')}`
   } catch {
     URL.revokeObjectURL(objectUrl)
     return null
   }
-  return objectUrl
 }
 
 interface IconFieldProps {

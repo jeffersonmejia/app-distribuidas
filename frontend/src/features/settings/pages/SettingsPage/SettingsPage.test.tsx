@@ -339,4 +339,26 @@ describe('SettingsPage — Pestaña Empresa', () => {
     )
     expect(tabUsuarios).toHaveTextContent('12')
   })
+
+  it('acepta blob URL con origen y rechaza URLs inseguras al previsualizar logotipo', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    const validBlob = 'blob:http://localhost:5173/550e8400-e29b-41d4-a716-446655440000'
+    const unsafeBlob = 'blob:http://localhost/<script>'
+    URL.createObjectURL = vi
+      .fn()
+      .mockReturnValueOnce(unsafeBlob)
+      .mockReturnValueOnce(validBlob)
+
+    renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
+    const fileInput = (await screen.findByLabelText(/Seleccionar archivo de logotipo/i)) as HTMLInputElement
+
+    const validPng = new File(['png-bytes'], 'logo.png', { type: 'image/png' })
+    await user.upload(fileInput, validPng)
+    expect(await screen.findByRole('alert')).toHaveTextContent(/vista previa local/i)
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(unsafeBlob)
+
+    await user.upload(fileInput, validPng)
+    const img = await screen.findByRole('img', { name: 'Vista previa del logotipo corporativo' })
+    expect(img).toHaveAttribute('src', validBlob)
+  })
 })
