@@ -1,10 +1,11 @@
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE LA VISUALIZACIÓN Y GESTIÓN DEL CATÁLOGO DE INVENTARIO.
 
-import { useState, useEffect, useRef, type ReactNode } from 'react'
-import { PageHeader } from '../../../components/navigation'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ModuleLayout } from '../../../app/layouts'
+import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard, FilterTabs } from '../../../components/ui'
+import { Button, Badge, MetricCard } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { ProductDrawer } from '../components/ProductDrawer'
 import { ProductActionsMenu } from '../components/ProductActionsMenu'
@@ -23,9 +24,16 @@ const COLUMNS = [
 ]
 
 type LoadState = 'idle' | 'loading' | 'success' | 'error'
+export type InventoryTabId = 'productos' | 'indicadores'
+
+const INVENTORY_TABS: ModuleTabItem<InventoryTabId>[] = [
+  { id: 'productos', label: 'Productos' },
+  { id: 'indicadores', label: 'Indicadores' },
+]
 
 export interface InventoryPageProps {
   repository?: InventoryRepository
+  initialTab?: InventoryTabId
 }
 
 // SOLID: SRP — DEVUELVE EL ICONO REPRESENTATIVO SEGÚN LA CATEGORÍA DEL PRODUCTO.
@@ -64,8 +72,11 @@ function getProductCategoryIcon(category: ProductCategory) {
   }
 }
 
-export function InventoryPage({ repository }: InventoryPageProps) {
+export function InventoryPage({ repository, initialTab = 'productos' }: InventoryPageProps) {
   const repo = repository ?? getInventoryRepository()
+
+  const [activeTab, setActiveTab] = useState<InventoryTabId>(initialTab)
+  const tabsIdPrefix = useId()
 
   const [products, setProducts] = useState<Product[]>([])
   const [page, setPage] = useState(0)
@@ -127,7 +138,7 @@ export function InventoryPage({ repository }: InventoryPageProps) {
     }
   }, [repo, page, search, categoryFilter, reloadKey])
 
-  // PageHeader pasa el valor de búsqueda como string, no como ChangeEvent.
+  // CompactModuleHeader pasa el valor de búsqueda como string, no como ChangeEvent.
   function handleSearchInput(val: string) {
     setSearchInput(val)
 
@@ -139,7 +150,7 @@ export function InventoryPage({ repository }: InventoryPageProps) {
     }, 300)
   }
 
-  function handleCategoryTab(cat: ProductCategory | '') {
+  function handleCategoryChip(cat: ProductCategory | '') {
     setLoadState('loading')
     setCategoryFilter(cat)
     setPage(0)
@@ -162,54 +173,45 @@ export function InventoryPage({ repository }: InventoryPageProps) {
     setReloadKey((prev) => prev + 1)
   }
 
-  const categoryTabs = [
-    { id: '' as const, label: 'Todos', count: metrics ? metrics.totalProducts : undefined },
+  const categoryOptions: { id: ProductCategory | ''; label: string; count?: number }[] = [
+    { id: '', label: 'Todos', count: metrics ? metrics.totalProducts : undefined },
     {
-      id: 'Materiales' as const,
+      id: 'Materiales',
       label: 'Materiales',
       count: metrics?.categoryCounts ? metrics.categoryCounts.Materiales : undefined,
     },
     {
-      id: 'Equipos' as const,
+      id: 'Equipos',
       label: 'Equipos',
       count: metrics?.categoryCounts ? metrics.categoryCounts.Equipos : undefined,
     },
     {
-      id: 'Herramientas' as const,
+      id: 'Herramientas',
       label: 'Herramientas',
       count: metrics?.categoryCounts ? metrics.categoryCounts.Herramientas : undefined,
     },
     {
-      id: 'Repuestos' as const,
+      id: 'Repuestos',
       label: 'Repuestos',
       count: metrics?.categoryCounts ? metrics.categoryCounts.Repuestos : undefined,
     },
     {
-      id: 'Servicios' as const,
+      id: 'Servicios',
       label: 'Servicios',
       count: metrics?.categoryCounts ? metrics.categoryCounts.Servicios : undefined,
     },
   ]
 
-  const headerFooter = (
-    <FilterTabs
-      tabs={categoryTabs}
-      activeTab={categoryFilter}
-      onTabChange={(id) => handleCategoryTab(id as ProductCategory | '')}
-      ariaLabel="Filtro de productos por categoría"
-    />
-  )
-
-  let content: ReactNode
+  let productsContent: ReactNode
 
   if (loadState === 'loading') {
-    content = (
+    productsContent = (
       <div className="inventory-page__loading">
         <Spinner size="lg" label="Cargando catálogo de inventario..." />
       </div>
     )
   } else if (loadState === 'error') {
-    content = (
+    productsContent = (
       <Alert variant="error" title="Error al cargar inventario">
         <p>{errorMessage}</p>
         <Button
@@ -226,7 +228,7 @@ export function InventoryPage({ repository }: InventoryPageProps) {
       </Alert>
     )
   } else if (products.length === 0) {
-    content = (
+    productsContent = (
       <EmptyState
         title="Sin productos en catálogo"
         description={
@@ -244,183 +246,241 @@ export function InventoryPage({ repository }: InventoryPageProps) {
       />
     )
   } else {
-    content = (
+    productsContent = (
       <>
-        <Table columns={COLUMNS} caption="Catálogo de productos y existencias de bodega">
-          {products.map((p) => {
-            const isLow = p.status === 'low'
-            const pct = p.minStock > 0 ? Math.min(100, Math.round((p.stock / (p.minStock * 2)) * 100)) : 100
-            return (
-              <tr key={p.id} className="inventory-page__row">
-                <td className="inventory-page__cell">
-                  <div className="inventory-page__product-cell">
-                    <div className="inventory-page__product-icon" aria-hidden="true">
-                      {getProductCategoryIcon(p.category)}
+        <div className="inventory-page__table-scroll">
+          <Table columns={COLUMNS} caption="Catálogo de productos y existencias de bodega">
+            {products.map((p) => {
+              const isLow = p.status === 'low'
+              const pct = p.minStock > 0 ? Math.min(100, Math.round((p.stock / (p.minStock * 2)) * 100)) : 100
+              return (
+                <tr key={p.id} className="inventory-page__row">
+                  <td className="inventory-page__cell">
+                    <div className="inventory-page__product-cell">
+                      <div className="inventory-page__product-icon" aria-hidden="true">
+                        {getProductCategoryIcon(p.category)}
+                      </div>
+                      <div className="inventory-page__product-info">
+                        <span className="inventory-page__product-name">{p.name}</span>
+                        <span className="inventory-page__product-sku">SKU: {p.sku}</span>
+                      </div>
                     </div>
-                    <div className="inventory-page__product-info">
-                      <span className="inventory-page__product-name">{p.name}</span>
-                      <span className="inventory-page__product-sku">SKU: {p.sku}</span>
+                  </td>
+                  <td className="inventory-page__cell">
+                    <span className="inventory-page__category-badge">{p.category}</span>
+                  </td>
+                  <td className="inventory-page__cell">
+                    <div className="inventory-page__stock-cell">
+                      <div className="inventory-page__stock-meta">
+                        <span className={`inventory-page__stock-current${isLow ? ' inventory-page__stock-current--low' : ''}`}>
+                          {p.stock} {p.unit}
+                        </span>
+                        <span className="inventory-page__stock-min">mín. {p.minStock}</span>
+                      </div>
+                      <div className="inventory-page__progress-track" role="progressbar" aria-valuenow={p.stock} aria-valuemin={0} aria-valuemax={p.minStock * 2} aria-label={`Nivel de stock para ${p.name}`}>
+                        <div
+                          className={`inventory-page__progress-bar inventory-page__progress-bar--${p.status}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td className="inventory-page__cell">
-                  <span className="inventory-page__category-badge">{p.category}</span>
-                </td>
-                <td className="inventory-page__cell">
-                  <div className="inventory-page__stock-cell">
-                    <div className="inventory-page__stock-meta">
-                      <span className={`inventory-page__stock-current${isLow ? ' inventory-page__stock-current--low' : ''}`}>
-                        {p.stock} {p.unit}
-                      </span>
-                      <span className="inventory-page__stock-min">mín. {p.minStock}</span>
-                    </div>
-                    <div className="inventory-page__progress-track" role="progressbar" aria-valuenow={p.stock} aria-valuemin={0} aria-valuemax={p.minStock * 2} aria-label={`Nivel de stock para ${p.name}`}>
-                      <div
-                        className={`inventory-page__progress-bar inventory-page__progress-bar--${p.status}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                </td>
-                <td className="inventory-page__cell">
-                  <span className="inventory-page__price-amount">{formatMoney(p.sellingPriceCents)}</span>
-                  <span className="inventory-page__price-currency">USD</span>
-                </td>
-                <td className="inventory-page__cell">
-                  <Badge variant={isLow ? 'warning' : 'success'}>
-                    {isLow ? 'Stock bajo' : 'Disponible'}
-                  </Badge>
-                </td>
-                <td className="inventory-page__cell inventory-page__cell--right">
-                  <ProductActionsMenu
-                    product={p}
-                    onViewAvailability={(product) => {
-                      setSuccessNotice(`Disponibilidad de "${product.name}": ${product.stock} ${product.unit} libres.`)
-                    }}
-                  />
-                </td>
-              </tr>
-            )
-          })}
-        </Table>
+                  </td>
+                  <td className="inventory-page__cell">
+                    <span className="inventory-page__price-amount">{formatMoney(p.sellingPriceCents)}</span>
+                    <span className="inventory-page__price-currency">USD</span>
+                  </td>
+                  <td className="inventory-page__cell">
+                    <Badge variant={isLow ? 'warning' : 'success'}>
+                      {isLow ? 'Stock bajo' : 'Disponible'}
+                    </Badge>
+                  </td>
+                  <td className="inventory-page__cell inventory-page__cell--right">
+                    <ProductActionsMenu
+                      product={p}
+                      onViewAvailability={(product) => {
+                        setSuccessNotice(`Disponibilidad de "${product.name}": ${product.stock} ${product.unit} libres.`)
+                      }}
+                    />
+                  </td>
+                </tr>
+              )
+            })}
+          </Table>
+        </div>
 
-        <Pagination
-          currentPage={page}
-          hasNext={hasNext}
-          onPageChange={handlePageChange}
-          itemsCount={products.length}
-          itemLabel="producto"
-          itemLabelPlural="productos"
-        />
+        <div className="inventory-page__pagination">
+          <Pagination
+            currentPage={page}
+            hasNext={hasNext}
+            onPageChange={handlePageChange}
+            itemsCount={products.length}
+            itemLabel="producto"
+            itemLabelPlural="productos"
+          />
+        </div>
       </>
     )
   }
 
   return (
-    <div className="inventory-page">
-      <PageHeader
-        title="Inventario"
-        description={`${metrics?.totalProducts ?? products.length} productos registrados · Control de existencias y valorización en tiempo real`}
-        searchPlaceholder="Buscar por nombre, SKU o categoría..."
-        searchValue={searchInput}
-        onSearchChange={handleSearchInput}
-        badgeText="MÓDULO OPERATIVO • Sede Principal · Bodega Norte"
-        actions={
+    <ModuleLayout
+      idPrefix={tabsIdPrefix}
+      activeTabId={activeTab}
+      bodyClassName="inventory-page__layout-body"
+      tabs={
+        <ModuleTabs
+          tabs={INVENTORY_TABS}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Vistas de inventario"
+          idPrefix={tabsIdPrefix}
+        />
+      }
+    >
+      <div className="inventory-page">
+        <CompactModuleHeader
+          title="Inventario"
+          description={`${metrics?.totalProducts ?? products.length} productos registrados · Control de existencias`}
+          searchPlaceholder="Buscar por nombre, SKU o categoría..."
+          searchValue={searchInput}
+          onSearchChange={handleSearchInput}
+          badgeText="MÓDULO OPERATIVO · Sede Principal"
+          actions={
+            <>
+              <button
+                type="button"
+                className="btn btn--sm inventory-page__header-btn--filters"
+                disabled
+                aria-disabled="true"
+                title="Filtros avanzados próximamente"
+              >
+                Filtros avanzados
+              </button>
+              <button
+                type="button"
+                className="btn btn--sm inventory-page__header-btn--export"
+                disabled
+                aria-disabled="true"
+                title="Exportación próximamente disponible"
+              >
+                Exportar
+              </button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleOpenCreate}
+                className="inventory-page__header-btn--primary"
+              >
+                + Nuevo producto
+              </Button>
+            </>
+          }
+        />
+
+        {successNotice && (
+          <div role="status" className="inventory-page__status-banner">
+            {successNotice}
+          </div>
+        )}
+
+        {activeTab === 'productos' ? (
           <>
-            <button
-              type="button"
-              className="btn inventory-page__header-btn--filters"
-              disabled
-              aria-disabled="true"
-              title="Filtros avanzados próximamente"
+            <div
+              className="inventory-page__category-chips"
+              role="group"
+              aria-label="Filtro de productos por categoría"
             >
-              Filtros avanzados
-            </button>
-            <button
-              type="button"
-              className="btn inventory-page__header-btn--export"
-              disabled
-              aria-disabled="true"
-              title="Exportación próximamente disponible"
-            >
-              Exportar
-            </button>
-            <Button
-              variant="primary"
-              onClick={handleOpenCreate}
-              className="inventory-page__header-btn--primary"
-            >
-              + Nuevo producto
-            </Button>
+              {categoryOptions.map((cat) => {
+                const isSelected = categoryFilter === cat.id
+                return (
+                  <button
+                    key={cat.id || 'all'}
+                    type="button"
+                    aria-pressed={isSelected}
+                    className={`inventory-page__chip${isSelected ? ' inventory-page__chip--active' : ''}`}
+                    onClick={() => handleCategoryChip(cat.id)}
+                  >
+                    <span>{cat.label}</span>
+                    {cat.count !== undefined ? (
+                      <span className="inventory-page__chip-count">{cat.count}</span>
+                    ) : null}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="inventory-page__content">{productsContent}</div>
           </>
-        }
-        footer={headerFooter}
-      />
+        ) : null}
 
-      {successNotice && (
-        <div role="status" className="inventory-page__status-banner">
-          {successNotice}
-        </div>
-      )}
+        {activeTab === 'indicadores' ? (
+          metrics ? (
+            <section className="inventory-page__metrics" aria-label="Métricas de inventario">
+              <MetricCard
+                title="Total de productos"
+                value={metrics.totalProducts}
+                subtitle={
+                  metrics.activeCategoryCount !== undefined
+                    ? `En ${metrics.activeCategoryCount} categorías activas`
+                    : 'En categorías activas'
+                }
+                iconVariant="primary"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.95 1.7L3 9.7V20c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V9.7l.05-.99c.57-.34.95-.98.95-1.7V4c0-1.1-.9-2-2-2zM4 4h16v3H4V4zm15 16H5V10h14v10zm-9-8h4v2h-4v-2z" />
+                  </svg>
+                }
+              />
 
-      {metrics && (
-        <section className="inventory-page__metrics" aria-label="Métricas de inventario">
-          <MetricCard
-            title="Total de productos"
-            value={metrics.totalProducts}
-            subtitle={
-              metrics.activeCategoryCount !== undefined
-                ? `En ${metrics.activeCategoryCount} categorías activas`
-                : 'En categorías activas'
-            }
-            iconVariant="primary"
-            icon={
-              <svg fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20 2H4c-1.1 0-2 .9-2 2v3.01c0 .72.38 1.36.95 1.7L3 9.7V20c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V9.7l.05-.99c.57-.34.95-.98.95-1.7V4c0-1.1-.9-2-2-2zM4 4h16v3H4V4zm15 16H5V10h14v10zm-9-8h4v2h-4v-2z" />
-              </svg>
-            }
-          />
+              <MetricCard
+                title="Stock bajo"
+                value={metrics.lowStockCount}
+                subtitle={
+                  metrics.lowStockCount === 1
+                    ? '1 ítem crítico'
+                    : `${metrics.lowStockCount} ítems críticos`
+                }
+                badge={<Badge variant="warning">Atención</Badge>}
+                iconVariant="warning"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  </svg>
+                }
+              />
 
-          <MetricCard
-            title="Stock bajo"
-            value={metrics.lowStockCount}
-            subtitle={
-              metrics.lowStockCount === 1
-                ? '1 ítem crítico'
-                : `${metrics.lowStockCount} ítems críticos`
-            }
-            badge={<Badge variant="warning">Atención</Badge>}
-            iconVariant="warning"
-            icon={
-              <svg fill="currentColor" viewBox="0 0 24 24">
-                <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-              </svg>
-            }
-          />
+              <MetricCard
+                title="Valor del inventario"
+                value={formatMoney(metrics.totalInventoryValueCents)}
+                subtitle="Costo promedio ponderado"
+                iconVariant="success"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                  </svg>
+                }
+              />
+            </section>
+          ) : loadState === 'loading' ? (
+            <div className="inventory-page__loading">
+              <Spinner size="lg" label="Cargando indicadores de inventario..." />
+            </div>
+          ) : (
+            <EmptyState
+              title="Indicadores no disponibles"
+              description="Las métricas de inventario aún no están disponibles para este origen de datos."
+            />
+          )
+        ) : null}
 
-          <MetricCard
-            title="Valor del inventario"
-            value={formatMoney(metrics.totalInventoryValueCents)}
-            subtitle="Costo promedio ponderado"
-            iconVariant="success"
-            icon={
-              <svg fill="currentColor" viewBox="0 0 24 24">
-                <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
-              </svg>
-            }
-          />
-        </section>
-      )}
-
-      {content}
-
-      <ProductDrawer
-        key={drawerKey}
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onCreated={handleProductCreated}
-        repository={repo}
-      />
-    </div>
+        <ProductDrawer
+          key={drawerKey}
+          isOpen={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          onCreated={handleProductCreated}
+          repository={repo}
+        />
+      </div>
+    </ModuleLayout>
   )
 }
