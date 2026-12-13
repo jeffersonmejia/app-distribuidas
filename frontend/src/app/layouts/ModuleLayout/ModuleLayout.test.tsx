@@ -40,4 +40,16 @@ describe('ModuleLayout', () => {
     expect(updatedPanel).toHaveAttribute('aria-labelledby', 'test-mod-tab-dos')
     expect(updatedPanel).toHaveTextContent('Panel dos')
   })
+
+  it('renderiza contenido en vista única cuando no recibe pestañas', () => {
+    render(
+      <ModuleLayout>
+        <div>Contenido único</div>
+      </ModuleLayout>,
+    )
+
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument()
+    expect(screen.getByText('Contenido único')).toBeInTheDocument()
+  })
 })

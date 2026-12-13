@@ -327,4 +327,29 @@ describe('NewSalePage', () => {
 
     expect(mockNavigate).toHaveBeenCalledWith('/pos')
   })
+
+  it('navega directo al pulsar Volver a Ventas sin cambios y permite quitar una línea agregada', async () => {
+    const user = userEvent.setup()
+    render(
+      <NewSalePage
+        posRepository={posRepo}
+        inventoryRepository={invRepo}
+        customerRepository={custRepo}
+      />
+    )
+
+    expect(screen.getByText('Borrador en edición')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Volver a Ventas' }))
+    expect(mockNavigate).toHaveBeenCalledWith('/pos')
+
+    await user.click(screen.getByRole('button', { name: '+ Agregar producto' }))
+    const addCementoBtn = await screen.findByRole('button', {
+      name: 'Seleccionar Cemento Portland Tipo I (50kg)',
+    })
+    await user.click(addCementoBtn)
+    expect(await screen.findByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Eliminar producto Cemento Portland Tipo I (50kg)' }))
+    expect(screen.queryByText('Cemento Portland Tipo I (50kg)')).not.toBeInTheDocument()
+  })
 })
