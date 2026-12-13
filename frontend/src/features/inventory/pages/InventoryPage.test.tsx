@@ -54,6 +54,23 @@ describe('InventoryPage', () => {
     expect(screen.getByText(/mostrando/i)).toHaveTextContent(/productos/i)
   })
 
+  it('muestra insignias de stock bajo y disponible en filas de tabla separadas de los KPIs (FRONT-006)', async () => {
+    renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })
+
+    const table = await screen.findByRole('table')
+    const pageData = await mockRepo.list({}, 0)
+    const lowStockRows = pageData.items.filter((item) => item.status === 'low')
+    const availableRows = pageData.items.filter((item) => item.status === 'available')
+
+    expect(lowStockRows.length).toBeGreaterThan(0)
+    expect(availableRows.length).toBeGreaterThan(0)
+
+    const lowBadges = within(table).getAllByText('Stock bajo')
+    const availableBadges = within(table).getAllByText('Disponible')
+    expect(lowBadges).toHaveLength(lowStockRows.length)
+    expect(availableBadges).toHaveLength(availableRows.length)
+  })
+
   it('permite filtrar por categoría al hacer clic en las pestañas', async () => {
     const user = userEvent.setup()
     renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })

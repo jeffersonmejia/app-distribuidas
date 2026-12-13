@@ -1,6 +1,6 @@
 // SOLID: SRP — IMPLEMENTACIÓN DEL REPOSITORIO QUE CONSUME LA API REAL DE CLIENTES.
 
-import { getApiConfig } from '../config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import type {
   CustomerFilters,
   CustomerInput,
@@ -9,21 +9,6 @@ import type {
   CustomerView,
 } from '../types/customer'
 import { CustomerApiError, type CustomerRepository } from './customerRepository'
-
-//SOLID: SRP — CONSTRUYE LOS HEADERS DE AUTORIZACIÓN SIN EXPONER TOKENS EN LOGS NI ERRORES.
-function buildHeaders(): Record<string, string> {
-  const config = getApiConfig()
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  }
-  if (config.accessToken) {
-    headers['Authorization'] = `Bearer ${config.accessToken}`
-  }
-  if (config.tenantId) {
-    headers['X-Tenant-ID'] = config.tenantId
-  }
-  return headers
-}
 
 //SOLID: SRP — MAPEA CÓDIGOS HTTP A ERRORES DE DOMINIO SIN REVELAR DETALLES INTERNOS.
 async function mapError(response: Response): Promise<CustomerApiError> {
@@ -61,8 +46,14 @@ async function mapError(response: Response): Promise<CustomerApiError> {
 
 const BASE = '/api/v1/crm/customers'
 
-//SOLID: SRP — APLICA EL ORIGEN CONFIGURADO DEL BACKEND A LAS RUTAS REST.
-function apiUrl(path: string): string { return `${getApiConfig().baseUrl}${path}` }
+//SOLID: SRP — EJECUTA PETICIONES HTTP DE CRM Y NORMALIZA ERRORES DE RED.
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await apiFetch(path, init)
+  } catch {
+    throw new CustomerApiError('No se pudo conectar con el servicio de clientes.', 'unknown')
+  }
+}
 
 //SOLID: SRP — IMPLEMENTA EL REPOSITORIO HACIENDO PETICIONES HTTP A LA API DEL BACKEND.
 export class CustomerApiRepository implements CustomerRepository {
@@ -77,10 +68,7 @@ export class CustomerApiRepository implements CustomerRepository {
       params.set('status', filters.status)
     }
 
-    const response = await fetch(apiUrl(`${BASE}?${params.toString()}`), {
-      method: 'GET',
-      headers: buildHeaders(),
-    })
+    const response = await request(`${BASE}?${params.toString()}`, { method: 'GET' })
 
     if (!response.ok) {
       throw await mapError(response)
@@ -98,9 +86,8 @@ export class CustomerApiRepository implements CustomerRepository {
       phone: input.phone?.trim() || null,
     }
 
-    const response = await fetch(apiUrl(BASE), {
+    const response = await request(BASE, {
       method: 'POST',
-      headers: buildHeaders(),
       body: JSON.stringify(body),
     })
 
@@ -119,9 +106,8 @@ export class CustomerApiRepository implements CustomerRepository {
       phone: input.phone?.trim() || null,
     }
 
-    const response = await fetch(apiUrl(`${BASE}/${id}`), {
+    const response = await request(`${BASE}/${encodeURIComponent(id)}`, {
       method: 'PATCH',
-      headers: buildHeaders(),
       body: JSON.stringify(body),
     })
 
@@ -133,9 +119,8 @@ export class CustomerApiRepository implements CustomerRepository {
   }
 
   async archive(id: string): Promise<void> {
-    const response = await fetch(apiUrl(`${BASE}/${id}`), {
+    const response = await request(`${BASE}/${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: buildHeaders(),
     })
 
     if (!response.ok) {
@@ -144,9 +129,8 @@ export class CustomerApiRepository implements CustomerRepository {
   }
 
   async setStatus(id: string, status: CustomerStatus): Promise<CustomerView> {
-    const response = await fetch(apiUrl(`${BASE}/${id}/status`), {
+    const response = await request(`${BASE}/${encodeURIComponent(id)}/status`, {
       method: 'PATCH',
-      headers: buildHeaders(),
       body: JSON.stringify({ status }),
     })
 

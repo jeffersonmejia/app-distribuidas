@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const port = Number(process.env.PORT ?? '9000');
-const issuer = process.env.ERP_OIDC_ISSUER ?? `http://localhost:${port}`;
-const audience = process.env.ERP_OIDC_AUDIENCE ?? 'erp-api-local';
+const port = Number(process.env.PORT ?? '8091');
+const issuer = process.env.AUTH_ISSUER_URI ?? process.env.ERP_OIDC_ISSUER ?? `http://localhost:${port}`;
+const audience = process.env.AUTH_AUDIENCE ?? process.env.ERP_OIDC_AUDIENCE ?? 'erp-local-api';
 const actorId = process.env.ERP_SEED_ACTOR_ID ?? '00000000-0000-4000-8000-000000000001';
 const outDir = path.join(__dirname, '.dev-local');
 const privatePath = path.join(outDir, 'private.pem');

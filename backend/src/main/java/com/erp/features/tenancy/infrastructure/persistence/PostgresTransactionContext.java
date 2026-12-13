@@ -28,6 +28,13 @@ public class PostgresTransactionContext {
         jdbcTemplate.queryForObject("select set_config('app.permission', ?, true)", String.class, permission);
     }
 
+    public void setActorDiscovery(boolean enabled) {
+        jdbcTemplate.queryForObject(
+                "select set_config('app.actor_discovery', ?, true)",
+                String.class,
+                enabled ? "true" : "false");
+    }
+
     public String get(String setting) {
         return jdbcTemplate.queryForObject("select current_setting(?, true)", String.class, setting);
     }

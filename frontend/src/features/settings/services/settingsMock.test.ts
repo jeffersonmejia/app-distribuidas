@@ -91,13 +91,23 @@ describe('SettingsMockRepository', () => {
     expect(pacificoUsers.items.every((u) => u.id.startsWith('usr-pac-'))).toBe(true)
   })
 
-  it('devuelve error seguro cuando VITE_DATA_SOURCE=api', async () => {
+  it('devuelve vista solo lectura y rechaza mutación cuando VITE_DATA_SOURCE=api', async () => {
     const original = import.meta.env.VITE_DATA_SOURCE
     import.meta.env.VITE_DATA_SOURCE = 'api'
     setSettingsRepositoryForTesting(null)
 
     const apiRepo = getSettingsRepository()
-    await expect(apiRepo.getOrganizationSettings()).rejects.toSatisfy((err: unknown) => {
+    const settings = await apiRepo.getOrganizationSettings()
+    expect(settings.currency).toBe('USD')
+    await expect(
+      apiRepo.updateOrganizationSettings({
+        legalName: 'Prueba',
+        ruc: '0999999999001',
+        phone: '',
+        fiscalAddress: '',
+        taxEmail: 'test@erp.local',
+      }),
+    ).rejects.toSatisfy((err: unknown) => {
       return err instanceof SettingsApiError && err.kind === 'service_unavailable'
     })
 
