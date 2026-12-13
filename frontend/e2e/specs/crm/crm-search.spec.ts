@@ -6,15 +6,14 @@ test.describe('QA-006 — CRM búsqueda y listado', () => {
     authenticatedPage,
   }) => {
     const env = getE2eEnv()
-    await authenticatedPage.goto('/crm')
+    await authenticatedPage.getByRole('link', { name: 'Clientes', exact: true }).click()
     await expect(authenticatedPage.getByRole('heading', { level: 1, name: /clientes/i })).toBeVisible()
 
-    const search = authenticatedPage.getByPlaceholder(/buscar/i)
+    const search = authenticatedPage.getByPlaceholder(/buscar por nombre, cédula o correo/i)
     await search.fill(env.searchCustomer)
-    await authenticatedPage.waitForTimeout(400)
+    await expect(authenticatedPage.getByText('Cliente Sintetico QA')).toBeVisible()
 
     await search.fill('cliente-inexistente-qa006-xyz')
-    await authenticatedPage.waitForTimeout(400)
-    await expect(authenticatedPage.getByText(/no se encontraron|sin clientes/i)).toBeVisible()
+    await expect(authenticatedPage.getByRole('heading', { name: 'Sin clientes' })).toBeVisible()
   })
 })

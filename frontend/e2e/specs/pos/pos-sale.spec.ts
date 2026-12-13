@@ -4,7 +4,9 @@ test.describe('QA-006 — POS venta integrada (SEC-001-H2)', () => {
   test('registra venta con precio e IVA calculados en servidor y muestra confirmación', async ({
     authenticatedPage,
   }) => {
-    await authenticatedPage.goto('/pos/new')
+    await authenticatedPage.getByRole('link', { name: /ventas/i }).click()
+    await expect(authenticatedPage.getByRole('heading', { level: 1, name: /ventas/i })).toBeVisible()
+    await authenticatedPage.getByRole('button', { name: /nueva venta/i }).click()
     await expect(authenticatedPage.getByRole('heading', { level: 1, name: /nueva venta/i })).toBeVisible()
 
     const productSelect = authenticatedPage.getByLabel('Producto de inventario')
