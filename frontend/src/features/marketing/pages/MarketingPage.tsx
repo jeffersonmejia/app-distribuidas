@@ -62,16 +62,23 @@ async function fetchAllCampaigns(repo: MarketingRepository): Promise<Campaign[]>
 }
 
 async function fetchContactCount(repo: MarketingRepository, campaigns: Campaign[]): Promise<number> {
+  const pagesByCampaign = await Promise.all(
+    campaigns.map(async (campaign) => {
+      const collected: string[] = []
+      let page = 0
+      let hasNext = true
+      while (hasNext) {
+        const result = await repo.listContacts(campaign.id, page)
+        result.items.forEach((c) => collected.push(c.customerId))
+        hasNext = result.hasNext
+        page += 1
+      }
+      return collected
+    }),
+  )
   const ids = new Set<string>()
-  for (const campaign of campaigns) {
-    let page = 0
-    let hasNext = true
-    while (hasNext) {
-      const result = await repo.listContacts(campaign.id, page)
-      result.items.forEach((c) => ids.add(c.customerId))
-      hasNext = result.hasNext
-      page += 1
-    }
+  for (const list of pagesByCampaign) {
+    for (const id of list) ids.add(id)
   }
   return ids.size
 }
@@ -142,17 +149,22 @@ export function MarketingPage({ repository }: MarketingPageProps) {
   useEffect(() => {
     let ignore = false
     async function loadMetrics() {
-      setMetricsLoading(true)
       try {
-        const all = await fetchAllCampaigns(repo)
-        const contacts = await fetchContactCount(repo, all)
-        if (ignore) return
-        setMetrics({
-          total: all.length,
-          active: all.filter((c) => c.status === 'ACTIVE').length,
-          contacts,
-          sentToday: 0,
-        })
+        if (repo.getMetrics) {
+          const summary = await repo.getMetrics()
+          if (ignore) return
+          setMetrics(summary)
+        } else {
+          const all = await fetchAllCampaigns(repo)
+          const contacts = await fetchContactCount(repo, all)
+          if (ignore) return
+          setMetrics((prev) => ({
+            total: all.length,
+            active: all.filter((c) => c.status === 'ACTIVE').length,
+            contacts,
+            sentToday: prev.sentToday,
+          }))
+        }
       } catch {
         if (!ignore) setMetrics((prev) => ({ ...prev }))
       } finally {
@@ -183,6 +195,7 @@ export function MarketingPage({ repository }: MarketingPageProps) {
 
   function handleRetry() {
     setLoadState('loading')
+    setMetricsLoading(true)
     setErrorMessage(null)
     setReloadKey((k) => k + 1)
   }
@@ -193,6 +206,7 @@ export function MarketingPage({ repository }: MarketingPageProps) {
       setMetrics((prev) => ({ ...prev, sentToday: Math.max(prev.sentToday, sentTodayDelta) }))
     }
     setLoadState('loading')
+    setMetricsLoading(true)
     setReloadKey((k) => k + 1)
   }
 
@@ -270,7 +284,11 @@ export function MarketingPage({ repository }: MarketingPageProps) {
     <div className="marketing-page">
       <PageHeader
         title="Marketing"
-        description={`${metrics.total} campañas registradas · Seguimiento comercial por tenant`}
+        description={
+          metricsLoading
+            ? 'Cargando resumen de campañas · Seguimiento comercial por tenant'
+            : `${metrics.total} ${metrics.total === 1 ? 'campaña registrada' : 'campañas registradas'} · Seguimiento comercial por tenant`
+        }
         badgeText="Módulo operativo · Campañas y contactos"
         searchPlaceholder="Buscar por nombre o descripción..."
         searchValue={searchInput}

@@ -52,3 +52,10 @@ export interface ContactPage {
   size: number
   hasNext: boolean
 }
+
+export interface MarketingMetrics {
+  total: number
+  active: number
+  contacts: number
+  sentToday: number
+}

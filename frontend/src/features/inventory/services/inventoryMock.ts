@@ -190,19 +190,29 @@ const MOCK_PRODUCTS_BY_TENANT: Record<string, Product[]> = {
 
 let tenantStores = new Map<string, Product[]>()
 let nextPrdId = 500
+let mockLatencyMs = 300
+let mockShortLatencyMs = 100
+
+export function setInventoryMockLatency(ms: number): void {
+  mockLatencyMs = ms
+  mockShortLatencyMs = ms === 0 ? 0 : Math.min(ms, 100)
+}
 
 function initInventoryStores(): void {
   tenantStores = new Map<string, Product[]>()
   for (const [tId, seedList] of Object.entries(MOCK_PRODUCTS_BY_TENANT)) {
     tenantStores.set(tId, seedList.map((p) => ({ ...p })))
   }
+  nextPrdId = 500
 }
 
 // Inicialización inicial
 initInventoryStores()
 
-function delay(ms = 300): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+function delay(isShort = false): Promise<void> {
+  const effective = isShort ? mockShortLatencyMs : mockLatencyMs
+  if (effective <= 0) return Promise.resolve()
+  return new Promise((resolve) => setTimeout(resolve, effective))
 }
 
 function matchesProductSearch(product: Product, search: string): boolean {
@@ -341,7 +351,7 @@ export class InventoryMockRepository implements InventoryRepository {
   }
 
   async getMetrics(): Promise<InventoryMetrics> {
-    await delay(100)
+    await delay(true)
     const items = this.getStore()
     const totalProducts = items.length
     const lowStockCount = items.filter((p) => p.status === 'low').length
@@ -376,7 +386,7 @@ export class InventoryMockRepository implements InventoryRepository {
   }
 
   async getAvailability(productId: string): Promise<number> {
-    await delay(100)
+    await delay(true)
     const items = this.getStore()
     const product = items.find((p) => p.id === productId)
     if (!product) {
@@ -386,7 +396,7 @@ export class InventoryMockRepository implements InventoryRepository {
   }
 
   async getById(productId: string): Promise<Product> {
-    await delay(100)
+    await delay(true)
     const items = this.getStore()
     const product = items.find((p) => p.id === productId)
     if (!product) {

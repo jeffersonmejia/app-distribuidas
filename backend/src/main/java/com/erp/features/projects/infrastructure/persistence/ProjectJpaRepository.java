@@ -17,7 +17,7 @@ interface ProjectJpaRepository extends JpaRepository<ProjectEntity, UUID> {
             select p from ProjectEntity p
             where p.tenantId = :tenant
               and ((:deleted = true and p.deletedAt is not null) or (:deleted = false and p.deletedAt is null))
-              and (:search is null or lower(p.name) like concat('%', :search, '%'))
+              and lower(p.name) like :search escape '\\'
             order by lower(p.name), p.id
             """)
     Slice<ProjectEntity> search(@Param("tenant") UUID tenant, @Param("deleted") boolean deleted,
