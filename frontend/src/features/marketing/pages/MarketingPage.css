@@ -1,7 +1,75 @@
+.marketing-page__layout-body {
+  overflow: hidden;
+}
+
 .marketing-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.marketing-page__content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-3);
+}
+
+.marketing-page__status-filter {
+  flex-shrink: 0;
+}
+
+.marketing-page__status-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+
+.marketing-page__list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-3);
+}
+
+.marketing-page__table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+.marketing-page__table-scroll .app-table__head th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--surface-page);
+  padding: var(--space-2) var(--space-3);
+}
+
+.marketing-page__pagination {
+  flex-shrink: 0;
+}
+
+@media (max-width: 1023px) {
+  .marketing-page__layout-body {
+    overflow-y: auto;
+  }
+
+  .marketing-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .marketing-page__table-scroll {
+    overflow: visible;
+  }
 }
 
 .marketing-page__header-btn--primary {

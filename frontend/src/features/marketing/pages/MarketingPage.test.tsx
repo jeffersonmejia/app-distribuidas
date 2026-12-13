@@ -35,6 +35,7 @@ describe('MarketingPage', () => {
   })
 
   it('muestra conteo real del encabezado y MetricCards sincronizados con MarketingMockRepository (regresión)', async () => {
+    const user = userEvent.setup()
     const mockRepo = new MarketingMockRepository()
     renderWithProviders(<MarketingPage repository={mockRepo} />, { initialPath: '/marketing' })
 
@@ -42,6 +43,8 @@ describe('MarketingPage', () => {
       expect(screen.getByText('Lanzamiento catálogo Q4')).toBeInTheDocument()
       expect(screen.getByText(/6 campañas registradas/i)).toBeInTheDocument()
     }, { timeout: 3000 })
+
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
 
     const metricsSection = screen.getByRole('region', { name: 'Métricas de marketing' })
     expect(within(metricsSection).queryByText('...')).not.toBeInTheDocument()
@@ -52,10 +55,12 @@ describe('MarketingPage', () => {
   })
 
   it('carga campañas y métricas', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<MarketingPage repository={new TestRepo()} />, { initialPath: '/marketing' })
     expect(screen.getByRole('heading', { level: 1, name: 'Marketing' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getByText('Campaña Activa')).toBeInTheDocument())
-    expect(screen.getByText('Envíos del día')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
+    await waitFor(() => expect(screen.getByText('Envíos del día')).toBeInTheDocument())
   })
 
   it('filtra por estado', async () => {
