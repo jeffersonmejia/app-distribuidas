@@ -65,6 +65,7 @@ class CustomerHttpIntegrationTest {
     @BeforeEach void seed() throws Exception {
         try (Connection db = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
              Statement sql = db.createStatement()) {
+            sql.execute("delete from customer");
             sql.execute("insert into tenant(id,status,created_by,updated_by) values ('" + TENANT
                     + "','ACTIVE','" + ACTOR + "','" + ACTOR + "'), ('" + OTHER + "','ACTIVE','"
                     + ACTOR + "','" + ACTOR + "') on conflict do nothing");
