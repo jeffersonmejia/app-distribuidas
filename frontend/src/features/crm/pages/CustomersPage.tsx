@@ -340,7 +340,6 @@ export function CustomersPage({ repository }: CustomersPageProps) {
           <Pagination
             currentPage={page}
             hasNext={hasNext}
-            isLoading={loadState === 'loading'}
             onPageChange={handlePageChange}
             itemsCount={customers.length}
           />
