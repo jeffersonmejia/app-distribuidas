@@ -1,9 +1,10 @@
-import { render, screen, waitFor, within, fireEvent, act } from '@testing-library/react'
+import { screen, waitFor, within, fireEvent, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { CustomersPage } from './CustomersPage'
 import { CustomerApiError, type CustomerRepository } from '../services/customerRepository'
 import type { CustomerInput, CustomerPage, CustomerView } from '../types/customer'
+import { renderWithProviders } from '../../../test/renderWithProviders'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 function makeView(overrides: Partial<CustomerView> = {}, i = 1): CustomerView {
@@ -49,20 +50,20 @@ describe('CustomersPage', () => {
   it('muestra spinner mientras carga', async () => {
     // list nunca resuelve durante esta prueba
     const repo = makeRepo({ list: vi.fn().mockReturnValue(new Promise(() => {})) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(screen.getByRole('status', { name: /cargando/i })).toBeInTheDocument()
   })
 
   it('muestra 5 filas cuando el repositorio devuelve 5 clientes', async () => {
     const items = [1, 2, 3, 4, 5].map((i) => makeView({}, i))
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage(items, false)) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(await screen.findAllByRole('row')).toHaveLength(6) // 5 datos + 1 cabecera
   })
 
   it('muestra EmptyState cuando no hay clientes', async () => {
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage([], false)) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(await screen.findByText(/sin clientes/i)).toBeInTheDocument()
   })
 
@@ -70,7 +71,7 @@ describe('CustomersPage', () => {
     const repo = makeRepo({
       list: vi.fn().mockRejectedValue(new CustomerApiError('fallo', 'unknown')),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(/no se pudo cargar/i)).toBeInTheDocument()
   })
@@ -79,7 +80,7 @@ describe('CustomersPage', () => {
     const repo = makeRepo({
       list: vi.fn().mockRejectedValue(new CustomerApiError('', 'forbidden', 403)),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(await screen.findByText(/no tienes permiso para ver clientes/i)).toBeInTheDocument()
   })
 
@@ -90,7 +91,7 @@ describe('CustomersPage', () => {
       .mockResolvedValueOnce(page0)
       .mockResolvedValueOnce(page1)
     const repo = makeRepo({ list })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     expect(await screen.findAllByRole('row')).toHaveLength(6)
 
     await userEvent.click(screen.getByRole('button', { name: /siguiente/i }))
@@ -101,7 +102,7 @@ describe('CustomersPage', () => {
     const list = vi.fn().mockResolvedValue(makePage([makeView({}, 1)]))
     const repo = makeRepo({ list })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findAllByRole('row')
     expect(list).toHaveBeenCalledTimes(1)
 
@@ -132,7 +133,7 @@ describe('CustomersPage', () => {
     const user = userEvent.setup()
     const list = vi.fn().mockResolvedValue(makePage([]))
     const repo = makeRepo({ list })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await waitFor(() => expect(list).toHaveBeenCalledOnce())
 
     // Pestañas superiores en ModuleTabs: Todos, Activos, Inactivos
@@ -154,7 +155,7 @@ describe('CustomersPage', () => {
 
   it('abre el drawer al hacer clic en "Nuevo cliente"', async () => {
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage([])) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText(/sin clientes/i)
 
     await userEvent.click(screen.getAllByRole('button', { name: /nuevo cliente/i })[0])
@@ -169,7 +170,7 @@ describe('CustomersPage', () => {
       list,
       create: vi.fn().mockResolvedValue(makeView({}, 99)),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText(/sin clientes/i)
 
     // Abre drawer desde el botón del encabezado
@@ -186,7 +187,7 @@ describe('CustomersPage', () => {
       list: vi.fn().mockResolvedValue(makePage([])),
       create: vi.fn().mockRejectedValue(new CustomerApiError('dup', 'duplicate', 409)),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText(/sin clientes/i)
 
     await userEvent.click(screen.getAllByRole('button', { name: /nuevo cliente/i })[0])
@@ -203,7 +204,7 @@ describe('CustomersPage', () => {
     const setStatus = vi.fn().mockResolvedValue({ ...inactive, status: 'ACTIVE' })
     const repo = makeRepo({ list, setStatus })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText('Cliente de Ejemplo 01')
 
     // Abre el menú de acciones y hace clic en Activar
@@ -231,7 +232,7 @@ describe('CustomersPage', () => {
     const setStatus = vi.fn().mockResolvedValue({ ...active, status: 'INACTIVE' })
     const repo = makeRepo({ list, setStatus })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText('Cliente de Ejemplo 02')
 
     // Abre el menú de acciones y hace clic en Desactivar
@@ -259,7 +260,7 @@ describe('CustomersPage', () => {
     const setStatus = vi.fn()
     const repo = makeRepo({ list, setStatus })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText('Cliente de Ejemplo 03')
 
     await userEvent.click(screen.getByRole('button', { name: /acciones de cliente de ejemplo 03/i }))
@@ -282,7 +283,7 @@ describe('CustomersPage', () => {
     const setStatus = vi.fn()
     const repo = makeRepo({ list, setStatus })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText('Cliente de Ejemplo 03')
 
     await userEvent.click(screen.getByRole('button', { name: /acciones de cliente de ejemplo 03/i }))
@@ -302,7 +303,7 @@ describe('CustomersPage', () => {
     const setStatus = vi.fn().mockRejectedValue(new CustomerApiError('err', 'unknown'))
     const repo = makeRepo({ list, setStatus })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText('Cliente de Ejemplo 04')
     await userEvent.click(screen.getByRole('button', { name: /acciones de cliente de ejemplo 04/i }))
     await userEvent.click(screen.getByRole('menuitem', { name: /desactivar/i }))
@@ -320,7 +321,7 @@ describe('CustomersPage', () => {
       makeView({ status: 'INACTIVE' }, 2),
     ]
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage(items)) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     const rows = await screen.findAllByRole('row')
     // fila 1 (índice 1 porque índice 0 es header)
@@ -338,7 +339,7 @@ describe('CustomersPage', () => {
         nuevosEsteMes: 3,
       }),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     const metricsRegion = await screen.findByRole('region', { name: /resumen de cartera/i })
     expect(within(metricsRegion).getByText('42')).toBeInTheDocument()
     expect(within(metricsRegion).getByText('35')).toBeInTheDocument()
@@ -347,7 +348,7 @@ describe('CustomersPage', () => {
 
   it('no muestra las tarjetas de métricas cuando repo no tiene getMetrics', async () => {
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage([])) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findByText(/sin clientes/i)
     expect(screen.queryByRole('region', { name: /resumen de cartera/i })).toBeNull()
   })
@@ -355,7 +356,7 @@ describe('CustomersPage', () => {
   it('renderiza iniciales y detalles en la fila del cliente', async () => {
     const item = makeView({ fullName: 'Diana Gómez', cedula: '1723456789', email: 'diana@ficcion.test' })
     const repo = makeRepo({ list: vi.fn().mockResolvedValue(makePage([item])) })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     const rows = await screen.findAllByRole('row')
     const dataRow = rows[1]
@@ -373,7 +374,7 @@ describe('CustomersPage', () => {
       list: vi.fn().mockResolvedValue(makePage([item])),
       archive: vi.fn().mockResolvedValue(undefined),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     // Abre menú de acciones
     const trigger = await screen.findByRole('button', { name: /acciones de cliente para archivar/i })
@@ -405,7 +406,7 @@ describe('CustomersPage', () => {
       list: vi.fn().mockResolvedValue(makePage([item])),
       archive: vi.fn().mockResolvedValue(undefined),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     const trigger = await screen.findByRole('button', { name: /acciones de cliente que se queda/i })
     fireEvent.click(trigger)
@@ -435,7 +436,7 @@ describe('CustomersPage', () => {
     const repo = makeRepo({
       list: vi.fn().mockResolvedValue(makePage([item])),
     })
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     const trigger = await screen.findByRole('button', {
       name: /acciones de detalle ejemplo persona/i,
@@ -463,7 +464,7 @@ describe('CustomersPage', () => {
       }),
     })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Clientes' })).toBeInTheDocument()
     expect(screen.getByRole('searchbox', { name: /buscar por nombre, cédula o correo/i })).toBeInTheDocument()
@@ -494,7 +495,7 @@ describe('CustomersPage', () => {
     )
     const repo = makeRepo({ list })
 
-    render(<CustomersPage repository={repo} />)
+    renderWithProviders(<CustomersPage repository={repo} />)
     await screen.findAllByRole('row')
 
     const tabTodos = screen.getByRole('tab', { name: /^todos/i })

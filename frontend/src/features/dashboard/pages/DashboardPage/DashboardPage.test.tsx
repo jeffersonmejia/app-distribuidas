@@ -206,7 +206,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Panel Ejecutivo · Resumen General')).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(screen.getByText(/Andina Importaciones S\.A\./i)).toBeInTheDocument()
+      expect(screen.getAllByText(/Andina Importaciones S\.A\./i).length).toBeGreaterThan(0)
     })
 
     const kpis = screen.getByRole('region', { name: 'Indicadores clave del negocio' })

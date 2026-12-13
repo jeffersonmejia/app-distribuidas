@@ -211,7 +211,7 @@ describe('ProjectsPage', () => {
     await user.click(within(dialog).getByRole('button', { name: /guardar proyecto/i }))
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/proyecto "proyecto nuevo" creado correctamente/i)
+      expect(screen.getByText(/proyecto "proyecto nuevo" creado correctamente/i)).toBeInTheDocument()
       expect(screen.getByText('Proyecto Nuevo')).toBeInTheDocument()
     })
   })

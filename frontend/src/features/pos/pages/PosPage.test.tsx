@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PosPage } from './PosPage'
 import { PosMockRepository, resetPosMockStore } from '../services/posMock'
 import { PosApiError, type PosRepository } from '../services/posRepository'
 import { RouterContext } from '../../../app/router'
 import { APP_ROUTES } from '../../../app/router/routes'
+import { renderWithProviders } from '../../../test/renderWithProviders'
 
 describe('PosPage', () => {
   let mockRepo: PosRepository
@@ -16,7 +17,7 @@ describe('PosPage', () => {
   })
 
   it('renderiza encabezado, métricas KPI y tabla con ventas cargadas', async () => {
-    render(<PosPage repository={mockRepo} />)
+    renderWithProviders(<PosPage repository={mockRepo} />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Ventas' })).toBeInTheDocument()
     expect(screen.getByText(/Ventas del mes:/i)).toBeInTheDocument()
@@ -41,7 +42,7 @@ describe('PosPage', () => {
 
   it('permite filtrar por estado al hacer clic en los filtros de estado', async () => {
     const user = userEvent.setup()
-    render(<PosPage repository={mockRepo} />)
+    renderWithProviders(<PosPage repository={mockRepo} />)
 
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
@@ -60,7 +61,7 @@ describe('PosPage', () => {
 
   it('permite buscar comprobantes mediante el buscador con debounce', async () => {
     const user = userEvent.setup()
-    render(<PosPage repository={mockRepo} />)
+    renderWithProviders(<PosPage repository={mockRepo} />)
 
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
@@ -80,7 +81,7 @@ describe('PosPage', () => {
 
   it('abre el drawer de detalle al hacer clic en "Ver detalle"', async () => {
     const user = userEvent.setup()
-    render(<PosPage repository={mockRepo} />)
+    renderWithProviders(<PosPage repository={mockRepo} />)
 
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
@@ -97,7 +98,7 @@ describe('PosPage', () => {
 
   it('muestra estado vacío si la búsqueda no arroja resultados', async () => {
     const user = userEvent.setup()
-    render(<PosPage repository={mockRepo} />)
+    renderWithProviders(<PosPage repository={mockRepo} />)
 
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
@@ -123,7 +124,7 @@ describe('PosPage', () => {
       createSale: vi.fn(),
     }
 
-    render(<PosPage repository={failingRepo} />)
+    renderWithProviders(<PosPage repository={failingRepo} />)
 
     await waitFor(() => {
       expect(screen.getByText('Error al cargar comprobantes')).toBeInTheDocument()
@@ -140,7 +141,7 @@ describe('PosPage', () => {
 
   it('respeta el aislamiento de tenant', async () => {
     const repoPacifico = new PosMockRepository('tnt-pacifico-002')
-    render(<PosPage repository={repoPacifico} />)
+    renderWithProviders(<PosPage repository={repoPacifico} />)
 
     await waitFor(() => {
       expect(screen.getByText('002-001-000000001')).toBeInTheDocument()
@@ -173,7 +174,7 @@ describe('PosPage', () => {
       createSale: vi.fn(),
     }
 
-    render(
+    renderWithProviders(
       <RouterContext.Provider value={{ pathname: '/pos', route: APP_ROUTES.pos, navigate }}>
         <PosPage repository={contractRepo} />
       </RouterContext.Provider>,

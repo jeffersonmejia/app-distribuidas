@@ -192,7 +192,7 @@ describe('SettingsPage — Pestaña Empresa', () => {
       taxEmail: 'nuevo@andina.ficcion.test',
     })
 
-    expect(await screen.findByRole('status')).toHaveTextContent(/guardaron correctamente/i)
+    expect(await screen.findByText(/guardaron correctamente/i)).toBeInTheDocument()
   })
 
   it('solicita confirmación al cancelar si hay cambios y restaura valores originales', async () => {

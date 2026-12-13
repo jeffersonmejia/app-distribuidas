@@ -176,7 +176,7 @@ describe('InventoryPage', () => {
     // El drawer se cierra y aparece el aviso de éxito
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(screen.getByRole('status')).toHaveTextContent(/registrado con éxito/i)
+      expect(screen.getByText(/registrado con éxito/i)).toBeInTheDocument()
     })
   })
 
