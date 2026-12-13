@@ -12,9 +12,9 @@ export function isLocalDemoEnvironment(): boolean {
 }
 
 export function isTourFeatureAvailable(): boolean {
+  if (!isLocalDemoEnvironment()) return false
   const flag = import.meta.env['VITE_DEMO_TOUR']
-  if (flag === 'false') return false
-  return flag === 'true' || isLocalDemoEnvironment()
+  return flag !== 'false'
 }
 
 export function readTourTogglePreference(): boolean {

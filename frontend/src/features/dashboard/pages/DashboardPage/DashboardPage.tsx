@@ -33,10 +33,10 @@ export function DashboardPage({ repositories }: DashboardPageProps) {
   const { data } = useDashboardData(repositories)
   const [activeSection] = useDashboardSection()
 
-  const showKpis = activeSection === 'kpis' || activeSection === 'all'
-  const showOperations = activeSection === 'operations' || activeSection === 'all'
-  const showManagement = activeSection === 'management' || activeSection === 'all'
-  const showShortcuts = activeSection === 'kpis' || activeSection === 'all'
+  const showKpis = activeSection === 'kpis'
+  const showOperations = activeSection === 'operations'
+  const showManagement = activeSection === 'management'
+  const showShortcuts = activeSection === 'kpis'
 
   const organizationName = tenant?.name ?? user?.tenantName ?? 'Organización'
 

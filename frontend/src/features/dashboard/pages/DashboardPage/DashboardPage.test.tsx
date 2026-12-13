@@ -219,19 +219,21 @@ describe('DashboardPage', () => {
       expect(within(kpis).getByText('3')).toBeInTheDocument()
     })
 
-    await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
-
+    await user.click(screen.getByRole('tab', { name: 'Operaciones' }))
     await waitFor(() => {
       expect(screen.getByText('001-001-000000101')).toBeInTheDocument()
       expect(screen.getByText('Cemento Portland')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('link', { name: 'Ver todas' })).toHaveAttribute('href', '/pos')
+    expect(screen.getByRole('link', { name: 'Ver inventario' })).toHaveAttribute('href', '/inventory')
+
+    await user.click(screen.getByRole('tab', { name: 'Gestión y Finanzas' }))
+    await waitFor(() => {
       expect(screen.getByText('Implementación ERP Norte')).toBeInTheDocument()
       expect(screen.getByText('50%')).toBeInTheDocument()
       expect(screen.getByText('4/20')).toBeInTheDocument()
       expect(screen.getByText(formatMoney(643800))).toBeInTheDocument()
     })
-
-    expect(screen.getByRole('link', { name: 'Ver todas' })).toHaveAttribute('href', '/pos')
-    expect(screen.getByRole('link', { name: 'Ver inventario' })).toHaveAttribute('href', '/inventory')
     expect(screen.getByRole('link', { name: 'Ver proyectos' })).toHaveAttribute('href', '/projects')
     expect(screen.getByRole('link', { name: 'Ver campañas' })).toHaveAttribute('href', '/marketing')
     expect(screen.getByRole('link', { name: 'Ver libro diario' })).toHaveAttribute('href', '/accounting')
@@ -254,11 +256,14 @@ describe('DashboardPage', () => {
       </>,
       { initialPath: '/' },
     )
-    await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
-
+    await user.click(screen.getByRole('tab', { name: 'Operaciones' }))
     await waitFor(() => {
       expect(screen.getByText('Ventas no disponible')).toBeInTheDocument()
       expect(screen.getByText('Cemento Portland')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('tab', { name: 'Gestión y Finanzas' }))
+    await waitFor(() => {
       expect(screen.getByText('Implementación ERP Norte')).toBeInTheDocument()
       expect(screen.getByText('4/20')).toBeInTheDocument()
       expect(screen.getByText(formatMoney(643800))).toBeInTheDocument()
