@@ -152,6 +152,7 @@ export function LoginPreviewCard() {
         <div className="mac-stage__side">
           {/* QR grande arriba del señor, sin caja exterior */}
           <div className="mac-stage__qr-bare">
+            <span className="mac-stage__qr-label">Disponible en cualquier dispositivo</span>
             <img
               src="/assets/app-qr.svg"
               alt=""
@@ -159,7 +160,6 @@ export function LoginPreviewCard() {
               width={156}
               height={156}
             />
-            <span className="mac-stage__qr-label">Disponible en cualquier dispositivo</span>
           </div>
 
           {/* Burbuja de pensamiento explicando brevemente el sistema */}
