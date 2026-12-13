@@ -29,36 +29,26 @@ function writeRememberPreference(value: boolean): void {
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE RENDERIZAR LA PANTALLA DE INICIO DE SESIÓN.
 
 function EyeIcon({ open }: { open: boolean }) {
+  // SF Symbols iOS 27: eye.slash.fill / eye.fill
   return open ? (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-      <line x1="1" y1="1" x2="23" y2="23" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 3.5 20.5 20.5M9.88 9.88a3 3 0 0 0 4.24 4.24M6.34 6.6C4.27 8.05 2.75 10.17 2 12c1.66 4.02 5.44 6.75 10 6.75 1.85 0 3.6-.45 5.14-1.26M14.7 5.6C13.84 5.38 12.93 5.25 12 5.25c-1.1 0-2.16.16-3.16.47M19.2 15.85C20.55 14.66 21.52 13.38 22 12c-1.18-2.85-3.44-5.12-6.3-6.15"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ) : (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M2.25 12C3.92 7.98 7.62 5.25 12 5.25S20.08 7.98 21.75 12C20.08 16.02 16.38 18.75 12 18.75S3.92 16.02 2.25 12Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
     </svg>
   )
 }
@@ -160,29 +150,32 @@ function LoginPage() {
         </div>
 
         <div className="login-brand-pill" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          {/* SF Symbols iOS 27: checkmark.shield.fill */}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 2.5 4.5 5.6v5.9c0 4.95 3.2 9.25 7.5 10.5 4.3-1.25 7.5-5.55 7.5-10.5V5.6L12 2.5Z"
+              fill="rgba(255,255,255,0.22)"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+            <path d="m9 12.2 2.1 2.1 4.2-4.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>Plataforma empresarial unificada</span>
         </div>
       </section>
 
-      {/* ── TARJETA DERECHA: Formulario ── */}
+      {/* ── TARJETA DERECHA: Formulario Liquid Glass ── */}
       <section className="login-form-card" aria-labelledby="login-title">
         {/* Logo + nombre */}
         <header className="login-logo-header">
           <div className="login-logo-mark" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            {/* SF Symbols iOS 27: square.grid.2x2.fill */}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2.4" />
+              <rect x="13" y="3" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="3" y="13" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="13" y="13" width="8" height="8" rx="2.4" />
             </svg>
           </div>
           <div>
