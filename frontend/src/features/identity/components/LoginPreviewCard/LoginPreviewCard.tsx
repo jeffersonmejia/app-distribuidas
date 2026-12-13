@@ -1,5 +1,12 @@
 // SOLID: SRP — RENDERIZA UNA MAC BLANCA CON APERTURA 3D MOSTRANDO UNA RÉPLICA REALISTA DEL ERP Y MENSAJE INFERIOR.
+import { useEffect, useState } from 'react'
 import './LoginPreviewCard.css'
+
+const THOUGHT_PHRASES = [
+  'Ventas +18.4% hoy',
+  'Liquidez al 88%',
+  'Stock bajo control',
+]
 
 const BAR_SERIES = [
   { id: 'ene', label: 'E', h: 46, color: '#bfdbfe' },
@@ -7,18 +14,25 @@ const BAR_SERIES = [
   { id: 'mar', label: 'M', h: 54, color: '#93c5fd' },
   { id: 'abr', label: 'A', h: 78, color: '#60a5fa' },
   { id: 'may', label: 'M', h: 70, color: '#3b82f6' },
-  { id: 'jun', label: 'J', h: 94, color: '#007aff' },
+  { id: 'jun', label: 'J', h: 94, color: '#2563eb' },
 ]
 
 export function LoginPreviewCard() {
+  const [thoughtIndex, setThoughtIndex] = useState(0)
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setThoughtIndex((prev) => (prev + 1) % THOUGHT_PHRASES.length)
+    }, 3200)
+    return () => window.clearInterval(id)
+  }, [])
+
   return (
     <div className="mac-stage" aria-hidden="true">
       <div className="mac-stage__aura" />
-      <div className="mac-stage__frame">
-        <span className="mac-glass-badge mac-glass-badge--tl">Pagos seguros</span>
-        <span className="mac-glass-badge mac-glass-badge--tr">100% digital</span>
-        <span className="mac-glass-badge mac-glass-badge--br">24/7</span>
-        <div className="mac-mockup">
+      <div className="mac-stage__scene">
+        <div className="mac-stage__frame">
+          <div className="mac-mockup">
         <div className="mac-mockup__lid">
           <div className="mac-mockup__camera" />
           <div className="mac-screen login-preview">
@@ -133,11 +147,53 @@ export function LoginPreviewCard() {
           <div className="mac-mockup__lip" />
         </div>
         </div>
+        </div>
+
+        <div className="mac-stage__executive-wrap">
+          <div className="mac-thought">
+            <span className="mac-thought__bubble" key={thoughtIndex}>
+              <span className="mac-thought__dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>{THOUGHT_PHRASES[thoughtIndex]}</span>
+            </span>
+            <span className="mac-thought__tail mac-thought__tail--lg" />
+            <span className="mac-thought__tail mac-thought__tail--sm" />
+          </div>
+
+          <div className="mac-stage__executive">
+            <img
+              src="/assets/empresario-3d.jpg"
+              alt=""
+              className="mac-stage__executive-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </div>
       </div>
 
-      <p className="mac-stage__caption">
-        Control financiero, operativo y comercial en tiempo real.
-      </p>
+      <div className="mac-stage__footer">
+        <p className="mac-stage__caption">
+          Control financiero, operativo y comercial en tiempo real.
+        </p>
+
+        <div className="mac-stage__qr-card">
+          <img
+            src="/assets/app-qr.svg"
+            alt=""
+            className="mac-stage__qr-img"
+            width={58}
+            height={58}
+          />
+          <div className="mac-stage__qr-copy">
+            <strong className="mac-stage__qr-title">Disponible aquí</strong>
+            <span className="mac-stage__qr-sub">Escanea y accede</span>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

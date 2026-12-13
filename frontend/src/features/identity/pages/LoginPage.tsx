@@ -53,9 +53,18 @@ function EyeIcon({ open }: { open: boolean }) {
   )
 }
 
-type SubmitTarget = 'credentials' | AuthProvider | null
+type SubmitTarget = 'credentials' | 'recovery' | AuthProvider | null
+
+function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL ?? '').trim()
+  if (configured) {
+    return configured.replace(/\/+$/, '')
+  }
+  return ''
+}
 
 function LoginPage() {
+  const [emailInput, setEmailInput] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [rememberMe, setRememberMe] = useState<boolean>(readRememberPreference)
   const [submittingTarget, setSubmittingTarget] = useState<SubmitTarget>(null)
@@ -72,12 +81,41 @@ function LoginPage() {
     writeRememberPreference(checked)
   }
 
-  function handleForgotPassword() {
+  async function handleForgotPassword() {
+    if (isBusy) return
     setErrorMessage(null)
-    setRecoveryNotice(
-      'Recuperación simulada: si tu correo pertenece a una cuenta activa, recibirás instrucciones (no se envían correos reales).',
-    )
-    setNotice('Se mostró la información de recuperación de contraseña.')
+    setRecoveryNotice(null)
+    setNotice('')
+
+    const email = emailInput.trim()
+    if (!email || !email.includes('@')) {
+      setErrorMessage('Ingresa tu correo electrónico arriba para enviarte las instrucciones de recuperación.')
+      return
+    }
+
+    setSubmittingTarget('recovery')
+    try {
+      const response = await fetch(`${resolveApiBaseUrl()}/api/v1/identity/password-recovery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const payload = (await response.json().catch(() => ({}))) as { message?: string }
+      if (!response.ok) {
+        setErrorMessage(
+          payload.message || 'No se pudo enviar el correo de recuperación en este momento. Intenta nuevamente.',
+        )
+        return
+      }
+      setRecoveryNotice(
+        payload.message ||
+          'Si el correo pertenece a una cuenta activa, hemos enviado las instrucciones de recuperación a tu bandeja de entrada.',
+      )
+    } catch {
+      setErrorMessage('No se pudo conectar con el servicio de recuperación. Intenta nuevamente.')
+    } finally {
+      setSubmittingTarget(null)
+    }
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -185,6 +223,8 @@ function LoginPage() {
               type="email"
               autoComplete="username"
               placeholder="nombre@empresa.com"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
             />
 
             <Input
@@ -226,7 +266,7 @@ function LoginPage() {
                 disabled={isBusy}
                 onClick={handleForgotPassword}
               >
-                ¿Olvidaste tu contraseña?
+                {submittingTarget === 'recovery' ? 'Enviando correo...' : '¿Olvidaste tu contraseña?'}
               </button>
             </div>
 

@@ -5,66 +5,187 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  align-items: flex-start;
+  gap: 1.35rem;
   pointer-events: auto;
 }
 
 .mac-stage__aura {
   position: absolute;
-  width: 72%;
-  height: 62%;
-  top: 16%;
+  width: 68%;
+  height: 60%;
+  top: 18%;
+  left: 6%;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.2);
   filter: blur(54px);
   pointer-events: none;
 }
 
+.mac-stage__scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .mac-stage__frame {
   position: relative;
-  width: 96%;
-  max-width: 640px;
+  flex: 1 1 72%;
+  max-width: 540px;
   display: flex;
-  justify-content: center;
-  padding: 1.35rem 1.25rem 0.5rem;
+  justify-content: flex-start;
+  padding: 0.4rem 0 0.25rem;
 }
 
-.mac-glass-badge {
-  position: absolute;
-  z-index: 6;
+.mac-stage__executive-wrap {
+  position: relative;
+  flex: 0 0 29%;
+  max-width: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.mac-thought {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.mac-thought__bubble {
   display: inline-flex;
   align-items: center;
-  padding: 0.42rem 0.9rem;
+  gap: 0.4rem;
+  padding: 0.42rem 0.78rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 8px 20px rgba(15, 23, 42, 0.14);
-  color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d1d1f;
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   white-space: nowrap;
-  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(8, 28, 74, 0.18);
+  animation: apple-thought-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.mac-glass-badge--tl {
-  top: 0;
-  left: 0;
+.mac-thought__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
 }
 
-.mac-glass-badge--tr {
-  top: 0;
-  right: 0;
+.mac-thought__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: apple-typing-dot 1.2s ease-in-out infinite;
 }
 
-.mac-glass-badge--br {
-  bottom: -0.35rem;
-  right: 0.25rem;
+.mac-thought__dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.mac-thought__dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.mac-thought__tail {
+  display: block;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 10px rgba(8, 28, 74, 0.12);
+}
+
+.mac-thought__tail--lg {
+  width: 9px;
+  height: 9px;
+  margin-top: 3px;
+  margin-right: 14px;
+}
+
+.mac-thought__tail--sm {
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
+  margin-right: 22px;
+}
+
+/* El personaje 3D se mueve con gesto de habla/explicación, sin borde de card */
+.mac-stage__executive {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: bottom center;
+  animation: apple-exec-enter 760ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.mac-stage__executive-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transform-origin: 50% 85%;
+  -webkit-mask-image: radial-gradient(ellipse 88% 90% at 50% 48%, #000 66%, transparent 98%);
+  mask-image: radial-gradient(ellipse 88% 90% at 50% 48%, #000 66%, transparent 98%);
+  animation: apple-exec-talk 3.6s ease-in-out 0.9s infinite;
+}
+
+@keyframes apple-exec-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes apple-exec-talk {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  20% {
+    transform: translateY(-5px) rotate(-1.6deg) scale(1.015);
+  }
+  45% {
+    transform: translateY(-2px) rotate(1.4deg) scale(1.008);
+  }
+  70% {
+    transform: translateY(-6px) rotate(-1deg) scale(1.018);
+  }
+}
+
+@keyframes apple-thought-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes apple-typing-dot {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-2.5px);
+    opacity: 1;
+  }
 }
 
 .mac-mockup {
@@ -351,6 +472,33 @@
   height: 66px;
 }
 
+.mac-erp__line path:nth-of-type(2) {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: apple-line-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+}
+
+.mac-erp__line circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: apple-dot-pulse 2.2s ease-in-out 1.4s infinite;
+}
+
+@keyframes apple-line-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes apple-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.38);
+  }
+}
+
 .mac-erp__bars {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -380,6 +528,50 @@
 .mac-erp__bar-fill {
   width: 100%;
   border-radius: 3px;
+  transform-origin: bottom center;
+  animation:
+    apple-bar-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both,
+    apple-bar-live 3.2s ease-in-out 1.4s infinite;
+}
+
+.mac-erp__bar-col:nth-child(2) .mac-erp__bar-fill {
+  animation-delay: 480ms, 1.7s;
+}
+
+.mac-erp__bar-col:nth-child(3) .mac-erp__bar-fill {
+  animation-delay: 540ms, 2.0s;
+}
+
+.mac-erp__bar-col:nth-child(4) .mac-erp__bar-fill {
+  animation-delay: 600ms, 2.3s;
+}
+
+.mac-erp__bar-col:nth-child(5) .mac-erp__bar-fill {
+  animation-delay: 660ms, 2.6s;
+}
+
+.mac-erp__bar-col:nth-child(6) .mac-erp__bar-fill {
+  animation-delay: 720ms, 2.9s;
+}
+
+@keyframes apple-bar-rise {
+  from {
+    transform: scaleY(0.08);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes apple-bar-live {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.76);
+  }
 }
 
 .mac-erp__bar-col span {
@@ -398,17 +590,104 @@
   height: 58px;
 }
 
+.mac-erp__donut circle:nth-of-type(2) {
+  animation: apple-donut-live 3.6s ease-in-out 1.2s infinite;
+}
+
+@keyframes apple-donut-live {
+  0%, 100% {
+    stroke-dasharray: 114 132;
+  }
+  50% {
+    stroke-dasharray: 98 132;
+  }
+}
+
 .mac-erp__donut-lbl {
   font-size: 0.56rem;
   font-weight: 600;
   color: #6e6e73;
 }
 
+.mac-stage__footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  animation: apple-text-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
 .mac-stage__caption {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.92);
-  text-align: center;
-  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: left;
+  letter-spacing: -0.012em;
+  max-width: 20rem;
+  line-height: 1.38;
+}
+
+.mac-stage__qr-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 26px rgba(8, 28, 74, 0.16);
+  flex-shrink: 0;
+}
+
+.mac-stage__qr-img {
+  width: 56px;
+  height: 56px;
+  display: block;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+.mac-stage__qr-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: left;
+}
+
+.mac-stage__qr-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.mac-stage__qr-sub {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: -0.005em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-stage__executive,
+  .mac-stage__executive-img,
+  .mac-thought__bubble,
+  .mac-thought__dots i,
+  .mac-erp__line path:nth-of-type(2),
+  .mac-erp__line circle,
+  .mac-erp__bar-fill,
+  .mac-erp__donut circle:nth-of-type(2),
+  .mac-stage__footer {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
 }
