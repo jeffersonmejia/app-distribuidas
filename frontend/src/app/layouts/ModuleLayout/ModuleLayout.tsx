@@ -21,7 +21,7 @@ export function ModuleLayout({
   className = '',
   bodyClassName = '',
 }: ModuleLayoutProps) {
-  const hasPanelLinkage = Boolean(activeTabId && idPrefix)
+  const hasPanelLinkage = activeTabId !== undefined && idPrefix !== undefined
 
   return (
     <section className={`module-layout ${className}`.trim()}>
