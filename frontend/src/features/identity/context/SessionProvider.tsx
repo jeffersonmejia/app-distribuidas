@@ -1,7 +1,7 @@
 // SOLID: SRP — PROVEE EL ESTADO GLOBAL DE SESIÓN Y TENANT DEL USUARIO A LA APLICACIÓN.
 
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
-import { subscribeUnauthorized } from '../../../lib/sessionStore'
+import { subscribeSessionChanged, subscribeUnauthorized } from '../../../lib/sessionStore'
 import { SessionContext, type SessionContextValue } from './SessionContext'
 import { getSessionRepository, SessionApiError, type AuthProvider, type SessionRepository } from '../services'
 import type { SessionUser, Tenant } from '../types/session'
@@ -39,11 +39,18 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
   }, [loadSession])
 
   useEffect(() => {
-    return subscribeUnauthorized(() => {
+    const unsubUnauthorized = subscribeUnauthorized(() => {
       setUser(null)
       setTenant(null)
     })
-  }, [])
+    const unsubChanged = subscribeSessionChanged(() => {
+      void loadSession()
+    })
+    return () => {
+      unsubUnauthorized()
+      unsubChanged()
+    }
+  }, [loadSession])
 
   const handleSignIn = useCallback(
     async (email?: string) => {

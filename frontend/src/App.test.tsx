@@ -100,7 +100,7 @@ describe('App Routing Integration', () => {
       expect(screen.getByRole('navigation', { name: 'Módulos del sistema' })).toBeInTheDocument()
     })
     // Mensaje de página no encontrada
-    expect(screen.getByText('Página no encontrada')).toBeInTheDocument()
+    expect(screen.getByText('No encontramos esta página')).toBeInTheDocument()
   })
 
   it('navegar con un clic en el Sidebar actualiza el contenido y document.title', async () => {
@@ -117,7 +117,7 @@ describe('App Routing Integration', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument()
     })
-    expect(document.title).toBe('Panel General — ERP + CRM')
+    expect(document.title).toBe('Panel General — ERP')
 
     // Clic en Proyectos en el Sidebar
     const projectsLink = screen.getByRole('link', { name: 'Proyectos' })
@@ -126,6 +126,6 @@ describe('App Routing Integration', () => {
     // Contenido cambia a Proyectos
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeInTheDocument()
     expect(projectsLink).toHaveAttribute('aria-current', 'page')
-    expect(document.title).toBe('Proyectos — ERP + CRM')
+    expect(document.title).toBe('Proyectos — ERP')
   })
 })

@@ -10,16 +10,17 @@ import {
   DashboardOperationsSection,
   DashboardShortcutsSection,
 } from '../../components'
+import { DashboardAnalytics } from '../../components/DashboardAnalytics'
 import { useDashboardData, type DashboardRepositories } from '../../hooks'
 import './DashboardPage.css'
 
-export type DashboardTabId = 'indicadores' | 'operaciones' | 'gestion-finanzas' | 'vista-completa'
+export type DashboardTabId = 'analitica' | 'indicadores' | 'operaciones' | 'gestion-finanzas'
 
 const DASHBOARD_TABS: ModuleTabItem<DashboardTabId>[] = [
+  { id: 'analitica', label: 'Analítica' },
   { id: 'indicadores', label: 'Indicadores' },
   { id: 'operaciones', label: 'Operaciones' },
   { id: 'gestion-finanzas', label: 'Gestión y Finanzas' },
-  { id: 'vista-completa', label: 'Vista completa' },
 ]
 
 export interface DashboardPageProps {
@@ -27,7 +28,7 @@ export interface DashboardPageProps {
   initialTab?: DashboardTabId
 }
 
-export function DashboardPage({ repositories, initialTab = 'indicadores' }: DashboardPageProps) {
+export function DashboardPage({ repositories, initialTab = 'analitica' }: DashboardPageProps) {
   const { tenant, user } = useSession()
   const { data, reload } = useDashboardData(repositories)
   const [activeTab, setActiveTab] = useState<DashboardTabId>(initialTab)
@@ -51,6 +52,17 @@ export function DashboardPage({ repositories, initialTab = 'indicadores' }: Dash
       }
     >
       <div className="dashboard-page">
+        {activeTab === 'analitica' ? (
+          <>
+            <CompactModuleHeader
+              title="Panel general"
+              description={`Resumen operativo y financiero de ${organizationName}`}
+              badgeText="Panel Ejecutivo · Resumen General"
+            />
+            <DashboardAnalytics data={data} />
+          </>
+        ) : null}
+
         {activeTab === 'indicadores' ? (
           <>
             <CompactModuleHeader
@@ -74,20 +86,6 @@ export function DashboardPage({ repositories, initialTab = 'indicadores' }: Dash
           <>
             <h1 className="dashboard-page__sr-only">Panel general — Gestión y Finanzas</h1>
             <DashboardManagementSection data={data} onRetry={reload} />
-          </>
-        ) : null}
-
-        {activeTab === 'vista-completa' ? (
-          <>
-            <CompactModuleHeader
-              title="Panel general"
-              description={`Resumen operativo y financiero de ${organizationName}`}
-              badgeText="Panel Ejecutivo · Resumen General"
-            />
-            <DashboardKpisSection data={data} onRetry={reload} />
-            <DashboardOperationsSection data={data} onRetry={reload} layout="weighted" />
-            <DashboardManagementSection data={data} onRetry={reload} />
-            <DashboardShortcutsSection />
           </>
         ) : null}
       </div>

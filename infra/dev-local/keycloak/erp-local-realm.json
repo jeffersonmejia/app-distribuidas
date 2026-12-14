@@ -70,6 +70,22 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "username": "jefferson@admin.com",
+      "email": "jefferson@admin.com",
+      "emailVerified": true,
+      "firstName": "Jefferson",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Jefferson.12345678",
+          "temporary": false
+        }
+      ]
     }
   ]
 }
