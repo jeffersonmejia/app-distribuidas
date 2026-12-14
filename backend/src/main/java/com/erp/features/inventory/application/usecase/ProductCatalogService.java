@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import com.erp.features.inventory.api.InventoryMovements;
+import com.erp.features.inventory.api.InventoryPricing;
 import com.erp.features.inventory.application.port.out.InventoryStore;
 import com.erp.features.inventory.application.port.out.ProductStore;
 import com.erp.features.inventory.domain.model.InventoryException;
@@ -20,7 +21,7 @@ import static com.erp.features.inventory.domain.model.InventoryException.Code.*;
 
 //SOLID: SRP — ESTE SERVICIO COORDINA EL CATÁLOGO Y EL INVENTARIO AUTORIZADOS.
 @Service
-public class ProductCatalogService {
+public class ProductCatalogService implements InventoryPricing {
     private final TenantAccess access;
     private final ProductStore products;
     private final InventoryStore stock;
@@ -44,6 +45,13 @@ public class ProductCatalogService {
     //SOLID: SRP — DEVUELVE EL PRODUCTO SI PERTENECE AL TENANT VALIDADO.
     public ProductView get(TenantId tenant, UUID id) {
         return access.execute(tenant, "inventory:catalog:read", context -> view(requiredProduct(context.tenantId().value(), id)));
+    }
+
+    //SOLID: SRP — DEVUELVE EL PRECIO DE VENTA AUTORIZADO DENTRO DE LA TRANSACCIÓN ACTIVA.
+    @Override
+    public BigDecimal sellingPriceJoined(TenantId tenant, UUID productId) {
+        return access.executeJoined(tenant, "inventory:catalog:read",
+                context -> requiredProduct(context.tenantId().value(), productId).sellingPrice());
     }
 
     //SOLID: SRP — CREA PRODUCTO Y EXISTENCIA INICIAL COMO UNA OPERACIÓN ATÓMICA.

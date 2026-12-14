@@ -33,7 +33,6 @@
   display: grid;
   grid-template-columns: repeat(1, 1fr);
   gap: var(--space-4, 1rem);
-  padding-inline: var(--space-6, 1.5rem);
 }
 
 @media (min-width: 640px) {
@@ -54,7 +53,6 @@
   background-color: var(--surface-success);
   color: var(--text-success);
   border-radius: var(--radius-lg);
-  margin-inline: var(--space-6);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }

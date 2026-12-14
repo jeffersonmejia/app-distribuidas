@@ -81,7 +81,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run dev
 ```
 
-Por defecto `VITE_DATA_SOURCE=mock`: la interfaz usa datos simulados y puede abrirse sin backend. Para `api`, configura `frontend/.env.local` a partir de `frontend/.env.example`, un token de prueba de corta duración y un tenant autorizado. Las variables `VITE_*` se entregan al navegador: nunca pongas secretos permanentes o de producción. La sesión actual usa un repositorio simulado; no se ofrece login OIDC completo. Vite no configura un proxy de API en este repositorio, por lo que conectar dos orígenes requiere una configuración de red/CORS o proxy aprobada; no se garantiza el flujo integrado con los valores por defecto.
+Por defecto `VITE_DATA_SOURCE=mock`: la interfaz usa datos simulados y puede abrirse sin backend. Para `api`, configura `frontend/.env.local` a partir de `frontend/.env.example`, un token de prueba de corta duración y un tenant autorizado. Las variables `VITE_*` se entregan al navegador: nunca pongas secretos permanentes o de producción. La sesión actual usa un repositorio simulado; el login OIDC real aún no está implementado y es requisito de cierre de producto según [`autenticacion.md`](autenticacion.md) y REL-001. Vite no configura un proxy de API en este repositorio, por lo que conectar dos orígenes requiere una configuración de red/CORS o proxy aprobada; no se garantiza el flujo integrado con los valores por defecto.
 
 Ejecuta las pruebas del backend desde la raíz, con Docker disponible:
 

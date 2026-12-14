@@ -1,10 +1,30 @@
 import { useState, type FormEvent } from 'react'
 import { Input } from '../../../components/forms'
 import { Button } from '../../../components/ui'
+import { Alert } from '../../../components/feedback'
 import { useSession } from '../hooks'
 import { useRouter } from '../../../app/router'
 import { LoginPreviewCard } from '../components/LoginPreviewCard'
+import { SessionApiError, type AuthProvider } from '../services'
 import './LoginPage.css'
+
+const REMEMBER_PREF_KEY = 'app_remember_me_pref'
+
+function readRememberPreference(): boolean {
+  try {
+    return localStorage.getItem(REMEMBER_PREF_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function writeRememberPreference(value: boolean): void {
+  try {
+    localStorage.setItem(REMEMBER_PREF_KEY, value ? 'true' : 'false')
+  } catch {
+    // Si localStorage falla se conserva solo en memoria
+  }
+}
 
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE RENDERIZAR LA PANTALLA DE INICIO DE SESIÓN.
 
@@ -43,24 +63,75 @@ function EyeIcon({ open }: { open: boolean }) {
   )
 }
 
+type SubmitTarget = 'credentials' | AuthProvider | null
+
 function LoginPage() {
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [rememberMe, setRememberMe] = useState<boolean>(readRememberPreference)
+  const [submittingTarget, setSubmittingTarget] = useState<SubmitTarget>(null)
   const [notice, setNotice] = useState('')
-  const { signIn } = useSession()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null)
+  const { signIn, signInWithProvider } = useSession()
   const { navigate } = useRouter()
+
+  const isBusy = submittingTarget !== null
+
+  function handleRememberChange(checked: boolean) {
+    setRememberMe(checked)
+    writeRememberPreference(checked)
+  }
+
+  function handleForgotPassword() {
+    setErrorMessage(null)
+    setRecoveryNotice(
+      'Recuperación simulada: si tu correo pertenece a una cuenta activa, recibirás instrucciones (no se envían correos reales).',
+    )
+    setNotice('Se mostró la información de recuperación de contraseña.')
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (isBusy) return
+    setErrorMessage(null)
+    setRecoveryNotice(null)
+    setSubmittingTarget('credentials')
     try {
       const formData = new FormData(e.currentTarget)
       const email = (formData.get('email') as string) || ''
-      if (signIn) {
-        await signIn(email)
-      }
+      await signIn(email)
       setNotice('Sesión iniciada con éxito. Redirigiendo...')
       navigate('/')
-    } catch {
-      setNotice('El proveedor de identidad aún no está configurado. No se enviaron credenciales.')
+    } catch (err) {
+      const msg =
+        err instanceof SessionApiError
+          ? err.message
+          : 'No se pudo iniciar sesión en este momento. Intenta nuevamente.'
+      setErrorMessage(msg)
+      setNotice('')
+    } finally {
+      setSubmittingTarget(null)
+    }
+  }
+
+  async function handleProviderSignIn(provider: AuthProvider) {
+    if (isBusy) return
+    setErrorMessage(null)
+    setRecoveryNotice(null)
+    setSubmittingTarget(provider)
+    try {
+      await signInWithProvider(provider)
+      setNotice('Sesión iniciada con éxito. Redirigiendo...')
+      navigate('/')
+    } catch (err) {
+      const msg =
+        err instanceof SessionApiError
+          ? err.message
+          : `No se pudo iniciar sesión con ${provider === 'google' ? 'Google' : 'Microsoft'}.`
+      setErrorMessage(msg)
+      setNotice('')
+    } finally {
+      setSubmittingTarget(null)
     }
   }
 
@@ -168,25 +239,34 @@ function LoginPage() {
                   type="checkbox"
                   name="remember"
                   className="login-remember__checkbox"
-                  disabled
-                  aria-disabled="true"
+                  checked={rememberMe}
+                  disabled={isBusy}
+                  onChange={(e) => handleRememberChange(e.target.checked)}
                 />
                 <span>Recordarme</span>
               </label>
-              {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-              <a
-                role="link"
-                aria-disabled="true"
+              <button
+                type="button"
                 className="login-forgot"
-                onClick={(e) => e.preventDefault()}
-                href="#"
-                tabIndex={-1}
+                disabled={isBusy}
+                onClick={handleForgotPassword}
               >
                 ¿Olvidaste tu contraseña?
-              </a>            </div>
+              </button>
+            </div>
 
-            <Button type="submit" variant="primary" style={{ width: '100%' }}>
-              Iniciar sesión →
+            {recoveryNotice ? (
+              <p className="login-recovery-info">{recoveryNotice}</p>
+            ) : null}
+
+            <Button
+              type="submit"
+              variant="primary"
+              style={{ width: '100%' }}
+              disabled={isBusy}
+              isLoading={submittingTarget === 'credentials'}
+            >
+              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión →'}
             </Button>
 
             {/* Separador */}
@@ -196,9 +276,15 @@ function LoginPage() {
               <span className="login-divider__line" />
             </div>
 
-            {/* Botones sociales — deshabilitados */}
+            {/* Botones sociales */}
             <div className="login-social">
-              <button type="button" className="login-social__btn" disabled aria-disabled="true">
+              <button
+                type="button"
+                className="login-social__btn"
+                disabled={isBusy}
+                aria-busy={submittingTarget === 'google' || undefined}
+                onClick={() => void handleProviderSignIn('google')}
+              >
                 {/* SVG inline Google */}
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -218,10 +304,16 @@ function LoginPage() {
                     d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.64 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
                   />
                 </svg>
-                <span>Google</span>
+                <span>{submittingTarget === 'google' ? 'Conectando...' : 'Google'}</span>
               </button>
 
-              <button type="button" className="login-social__btn" disabled aria-disabled="true">
+              <button
+                type="button"
+                className="login-social__btn"
+                disabled={isBusy}
+                aria-busy={submittingTarget === 'microsoft' || undefined}
+                onClick={() => void handleProviderSignIn('microsoft')}
+              >
                 {/* SVG inline Microsoft */}
                 <svg width="20" height="20" viewBox="0 0 23 23" aria-hidden="true">
                   <rect x="1" y="1" width="10" height="10" fill="#f25022" />
@@ -229,14 +321,22 @@ function LoginPage() {
                   <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
                   <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
                 </svg>
-                <span>Microsoft</span>
+                <span>{submittingTarget === 'microsoft' ? 'Conectando...' : 'Microsoft'}</span>
               </button>
             </div>
           </form>
 
+          {errorMessage ? (
+            <div className="login-error">
+              <Alert variant="error" title="Error de autenticación">
+                {errorMessage}
+              </Alert>
+            </div>
+          ) : null}
+
           {/* Aviso de estado */}
           <p role="status" aria-live="polite" className="login-notice">
-            {notice || 'El proveedor de identidad aún no está configurado. No se enviaron credenciales.'}
+            {notice || 'Inicia sesión con tu correo o continúa con Google o Microsoft.'}
           </p>
         </div>
 

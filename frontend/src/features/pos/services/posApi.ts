@@ -1,22 +1,12 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DEL CONTRATO TRANSACCIONAL DE POS.
 
-import { getApiConfig } from '../../crm/config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import type { ContractSaleInput, ContractSaleView, Sale, SaleFilters, SalePage, CreateSaleInput } from '../types/sale'
 import { PosApiError, type PosRepository } from './posRepository'
 
 const BASE = '/api/v1/pos/sales'
 interface SaleDto extends ContractSaleView {}
 interface PageDto<T> { items: T[]; page: number; size: number; hasNext: boolean }
-
-//SOLID: SRP — CREA LOS HEADERS DE AUTENTICACIÓN Y TENANT PARA POS.
-function headers(): Record<string, string> {
-  const config = getApiConfig()
-  return {
-    'Content-Type': 'application/json',
-    ...(config.accessToken ? { Authorization: `Bearer ${config.accessToken}` } : {}),
-    ...(config.tenantId ? { 'X-Tenant-ID': config.tenantId } : {}),
-  }
-}
 
 //SOLID: SRP — CONVIERTE USD DECIMAL A CENTAVOS PARA LOS COMPONENTES EXISTENTES.
 function cents(value: string): number { return Math.round(Number(value) * 100) }
@@ -59,9 +49,8 @@ async function apiError(response: Response): Promise<PosApiError> {
 
 //SOLID: SRP — EJECUTA REQUESTS POS Y CENTRALIZA FALLAS DE RED.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const config = getApiConfig()
   let response: Response
-  try { response = await fetch(`${config.baseUrl}${path}`, { ...init, headers: { ...headers(), ...init?.headers } }) }
+  try { response = await apiFetch(path, init) }
   catch { throw new PosApiError('No se pudo conectar con POS.', 'service_unavailable') }
   if (!response.ok) throw await apiError(response)
   return await response.json() as T

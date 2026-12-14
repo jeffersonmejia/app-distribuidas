@@ -10,7 +10,7 @@ import {
   MOCK_USER,
   MOCK_TENANT,
 } from '../features/identity/services/sessionMock'
-import type { SessionRepository } from '../features/identity/services/sessionRepository'
+import type { AuthProvider, SessionRepository } from '../features/identity/services/sessionRepository'
 
 export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
   initialPath?: string
@@ -47,6 +47,11 @@ class ConfigurableTestSessionRepository extends SessionMockRepository {
   override async signIn(email?: string) {
     this.customAuthenticated = true
     return super.signIn(email)
+  }
+
+  override async signInWithProvider(provider: AuthProvider) {
+    this.customAuthenticated = true
+    return super.signInWithProvider(provider)
   }
 
   override async signOut() {

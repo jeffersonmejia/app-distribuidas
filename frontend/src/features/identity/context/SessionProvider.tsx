@@ -1,8 +1,9 @@
 // SOLID: SRP — PROVEE EL ESTADO GLOBAL DE SESIÓN Y TENANT DEL USUARIO A LA APLICACIÓN.
 
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
+import { subscribeUnauthorized } from '../../../lib/sessionStore'
 import { SessionContext, type SessionContextValue } from './SessionContext'
-import { getSessionRepository, type SessionRepository } from '../services'
+import { getSessionRepository, SessionApiError, type AuthProvider, type SessionRepository } from '../services'
 import type { SessionUser, Tenant } from '../types/session'
 
 export interface SessionProviderProps {
@@ -37,6 +38,13 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     void loadSession()
   }, [loadSession])
 
+  useEffect(() => {
+    return subscribeUnauthorized(() => {
+      setUser(null)
+      setTenant(null)
+    })
+  }, [])
+
   const handleSignIn = useCallback(
     async (email?: string) => {
       let signedInUser: SessionUser | null = null
@@ -47,6 +55,37 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
         signedInUser = await repo.getCurrentUser()
         setUser(signedInUser)
       }
+      const currentTenant = await repo.getCurrentTenant()
+      setTenant(currentTenant)
+    },
+    [repo],
+  )
+
+  const handleSignInWithProvider = useCallback(
+    async (provider: AuthProvider) => {
+      if (repo.signInWithProvider) {
+        const signedInUser = await repo.signInWithProvider(provider)
+        setUser(signedInUser)
+      } else if (repo.signIn) {
+        const signedInUser = await repo.signIn()
+        setUser(signedInUser)
+      } else {
+        const signedInUser = await repo.getCurrentUser()
+        setUser(signedInUser)
+      }
+      const currentTenant = await repo.getCurrentTenant()
+      setTenant(currentTenant)
+    },
+    [repo],
+  )
+
+  const handleCompleteOidcCallback = useCallback(
+    async (search: string) => {
+      if (!repo.completeOidcLogin) {
+        throw new SessionApiError('El proveedor de sesión actual no utiliza callback OIDC.', 'service_unavailable')
+      }
+      const signedInUser = await repo.completeOidcLogin(search)
+      setUser(signedInUser)
       const currentTenant = await repo.getCurrentTenant()
       setTenant(currentTenant)
     },
@@ -64,6 +103,8 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     tenant,
     isLoading,
     signIn: handleSignIn,
+    signInWithProvider: handleSignInWithProvider,
+    completeOidcCallback: handleCompleteOidcCallback,
     signOut: handleSignOut,
   }
 
