@@ -1,3 +1,6 @@
 export * from './Sidebar'
 export * from './PageHeader'
 export * from './Pagination'
+export * from './ModuleTabs'
+export * from './CompactModuleHeader'
+export * from './ModuleBar'

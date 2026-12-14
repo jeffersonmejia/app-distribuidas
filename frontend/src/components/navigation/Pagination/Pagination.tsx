@@ -1,6 +1,8 @@
 import './Pagination.css'
 
-//SOLID: SRP — GESTIONA LA NAVEGACIÓN PAGINADA ACCESIBLE BASADA EN PÁGINA ACTUAL Y SIGUIENTE DISPONIBLE.
+//SOLID: SRP — GESTIONA LA NAVEGACIÓN PAGINADA ACCESIBLE CON UN MÁXIMO DE 5 BOTONES DE PÁGINA.
+
+const MAX_PAGE_BUTTONS = 5
 
 export interface PaginationProps {
   currentPage: number // Base 0
@@ -10,6 +12,17 @@ export interface PaginationProps {
   itemsCount?: number
   itemLabel?: string
   itemLabelPlural?: string
+  totalPages?: number
+}
+
+function getVisiblePages(currentPage: number, totalPages: number): number[] {
+  const safeTotal = Math.max(1, totalPages, currentPage + 1)
+  const count = Math.min(MAX_PAGE_BUTTONS, safeTotal)
+  let start = Math.max(0, currentPage - Math.floor(count / 2))
+  if (start + count > safeTotal) {
+    start = Math.max(0, safeTotal - count)
+  }
+  return Array.from({ length: count }, (_, idx) => start + idx)
 }
 
 export function Pagination({
@@ -20,6 +33,7 @@ export function Pagination({
   itemsCount,
   itemLabel,
   itemLabelPlural,
+  totalPages,
 }: PaginationProps) {
   const isPreviousDisabled = currentPage <= 0 || isLoading
   const isNextDisabled = !hasNext || isLoading
@@ -27,6 +41,9 @@ export function Pagination({
   const singular = itemLabel ?? 'cliente'
   const plural = itemLabelPlural ?? (itemLabel ? `${itemLabel}s` : 'clientes')
   const noun = itemsCount === 1 ? singular : plural
+
+  const resolvedTotalPages = totalPages ?? (hasNext ? currentPage + 2 : currentPage + 1)
+  const visiblePages = getVisiblePages(currentPage, resolvedTotalPages)
 
   return (
     <nav className="pagination" aria-label="Navegación de páginas">
@@ -52,9 +69,28 @@ export function Pagination({
           <span>Anterior</span>
         </button>
 
-        <span className="pagination__page-badge" aria-current="page">
-          {currentPage + 1}
-        </span>
+        <div className="pagination__pages" role="group" aria-label="Páginas">
+          {visiblePages.map((pageIndex) => {
+            const isCurrent = pageIndex === currentPage
+            return (
+              <button
+                key={pageIndex}
+                type="button"
+                className={`pagination__button pagination__button--page${isCurrent ? ' pagination__button--active' : ''}`}
+                disabled={isLoading}
+                aria-label={`Ir a página ${pageIndex + 1}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={() => {
+                  if (!isCurrent) {
+                    onPageChange(pageIndex)
+                  }
+                }}
+              >
+                {pageIndex + 1}
+              </button>
+            )
+          })}
+        </div>
 
         <button
           type="button"

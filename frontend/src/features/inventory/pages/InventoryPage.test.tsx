@@ -30,14 +30,33 @@ describe('InventoryPage', () => {
     vi.useRealTimers()
   })
 
-  it('renderiza encabezado, métricas KPI exactas y tabla con productos cargados', async () => {
+  it('renderiza por defecto la pestaña Productos con encabezado compacto, tabla y paginador, y muestra Indicadores en su pestaña', async () => {
+    const user = userEvent.setup()
     const expectedMetrics = await mockRepo.getMetrics()
     renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })
 
-    // Encabezado
+    // Encabezado compacto
     expect(screen.getByRole('heading', { level: 1, name: 'Inventario' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtros avanzados' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Exportar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '+ Nuevo producto' })).toBeInTheDocument()
 
-    // Métricas KPI deterministas en centavos enteros
+    // Pestañas superiores: Productos activa por defecto
+    const tabProductos = screen.getByRole('tab', { name: 'Productos' })
+    const tabIndicadores = screen.getByRole('tab', { name: 'Indicadores' })
+    expect(tabProductos).toHaveAttribute('aria-selected', 'true')
+    expect(tabIndicadores).toHaveAttribute('aria-selected', 'false')
+
+    // Tabla de productos y pie de paginación en Productos
+    expect(await screen.findByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
+    expect(screen.getByText('SKU: MAT-2026-081')).toBeInTheDocument()
+    expect(screen.getByText(/mostrando/i)).toHaveTextContent(/productos/i)
+    expect(screen.queryByRole('region', { name: 'Métricas de inventario' })).not.toBeInTheDocument()
+
+    // Cambiar a la pestaña Indicadores
+    await user.click(tabIndicadores)
+    expect(tabIndicadores).toHaveAttribute('aria-selected', 'true')
+
     const metricsRegion = await screen.findByRole('region', { name: 'Métricas de inventario' })
     expect(within(metricsRegion).getByText('Total de productos')).toBeInTheDocument()
     expect(within(metricsRegion).getByText(String(expectedMetrics.totalProducts))).toBeInTheDocument()
@@ -47,11 +66,6 @@ describe('InventoryPage', () => {
     expect(
       within(metricsRegion).getByText(formatMoney(expectedMetrics.totalInventoryValueCents)),
     ).toBeInTheDocument()
-
-    // Tabla de productos y pie de paginación
-    expect(await screen.findByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
-    expect(screen.getByText('SKU: MAT-2026-081')).toBeInTheDocument()
-    expect(screen.getByText(/mostrando/i)).toHaveTextContent(/productos/i)
   })
 
   it('muestra insignias de stock bajo y disponible en filas de tabla separadas de los KPIs (FRONT-006)', async () => {
@@ -71,7 +85,7 @@ describe('InventoryPage', () => {
     expect(availableBadges).toHaveLength(availableRows.length)
   })
 
-  it('permite filtrar por categoría al hacer clic en las pestañas', async () => {
+  it('permite filtrar por categoría al hacer clic en los chips compactos', async () => {
     const user = userEvent.setup()
     renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })
 
@@ -79,14 +93,44 @@ describe('InventoryPage', () => {
       expect(screen.getByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
     })
 
-    // Filtrar por Equipos
-    const tabEquipos = screen.getByRole('tab', { name: /^equipos/i })
-    await user.click(tabEquipos)
+    const chipsGroup = screen.getByRole('group', { name: 'Filtro de productos por categoría' })
+    const chipTodos = within(chipsGroup).getByRole('button', { name: /^todos/i })
+    const chipEquipos = within(chipsGroup).getByRole('button', { name: /^equipos/i })
+    expect(chipTodos).toHaveAttribute('aria-pressed', 'true')
+
+    await user.click(chipEquipos)
+    expect(chipEquipos).toHaveAttribute('aria-pressed', 'true')
 
     await waitFor(() => {
       expect(screen.getByText('Taladro Percutor Industrial 850W')).toBeInTheDocument()
       expect(screen.queryByText('Cemento Portland Tipo I (50kg)')).not.toBeInTheDocument()
     })
+
+    await user.click(chipTodos)
+    await waitFor(() => {
+      expect(screen.getByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
+    })
+  })
+
+  it('soporta navegación por teclado entre pestañas Productos e Indicadores', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InventoryPage repository={mockRepo} />, { initialPath: '/inventory' })
+
+    await screen.findByText('Cemento Portland Tipo I (50kg)')
+
+    const tabProductos = screen.getByRole('tab', { name: 'Productos' })
+    const tabIndicadores = screen.getByRole('tab', { name: 'Indicadores' })
+
+    tabProductos.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(tabIndicadores).toHaveFocus()
+    expect(tabIndicadores).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('region', { name: 'Métricas de inventario' })).toBeInTheDocument()
+
+    await user.keyboard('{Home}')
+    expect(tabProductos).toHaveFocus()
+    expect(tabProductos).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 
   it('permite buscar productos mediante el buscador con debounce', async () => {
@@ -114,7 +158,7 @@ describe('InventoryPage', () => {
       expect(screen.getByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
     })
 
-    // Botón en el banner
+    // Botón en el encabezado compacto
     const newBtn = screen.getByRole('button', { name: /\+ nuevo producto/i })
     await user.click(newBtn)
 
@@ -132,7 +176,7 @@ describe('InventoryPage', () => {
     // El drawer se cierra y aparece el aviso de éxito
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(screen.getByRole('status')).toHaveTextContent(/registrado con éxito/i)
+      expect(screen.getByText(/registrado con éxito/i)).toBeInTheDocument()
     })
   })
 
@@ -152,7 +196,8 @@ describe('InventoryPage', () => {
     })
   })
 
-  it('muestra mensaje de alerta y botón de reintentar si el repositorio falla', async () => {
+  it('muestra alerta con botón reintentar si falla y estado vacío en Indicadores sin getMetrics', async () => {
+    const user = userEvent.setup()
     const failingRepo: InventoryRepository = {
       list: vi.fn().mockRejectedValue(new Error('Fallo de conexión en inventario')),
       create: vi.fn(),
@@ -165,6 +210,9 @@ describe('InventoryPage', () => {
       expect(screen.getByText(/fallo de conexión en inventario/i)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: /reintentar/i })).toBeInTheDocument()
     })
+
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
+    expect(screen.getByText('Indicadores no disponibles')).toBeInTheDocument()
   })
 
   it('respeta el aislamiento de tenant', async () => {

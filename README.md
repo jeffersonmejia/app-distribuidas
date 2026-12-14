@@ -121,6 +121,17 @@ app-distribuidas/
     └── projects/            # Definición de tareas y herramienta de sincronización con GitHub Projects
 ```
 
+## Despliegue en Azure (Azure Container Apps con HTTPS)
+
+Se reemplazó el esquema inicial con Azure Container Instances (`*.azurecontainer.io`, solo HTTP) por **Azure Container Apps (`cae-appdist-develop` en `brazilsouth`)** con el fin de contar con **HTTPS administrado con certificado TLS válido** (`https://*.brazilsouth.azurecontainerapps.io`) sin requerir certificados manuales.
+
+- **Motivo técnico:** los proveedores de identidad externos (Google OAuth 2.0 y Microsoft Entra ID) exigen estrictamente `https://` en los *Authorized redirect URIs* para cualquier dominio público; migrar a Azure Container Apps habilita el registro de los endpoints OAuth/OIDC de Keycloak y la **autenticación federada en producción** (Google / Microsoft) manteniendo el flujo Authorization Code + PKCE con tokens únicamente en memoria.
+- **Servicios desplegados con HTTPS:**
+  - Frontend (React + Nginx): `https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Backend (Spring Boot Resource Server): `https://ca-backend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Keycloak (OIDC / Broker federado): `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+- **Arranque local equivalente:** ejecutar `.\pipelines\local.ps1` desde la raíz del repositorio.
+
 ## Puesta en marcha
 
 Para una copia limpia en Windows, sigue la [guía de ejecución local y recuperación](docs/ejecucion-local.md). Incluye PowerShell, PostgreSQL, roles separados de runtime y migración, requisitos OIDC, frontend y SonarQube opcional.

@@ -159,7 +159,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
   return { user, tenant, permissions }
 }
 
-export async function startOidcLogin(): Promise<void> {
+export async function startOidcLogin(idpHint?: string): Promise<void> {
   const { issuer, clientId } = getOidcConfig()
   if (!issuer || !clientId) {
     throw new SessionApiError('Configura VITE_OIDC_ISSUER y VITE_OIDC_CLIENT_ID para iniciar sesión.', 'service_unavailable')
@@ -199,6 +199,9 @@ export async function startOidcLogin(): Promise<void> {
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
   })
+  if (idpHint) {
+    params.set('kc_idp_hint', idpHint)
+  }
 
   window.location.assign(`${discovery.authorization_endpoint}?${params.toString()}`)
 }

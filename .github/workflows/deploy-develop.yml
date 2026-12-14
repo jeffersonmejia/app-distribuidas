@@ -1,32 +1,21 @@
 name: Deploy develop to Azure
 
 on:
-  push:
-    branches:
-      - develop
-    paths:
-      - '.github/workflows/deploy-develop.yml'
-      - '.dockerignore'
-      - 'infra/**'
-      - 'backend/**'
-      - 'frontend/**'
-      - 'package.json'
-      - 'package-lock.json'
   workflow_dispatch:
     inputs:
       operation:
-        description: "plan no crea recursos; deploy puede generar cargos."
+        description: "deploy_aca actualiza Azure Container Apps (HTTPS); plan valida Terraform sin crear recursos."
         type: choice
-        options: [plan, deploy]
-        default: plan
+        options: [deploy_aca, plan]
+        default: deploy_aca
         required: true
       enable_backend:
-        description: "Despliega Spring Boot. Requiere AUTH_ISSUER_URI y AUTH_AUDIENCE."
+        description: "Actualiza también el backend Spring Boot en Azure Container Apps."
         type: boolean
-        default: false
+        default: true
         required: true
       allow_azure_services_postgres:
-        description: "Abre PostgreSQL a todos los servicios Azure, incluso otras suscripciones."
+        description: "Solo para plan de Terraform; mantener false en producción."
         type: boolean
         default: false
         required: true
@@ -174,12 +163,8 @@ jobs:
             -backend-config="tenant_id=$AZURE_TENANT_ID" \
             -backend-config="subscription_id=$AZURE_SUBSCRIPTION_ID"
 
-      - name: Create the registry before publishing images
-        if: github.event_name == 'push' || inputs.operation == 'deploy'
-        run: terraform -chdir=infra apply -input=false -auto-approve -target=module.registry
-
       - name: Sign in to Azure Container Registry
-        if: github.event_name == 'push' || inputs.operation == 'deploy'
+        if: inputs.operation == 'deploy_aca'
         shell: bash
         env:
           REGISTRY_NAME: appdist${{ vars.AZURE_RESOURCE_SUFFIX }}
@@ -190,77 +175,32 @@ jobs:
             sleep 10
           done
 
-      - name: Build and push frontend and backend images
-        if: github.event_name == 'push' || inputs.operation == 'deploy'
-        shell: bash
-        env:
-          REGISTRY_NAME: appdist${{ vars.AZURE_RESOURCE_SUFFIX }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          registry_login_server="${REGISTRY_NAME}.azurecr.io"
-          docker build --file infra/docker/frontend.Dockerfile --tag "$registry_login_server/frontend:$IMAGE_TAG" .
-          docker push "$registry_login_server/frontend:$IMAGE_TAG"
-
-      - name: Build and push backend image
-        if: (github.event_name == 'push' || inputs.operation == 'deploy') && inputs.enable_backend
-        shell: bash
-        env:
-          REGISTRY_NAME: appdist${{ vars.AZURE_RESOURCE_SUFFIX }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          registry_login_server="${REGISTRY_NAME}.azurecr.io"
-          docker build --file infra/docker/backend.Dockerfile --tag "$registry_login_server/backend:$IMAGE_TAG" .
-          docker push "$registry_login_server/backend:$IMAGE_TAG"
-
-      - name: Create PostgreSQL before bootstrapping application roles
-        if: inputs.operation == 'deploy' && inputs.enable_backend
-        run: terraform -chdir=infra apply -input=false -auto-approve -target=module.postgres
-
-      - name: Create least-privilege PostgreSQL roles
-        if: inputs.operation == 'deploy' && inputs.enable_backend
+      - name: Build, push, and update Azure Container Apps (HTTPS)
+        if: inputs.operation == 'deploy_aca'
         shell: bash
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          SERVER_NAME: pg-appdist-develop-${{ vars.AZURE_RESOURCE_SUFFIX }}
-          POSTGRES_ADMIN_USERNAME: pgadmin
-          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
-          DB_RUNTIME_PASSWORD: ${{ secrets.DB_RUNTIME_PASSWORD }}
-          DB_MIGRATION_PASSWORD: ${{ secrets.DB_MIGRATION_PASSWORD }}
+          REGISTRY_NAME: appdist${{ vars.AZURE_RESOURCE_SUFFIX }}
+          IMAGE_TAG: ${{ github.sha }}
+          AUTH_ISSUER_URI: ${{ vars.AUTH_ISSUER_URI }}
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
-          runner_ip="$(curl --fail --silent --show-error https://api.ipify.org)"
-          if [[ ! "$runner_ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Could not determine the GitHub runner IPv4 address." >&2
-            exit 1
+          az extension add --name containerapp --upgrade --only-show-errors
+          registry="${REGISTRY_NAME}.azurecr.io"
+          backend_fqdn="$(az containerapp show -g "$RESOURCE_GROUP" -n ca-backend-develop --query properties.configuration.ingress.fqdn -o tsv)"
+          docker build --file infra/docker/frontend.Dockerfile \
+            --build-arg VITE_DATA_SOURCE=api \
+            --build-arg "VITE_API_BASE_URL=https://${backend_fqdn}" \
+            --build-arg "VITE_OIDC_ISSUER=${AUTH_ISSUER_URI}" \
+            --build-arg VITE_OIDC_CLIENT_ID=erp-frontend \
+            --tag "${registry}/frontend:${IMAGE_TAG}" .
+          docker push "${registry}/frontend:${IMAGE_TAG}"
+          az containerapp update -g "$RESOURCE_GROUP" -n ca-frontend-develop --image "${registry}/frontend:${IMAGE_TAG}" --output none
+          if [[ "${{ inputs.enable_backend }}" == "true" ]]; then
+            docker build --file infra/docker/backend.Dockerfile --tag "${registry}/backend:${IMAGE_TAG}" .
+            docker push "${registry}/backend:${IMAGE_TAG}"
+            az containerapp update -g "$RESOURCE_GROUP" -n ca-backend-develop --image "${registry}/backend:${IMAGE_TAG}" --output none
           fi
-          rule_name="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          az postgres flexible-server firewall-rule create \
-            --resource-group "$RESOURCE_GROUP" --server-name "$SERVER_NAME" \
-            --name "$rule_name" --start-ip-address "$runner_ip" --end-ip-address "$runner_ip" \
-            --output none
-          cleanup_firewall() {
-            az postgres flexible-server firewall-rule delete \
-              --resource-group "$RESOURCE_GROUP" --server-name "$SERVER_NAME" \
-              --name "$rule_name" --yes --output none || true
-          }
-          trap cleanup_firewall EXIT
-          export PGHOST="$(terraform -chdir=infra output -raw postgres_fqdn)"
-          export PGPORT=5432 PGDATABASE=erp_crm PGUSER="$POSTGRES_ADMIN_USERNAME" PGPASSWORD="$POSTGRES_ADMIN_PASSWORD"
-          for attempt in {1..36}; do
-            if psql "sslmode=require" -v ON_ERROR_STOP=1 -c 'SELECT 1' >/dev/null 2>&1; then break; fi
-            if [[ "$attempt" -eq 36 ]]; then echo "PostgreSQL did not accept the temporary runner firewall rule." >&2; exit 1; fi
-            sleep 10
-          done
-          psql "sslmode=require" -v ON_ERROR_STOP=1 --file=infra/scripts/bootstrap-db-roles.sql
 
       - name: Create a Terraform plan
+        if: inputs.operation == 'plan'
         run: terraform -chdir=infra plan -input=false -out="$RUNNER_TEMP/develop.tfplan"
-
-      - name: Apply the Terraform plan
-        if: github.event_name == 'push' || inputs.operation == 'deploy'
-        run: terraform -chdir=infra apply -input=false -auto-approve "$RUNNER_TEMP/develop.tfplan"
-
-      - name: Show the deployed frontend URL
-        if: github.event_name == 'push' || inputs.operation == 'deploy'
-        run: terraform -chdir=infra output -raw frontend_url
