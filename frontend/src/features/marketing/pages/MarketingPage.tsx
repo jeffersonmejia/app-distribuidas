@@ -5,7 +5,7 @@ import { ModuleLayout } from '../../../app/layouts'
 import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table, type TableColumn } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard, FilterTabs, type FilterTabItem } from '../../../components/ui'
+import { Button, Badge, MetricCard, FilterChips, type FilterChipItem } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { useSession } from '../../identity/hooks'
 import { getMarketingRepository, MarketingApiError, type MarketingRepository } from '../services'
@@ -221,7 +221,7 @@ export function MarketingPage({ repository }: MarketingPageProps) {
     setReloadKey((k) => k + 1)
   }
 
-  const tabs: FilterTabItem<CampaignStatus | ''>[] = [
+  const tabs: FilterChipItem<CampaignStatus | ''>[] = [
     { id: '', label: 'Todas', count: metricsLoading ? undefined : metrics.total },
     { id: 'DRAFT', label: 'Borrador' },
     { id: 'SCHEDULED', label: 'Programada' },
@@ -339,10 +339,10 @@ export function MarketingPage({ repository }: MarketingPageProps) {
         {activeTab === 'campanas' ? (
           <div className="marketing-page__content">
             <div className="marketing-page__status-filter">
-              <FilterTabs
-                tabs={tabs}
-                activeTab={statusFilter}
-                onTabChange={handleStatusChange}
+              <FilterChips
+                items={tabs}
+                activeId={statusFilter}
+                onSelect={handleStatusChange}
                 ariaLabel="Filtro por estado de campaña"
                 className="marketing-page__status-tabs"
               />

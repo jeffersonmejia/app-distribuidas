@@ -67,11 +67,27 @@ describe('MarketingPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<MarketingPage repository={new TestRepo()} />, { initialPath: '/marketing' })
     await waitFor(() => expect(screen.getByText('Campaña Activa')).toBeInTheDocument())
-    await user.click(screen.getByRole('tab', { name: /^Activa/i }))
+    await user.click(screen.getByRole('button', { name: /^Activa/i }))
     await waitFor(() => {
       expect(screen.getByText('Campaña Activa')).toBeInTheDocument()
       expect(screen.queryByText('Campaña Borrador')).not.toBeInTheDocument()
     })
+  })
+
+  it('expone los chips de estado como botones accesibles y mantiene clicables los estados sin campañas', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<MarketingPage repository={new TestRepo()} />, { initialPath: '/marketing' })
+    await waitFor(() => expect(screen.getByText('Campaña Activa')).toBeInTheDocument())
+
+    const chips = screen.getByRole('group', { name: 'Filtro por estado de campaña' })
+    const active = within(chips).getByRole('button', { name: /^Activa/i })
+    const scheduled = within(chips).getByRole('button', { name: /^Programada/i })
+    expect(active).toHaveAttribute('aria-pressed', 'false')
+    expect(scheduled).not.toBeDisabled()
+
+    await user.click(scheduled)
+    expect(scheduled).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(screen.queryByText('Campaña Activa')).not.toBeInTheDocument())
   })
 
   it('muestra error seguro de servicio no disponible', async () => {

@@ -5,7 +5,7 @@ import { ModuleLayout } from '../../../app/layouts'
 import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard } from '../../../components/ui'
+import { Button, Badge, MetricCard, FilterChips } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { ProductDrawer } from '../components/ProductDrawer'
 import { ProductActionsMenu } from '../components/ProductActionsMenu'
@@ -385,29 +385,13 @@ export function InventoryPage({ repository, initialTab = 'productos' }: Inventor
 
         {activeTab === 'productos' ? (
           <>
-            <div
+            <FilterChips
+              items={categoryOptions}
+              activeId={categoryFilter}
+              onSelect={handleCategoryChip}
+              ariaLabel="Filtro de productos por categoría"
               className="inventory-page__category-chips"
-              role="group"
-              aria-label="Filtro de productos por categoría"
-            >
-              {categoryOptions.map((cat) => {
-                const isSelected = categoryFilter === cat.id
-                return (
-                  <button
-                    key={cat.id || 'all'}
-                    type="button"
-                    aria-pressed={isSelected}
-                    className={`inventory-page__chip${isSelected ? ' inventory-page__chip--active' : ''}`}
-                    onClick={() => handleCategoryChip(cat.id)}
-                  >
-                    <span>{cat.label}</span>
-                    {cat.count !== undefined ? (
-                      <span className="inventory-page__chip-count">{cat.count}</span>
-                    ) : null}
-                  </button>
-                )
-              })}
-            </div>
+            />
 
             <div className="inventory-page__content">{productsContent}</div>
           </>

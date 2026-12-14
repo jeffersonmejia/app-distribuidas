@@ -6,7 +6,7 @@ import { ModuleLayout } from '../../../app/layouts'
 import { CompactModuleHeader } from '../../../components/navigation'
 import { Table, type TableColumn } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard, type BadgeVariant } from '../../../components/ui'
+import { Button, Badge, MetricCard, FilterChips, type BadgeVariant } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { SaleDetailDrawer } from '../components/SaleDetailDrawer'
 import { getPosRepository, type PosRepository } from '../services'
@@ -363,25 +363,13 @@ export function PosPage({ repository }: PosPageProps) {
               />
             </section>
 
-            <div className="pos-page__status-chips" role="group" aria-label="Filtro por estado de venta">
-              {statusChips.map((chip) => {
-                const isSelected = statusFilter === chip.id
-                return (
-                  <button
-                    key={chip.id || 'all'}
-                    type="button"
-                    aria-pressed={isSelected}
-                    className={`pos-page__chip${isSelected ? ' pos-page__chip--active' : ''}`}
-                    onClick={() => handleStatusChip(chip.id)}
-                  >
-                    <span>{chip.label}</span>
-                    {chip.count !== undefined ? (
-                      <span className="pos-page__chip-count">{chip.count}</span>
-                    ) : null}
-                  </button>
-                )
-              })}
-            </div>
+            <FilterChips
+              items={statusChips}
+              activeId={statusFilter}
+              onSelect={handleStatusChip}
+              ariaLabel="Filtro por estado de venta"
+              className="pos-page__status-chips"
+            />
           </>
         ) : null}
 
