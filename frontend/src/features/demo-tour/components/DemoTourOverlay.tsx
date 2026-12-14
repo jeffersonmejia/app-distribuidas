@@ -146,7 +146,7 @@ export function DemoTourOverlay() {
     clearZoom()
     if (!el) return
     const tag = el.tagName.toLowerCase()
-    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('app-topbar__subnav')) {
+    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('module-tabs__list')) {
       return
     }
     el.classList.add('demo-tour-zoomed')

@@ -82,7 +82,7 @@
 
   /* Layout dimensions */
   --sidebar-width: 4.625rem;
-  --topbar-height: 3.75rem;
+  --module-bar-height: 3rem;
 
   --font-sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;

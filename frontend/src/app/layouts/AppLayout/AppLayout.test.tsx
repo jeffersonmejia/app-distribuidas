@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { AppLayout } from './AppLayout'
 import { PlaceholderPage } from '../PlaceholderPage'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
@@ -52,8 +51,7 @@ describe('AppLayout and PlaceholderPage', () => {
     expect(crmLink).toHaveAttribute('aria-current', 'page')
   })
 
-  it('renderiza la barra superior con buscador expandible a la derecha y subsecciones solo en resumen', async () => {
-    const user = userEvent.setup()
+  it('no renderiza barra superior propia porque vive dentro de ModuleLayout', () => {
     renderWithProviders(
       <AppLayout currentPath="/crm">
         <div>Contenido CRM</div>
@@ -61,13 +59,9 @@ describe('AppLayout and PlaceholderPage', () => {
       { initialPath: '/crm' },
     )
 
-    expect(screen.getByRole('banner', { name: 'Barra superior' })).toBeInTheDocument()
-    expect(screen.queryByRole('tablist', { name: 'Subsecciones del resumen' })).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Abrir buscador' }))
-    const search = screen.getByLabelText(/Buscar clientes, facturas, transacciones/i)
-    expect(search).toBeInTheDocument()
-    expect(screen.queryByRole('status', { name: /Estado de conexión/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Buscar en el sistema/i })).not.toBeInTheDocument()
+    expect(screen.getByText('Contenido CRM')).toBeInTheDocument()
   })
 
   it('PlaceholderPage renderiza el PageHeader y Card con EmptyState conforme a arquitectura', () => {

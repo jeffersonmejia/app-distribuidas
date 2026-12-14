@@ -91,6 +91,7 @@ describe('AccountingPage', () => {
   })
 
   it('renderiza encabezado, métricas y tabla de asientos', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<AccountingPage repository={new FastAccountingRepo()} />, { initialPath: '/accounting' })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Contabilidad' })).toBeInTheDocument()
@@ -98,6 +99,9 @@ describe('AccountingPage', () => {
       expect(screen.getByText('AS-2026-0412')).toBeInTheDocument()
       expect(screen.getByText('Cobro de factura')).toBeInTheDocument()
     })
+
+    await user.click(screen.getByRole('tab', { name: 'Resumen' }))
+
     expect(screen.getByText('Asientos')).toBeInTheDocument()
     expect(screen.getByText('Total debe')).toBeInTheDocument()
     expect(screen.getByText('Total haber')).toBeInTheDocument()
@@ -116,6 +120,12 @@ describe('AccountingPage', () => {
     const user = userEvent.setup()
     renderWithProviders(<AccountingPage repository={new FastAccountingRepo()} />, { initialPath: '/accounting' })
     await waitFor(() => expect(screen.getByText('AS-2026-0412')).toBeInTheDocument())
+
+    const toolbar = screen.getByRole('group', { name: 'Filtros del libro diario' })
+    expect(within(toolbar).getByRole('searchbox')).toHaveAccessibleName('Buscar')
+    expect(
+      within(toolbar).getByRole('combobox', { name: /seleccionar período contable/i }),
+    ).toBeInTheDocument()
 
     await user.type(screen.getByPlaceholderText(/buscar por código, glosa o cuenta/i), 'nómina')
     await waitFor(() => {

@@ -1,7 +1,8 @@
 // SOLID: SRP - RENDERIZA LA VISTA PRINCIPAL DE PROYECTOS CON LISTADO, METRICAS Y CREACION.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { PageHeader } from '../../../components/navigation'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ModuleLayout } from '../../../app/layouts'
+import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table, type TableColumn } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
 import { Button, Badge, MetricCard } from '../../../components/ui'
@@ -30,6 +31,13 @@ interface ProjectMetrics {
   completedTasks: number
   inProgressTasks: number
 }
+
+export type ProjectsTabId = 'proyectos' | 'indicadores'
+
+const PROJECTS_TABS: ModuleTabItem<ProjectsTabId>[] = [
+  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'indicadores', label: 'Indicadores' },
+]
 
 export interface ProjectsPageProps {
   repository?: ProjectRepository
@@ -69,6 +77,9 @@ export function ProjectsPage({ repository }: ProjectsPageProps) {
     void tenantId
     return repository ?? getProjectRepository()
   }, [repository, tenantId])
+
+  const [activeTab, setActiveTab] = useState<ProjectsTabId>('proyectos')
+  const tabsIdPrefix = useId()
 
   const [projects, setProjects] = useState<Project[]>([])
   const [page, setPage] = useState(0)
@@ -190,16 +201,16 @@ export function ProjectsPage({ repository }: ProjectsPageProps) {
   const totalLabel = metrics?.totalProjects ?? projects.length
   const description = `${totalLabel} proyectos registrados · Seguimiento de avance por tareas`
 
-  let content: ReactNode
+  let listContent: ReactNode
 
   if (loadState === 'loading') {
-    content = (
+    listContent = (
       <div className="projects-page__state">
         <Spinner size="lg" label="Cargando proyectos..." />
       </div>
     )
   } else if (loadState === 'error') {
-    content = (
+    listContent = (
       <Alert variant="error" title="Error al cargar proyectos">
         <p>{errorMessage}</p>
         <Button variant="secondary" size="sm" onClick={handleRetry}>
@@ -208,7 +219,7 @@ export function ProjectsPage({ repository }: ProjectsPageProps) {
       </Alert>
     )
   } else if (projects.length === 0) {
-    content = (
+    listContent = (
       <EmptyState
         title="Sin proyectos"
         description={
@@ -226,165 +237,189 @@ export function ProjectsPage({ repository }: ProjectsPageProps) {
       />
     )
   } else {
-    content = (
+    listContent = (
       <>
-        <Table columns={COLUMNS} caption="Listado de proyectos y avance">
-          {projects.map((project) => {
-            const tasks = tasksByProject[project.id] ?? []
-            const progress = getProjectProgress(tasks)
-            return (
-              <tr key={project.id} className="projects-page__row">
-                <td className="projects-page__cell">
-                  <div className="projects-page__name-cell">
-                    <span className="projects-page__name">{project.name}</span>
-                    {project.description && (
-                      <span className="projects-page__description">{project.description}</span>
-                    )}
-                  </div>
-                </td>
-                <td className="projects-page__cell">
-                  <div className="projects-page__dates">
-                    <span>{formatProjectDate(project.startDate)}</span>
-                    <span className="projects-page__dates-sep">-</span>
-                    <span>{formatProjectDate(project.endDate)}</span>
-                  </div>
-                </td>
-                <td className="projects-page__cell">
-                  <div
-                    className="projects-page__progress"
-                    aria-label={`Avance ${progress.percentage} por ciento`}
-                  >
-                    <div className="projects-page__progress-meta">
-                      <span className="projects-page__progress-value">{progress.percentage}%</span>
-                      <span className="projects-page__progress-count">
-                        {progress.completedTasks}/{progress.totalTasks}
-                      </span>
+        <div className="projects-page__table-scroll">
+          <Table columns={COLUMNS} caption="Listado de proyectos y avance">
+            {projects.map((project) => {
+              const tasks = tasksByProject[project.id] ?? []
+              const progress = getProjectProgress(tasks)
+              return (
+                <tr key={project.id} className="projects-page__row">
+                  <td className="projects-page__cell">
+                    <div className="projects-page__name-cell">
+                      <span className="projects-page__name">{project.name}</span>
+                      {project.description && (
+                        <span className="projects-page__description">{project.description}</span>
+                      )}
                     </div>
+                  </td>
+                  <td className="projects-page__cell">
+                    <div className="projects-page__dates">
+                      <span>{formatProjectDate(project.startDate)}</span>
+                      <span className="projects-page__dates-sep">-</span>
+                      <span>{formatProjectDate(project.endDate)}</span>
+                    </div>
+                  </td>
+                  <td className="projects-page__cell">
                     <div
-                      className="projects-page__progress-track"
-                      role="progressbar"
-                      aria-valuenow={progress.percentage}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
+                      className="projects-page__progress"
+                      aria-label={`Avance ${progress.percentage} por ciento`}
                     >
+                      <div className="projects-page__progress-meta">
+                        <span className="projects-page__progress-value">{progress.percentage}%</span>
+                        <span className="projects-page__progress-count">
+                          {progress.completedTasks}/{progress.totalTasks}
+                        </span>
+                      </div>
                       <div
-                        className="projects-page__progress-bar"
-                        style={{ width: `${progress.percentage}%` }}
-                      />
+                        className="projects-page__progress-track"
+                        role="progressbar"
+                        aria-valuenow={progress.percentage}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="projects-page__progress-bar"
+                          style={{ width: `${progress.percentage}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td className="projects-page__cell">
-                  <Badge variant={progress.totalTasks > 0 ? 'info' : 'neutral'}>
-                    {progress.totalTasks} tareas
-                  </Badge>
-                </td>
-                <td className="projects-page__cell projects-page__cell--right">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Ver tablero de ${project.name}`}
-                  >
-                    Ver tablero
-                  </Button>
-                </td>
-              </tr>
-            )
-          })}
-        </Table>
+                  </td>
+                  <td className="projects-page__cell">
+                    <Badge variant={progress.totalTasks > 0 ? 'info' : 'neutral'}>
+                      {progress.totalTasks} tareas
+                    </Badge>
+                  </td>
+                  <td className="projects-page__cell projects-page__cell--right">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setSelectedProject(project)}
+                      aria-label={`Ver tablero de ${project.name}`}
+                    >
+                      Ver tablero
+                    </Button>
+                  </td>
+                </tr>
+              )
+            })}
+          </Table>
+        </div>
 
-        <Pagination
-          currentPage={page}
-          hasNext={hasNext}
-          onPageChange={(next) => {
-            setLoadState('loading')
-            setPage(next)
-          }}
-          isLoading={false}
-          itemsCount={projects.length}
-          itemLabel="proyecto"
-          itemLabelPlural="proyectos"
-        />
+        <div className="projects-page__pagination">
+          <Pagination
+            currentPage={page}
+            hasNext={hasNext}
+            onPageChange={(next) => {
+              setLoadState('loading')
+              setPage(next)
+            }}
+            isLoading={false}
+            itemsCount={projects.length}
+            itemLabel="proyecto"
+            itemLabelPlural="proyectos"
+          />
+        </div>
       </>
     )
   }
 
   return (
-    <div className="projects-page">
-      <PageHeader
-        title="Proyectos"
-        description={description}
-        badgeText="Módulo operativo · Seguimiento de proyectos"
-        searchPlaceholder="Buscar por nombre o descripción..."
-        searchValue={searchInput}
-        onSearchChange={handleSearchChange}
-        actions={
-          <Button
-            variant="primary"
-            className="projects-page__header-btn--primary"
-            onClick={() => setDrawerOpen(true)}
-          >
-            + Nuevo proyecto
-          </Button>
-        }
-      />
-
-      {successNotice && (
-        <div role="status" className="projects-page__status-banner">
-          {successNotice}
-        </div>
-      )}
-
-      <section className="projects-page__metrics" aria-label="Métricas de proyectos">
-        <MetricCard
+    <ModuleLayout
+      idPrefix={tabsIdPrefix}
+      activeTabId={activeTab}
+      bodyClassName="projects-page__layout-body"
+      tabs={
+        <ModuleTabs
+          tabs={PROJECTS_TABS}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Vistas de proyectos"
+          idPrefix={tabsIdPrefix}
+        />
+      }
+    >
+      <div className="projects-page">
+        <CompactModuleHeader
           title="Proyectos"
-          value={metrics?.totalProjects ?? (metricsLoading ? '…' : 0)}
-          subtitle="Registrados en la organización"
-          iconVariant="primary"
-          icon={<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h4v3h4a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h4V4zm4 5h-4v2h4V9zM6 11v7h12v-7H6z" /></svg>}
+          description={description}
+          badgeText="MÓDULO OPERATIVO · Seguimiento de proyectos"
+          searchPlaceholder="Buscar por nombre o descripción..."
+          searchValue={searchInput}
+          onSearchChange={handleSearchChange}
+          actions={
+            <Button
+              variant="primary"
+              size="sm"
+              className="projects-page__header-btn--primary"
+              onClick={() => setDrawerOpen(true)}
+            >
+              + Nuevo proyecto
+            </Button>
+          }
         />
-        <MetricCard
-          title="Tareas totales"
-          value={metrics?.totalTasks ?? (metricsLoading ? '…' : 0)}
-          subtitle="En todos los proyectos"
-          iconVariant="neutral"
-          icon={<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4l-1.41-1.41L12 11.17 10.41 9.59 9 11zm-5 9h16v-2H4v2zm0-6h8v-2H4v2zm0-6h8V6H4v2z" /></svg>}
-        />
-        <MetricCard
-          title="Completadas"
-          value={metrics?.completedTasks ?? (metricsLoading ? '…' : 0)}
-          subtitle="Tareas finalizadas"
-          iconVariant="success"
-          icon={<span aria-hidden="true">✓</span>}
-        />
-        <MetricCard
-          title="En progreso"
-          value={metrics?.inProgressTasks ?? (metricsLoading ? '…' : 0)}
-          subtitle="Tareas en ejecución"
-          iconVariant="warning"
-          icon={<span aria-hidden="true">↻</span>}
-        />
-      </section>
 
-      {content}
+        {successNotice && (
+          <div role="status" className="projects-page__status-banner">
+            {successNotice}
+          </div>
+        )}
 
-      <ProjectDrawer
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onCreated={handleCreated}
-        repository={repo}
-      />
+        {activeTab === 'proyectos' ? (
+          <div className="projects-page__content">{listContent}</div>
+        ) : null}
 
-      <ProjectDetailDrawer
-        key={selectedProject?.id ?? 'closed'}
-        isOpen={selectedProject !== null}
-        project={selectedProject}
-        repository={repo}
-        onClose={() => setSelectedProject(null)}
-        onTasksChange={handleDetailTasksChange}
-      />
-    </div>
+        {activeTab === 'indicadores' ? (
+          <section className="projects-page__metrics" aria-label="Métricas de proyectos">
+            <MetricCard
+              title="Proyectos"
+              value={metrics?.totalProjects ?? (metricsLoading ? '…' : 0)}
+              subtitle="Registrados en la organización"
+              iconVariant="primary"
+              icon={<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h4v3h4a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h4V4zm4 5h-4v2h4V9zM6 11v7h12v-7H6z" /></svg>}
+            />
+            <MetricCard
+              title="Tareas totales"
+              value={metrics?.totalTasks ?? (metricsLoading ? '…' : 0)}
+              subtitle="En todos los proyectos"
+              iconVariant="neutral"
+              icon={<svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4l-1.41-1.41L12 11.17 10.41 9.59 9 11zm-5 9h16v-2H4v2zm0-6h8v-2H4v2zm0-6h8V6H4v2z" /></svg>}
+            />
+            <MetricCard
+              title="Completadas"
+              value={metrics?.completedTasks ?? (metricsLoading ? '…' : 0)}
+              subtitle="Tareas finalizadas"
+              iconVariant="success"
+              icon={<span aria-hidden="true">✓</span>}
+            />
+            <MetricCard
+              title="En progreso"
+              value={metrics?.inProgressTasks ?? (metricsLoading ? '…' : 0)}
+              subtitle="Tareas en ejecución"
+              iconVariant="warning"
+              icon={<span aria-hidden="true">↻</span>}
+            />
+          </section>
+        ) : null}
+
+        <ProjectDrawer
+          isOpen={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          onCreated={handleCreated}
+          repository={repo}
+        />
+
+        <ProjectDetailDrawer
+          key={selectedProject?.id ?? 'closed'}
+          isOpen={selectedProject !== null}
+          project={selectedProject}
+          repository={repo}
+          onClose={() => setSelectedProject(null)}
+          onTasksChange={handleDetailTasksChange}
+        />
+      </div>
+    </ModuleLayout>
   )
 }
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { RouterProvider, useRouter } from './app/router'
-import { AppLayout, PlaceholderPage } from './app/layouts'
+import { AppLayout, ModuleLayout, PlaceholderPage } from './app/layouts'
 import LoginPage from './features/identity/pages/LoginPage'
 import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
 import { OnboardingPage } from './features/onboarding/pages/OnboardingPage'
@@ -184,10 +184,12 @@ export function AppContent() {
       ) : route.path === '/admin' ? (
         canManageOnboarding ? <AdminApprovalsPage /> : <StatusPage variant="forbidden" />
       ) : (
-        <PlaceholderPage
-          title={moduleInfo.title}
-          description={moduleInfo.description}
-        />
+        <ModuleLayout>
+          <PlaceholderPage
+            title={moduleInfo.title}
+            description={moduleInfo.description}
+          />
+        </ModuleLayout>
       )}
     </AppLayout>
   )

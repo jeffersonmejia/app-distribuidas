@@ -83,7 +83,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   {
     id: 'dashboard-operations',
     route: '/',
-    clickSelector: '.app-topbar__subnav button:nth-child(3)',
+    clickSelector: '.module-tabs__list button:nth-child(3)',
     targetSelector: '.dashboard-page',
     innerSelector: '.dashboard-page__row-2',
     innerLabel: 'Ventas recientes y stock crítico',
@@ -102,7 +102,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
   {
     id: 'dashboard-management',
     route: '/',
-    clickSelector: '.app-topbar__subnav button:nth-child(4)',
+    clickSelector: '.module-tabs__list button:nth-child(4)',
     targetSelector: '.dashboard-page',
     innerSelector: '.dashboard-page__row-3',
     innerLabel: 'Proyectos, marketing y contabilidad',

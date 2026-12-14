@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react'
 import { Sidebar } from '../../../components/navigation/Sidebar'
-import { TopBar } from '../../../components/navigation/TopBar/TopBar'
 import './AppLayout.css'
 
-// SOLID: SRP - ESTRUCTURA EL CONTENEDOR PRINCIPAL, SKIP LINK, SIDEBAR Y BARRA SUPERIOR.
+// SOLID: SRP - ESTRUCTURA EL CONTENEDOR PRINCIPAL, SKIP LINK, SIDEBAR Y CONTENIDO.
 
 export interface AppLayoutProps {
   currentPath: string
@@ -18,7 +17,6 @@ export function AppLayout({ currentPath, children }: AppLayoutProps) {
       </a>
 
       <Sidebar currentPath={currentPath} />
-      <TopBar currentPath={currentPath} />
 
       <main id="main-content" className="app-layout__content" tabIndex={-1}>
         {children}

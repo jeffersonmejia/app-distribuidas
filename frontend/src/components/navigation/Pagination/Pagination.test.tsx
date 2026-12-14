@@ -80,4 +80,26 @@ describe('Pagination Component', () => {
     )
     expect(screen.getByText(/mostrando/i)).toHaveTextContent('Mostrando 1 producto (Página 1)')
   })
+
+  it('muestra como máximo 5 botones numerados de página y navega al hacer clic', async () => {
+    const user = userEvent.setup()
+    const handlePageChange = vi.fn()
+
+    render(
+      <Pagination
+        currentPage={4}
+        hasNext={true}
+        totalPages={12}
+        onPageChange={handlePageChange}
+      />,
+    )
+
+    const pageButtons = screen.getAllByRole('button', { name: /Ir a página \d+/i })
+    expect(pageButtons).toHaveLength(5)
+    expect(pageButtons.map((btn) => btn.textContent)).toEqual(['3', '4', '5', '6', '7'])
+    expect(screen.getByRole('button', { name: 'Ir a página 5' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(screen.getByRole('button', { name: 'Ir a página 7' }))
+    expect(handlePageChange).toHaveBeenCalledWith(6)
+  })
 })
