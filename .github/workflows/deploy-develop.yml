@@ -48,6 +48,9 @@ jobs:
       TF_VAR_postgres_admin_password: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
       TF_VAR_db_runtime_password: ${{ secrets.DB_RUNTIME_PASSWORD }}
       TF_VAR_db_migration_password: ${{ secrets.DB_MIGRATION_PASSWORD }}
+      TF_VAR_paypal_environment: ${{ vars.PAYPAL_ENVIRONMENT || 'sandbox' }}
+      TF_VAR_paypal_client_id: ${{ vars.PAYPAL_CLIENT_ID }}
+      TF_VAR_paypal_client_secret: ${{ secrets.PAYPAL_CLIENT_SECRET }}
       TF_VAR_enable_backend: ${{ github.event_name == 'push' && 'false' || inputs.enable_backend }}
       TF_VAR_allow_azure_services_postgres: ${{ github.event_name == 'push' && 'false' || inputs.allow_azure_services_postgres }}
       TF_VAR_auth_issuer_uri: ${{ vars.AUTH_ISSUER_URI }}
