@@ -37,3 +37,16 @@ Thumbs.db
 .dev-local/
 .local-logs/
 frontend/.env.local
+users.md
+
+# Playwright E2E reports
+playwright-report/
+playwright-report-self-test/
+test-results/
+
+# Terraform local state (failover AWS)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
