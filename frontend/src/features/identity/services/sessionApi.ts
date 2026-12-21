@@ -75,6 +75,11 @@ export class SessionApiRepository implements SessionRepository {
     return user
   }
 
+  refresh(): void {
+    this.currentUser = null
+    this.currentTenant = null
+  }
+
   async signOut(): Promise<void> {
     clearAuthSession()
     this.currentUser = null

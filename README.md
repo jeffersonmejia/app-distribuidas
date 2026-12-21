@@ -39,6 +39,7 @@ Este repositorio contiene una plataforma ERP + CRM multitenant en desarrollo: su
 | **POS** | Transacciones de punto de venta |
 | **Projects** | Proyectos y tareas con prioridad y estado |
 | **Marketing** | Campañas, plantillas de correo, gestión de consentimiento y envío por SMTP |
+| **Billing** | 3 planes de suscripción, pago con PayPal y registro obligatorio de la empresa en el primer ingreso |
 
 ## Arquitectura
 
@@ -158,6 +159,7 @@ npm --prefix frontend run lint
 | Operación de tenancy | [`docs/tenancy-operacion.md`](docs/tenancy-operacion.md) |
 | Autenticación | [`docs/autenticacion.md`](docs/autenticacion.md) |
 | Contabilidad | [`docs/accounting.md`](docs/accounting.md) |
+| Planes, pago y registro de empresa | [`docs/billing.md`](docs/billing.md) |
 | ORM code-first | [`docs/orm-code-first.md`](docs/orm-code-first.md) |
 | Prueba de APIs | [`docs/prueba-apis.md`](docs/prueba-apis.md) |
 | Estrategia de pruebas | [`docs/testing.md`](docs/testing.md) |

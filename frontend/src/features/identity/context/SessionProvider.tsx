@@ -98,6 +98,11 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     setTenant(null)
   }, [repo])
 
+  const handleRefreshSession = useCallback(async () => {
+    repo.refresh?.()
+    await loadSession()
+  }, [repo, loadSession])
+
   const value: SessionContextValue = {
     user,
     tenant,
@@ -106,6 +111,7 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
     signInWithProvider: handleSignInWithProvider,
     completeOidcCallback: handleCompleteOidcCallback,
     signOut: handleSignOut,
+    refreshSession: handleRefreshSession,
   }
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

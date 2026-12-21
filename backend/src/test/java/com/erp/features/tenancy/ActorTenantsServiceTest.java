@@ -41,7 +41,8 @@ class ActorTenantsServiceTest {
         @Override public void rollback(TransactionStatus status) { }
     };
     private final ActorTenantsService service = new ActorTenantsService(
-            authenticatedActor, memberships, tenants, postgresContext, txManager);
+            authenticatedActor, memberships, tenants, postgresContext, txManager,
+            mock(org.springframework.jdbc.core.JdbcTemplate.class));
 
     @Test
     void returnsOnlyActiveTenantsWithSortedPermissions() {

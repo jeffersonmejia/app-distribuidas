@@ -16,6 +16,9 @@ import { Card } from './components/ui/Card'
 import { EmptyState } from './components/feedback/EmptyState'
 import { SessionProvider } from './features/identity/context'
 import { useSession } from './features/identity/hooks'
+import { OnboardingPage } from './features/billing/pages/OnboardingPage'
+import { isPathIncludedInPlan } from './features/billing/utils/planAccess'
+import { getAuthSession } from './lib/sessionStore'
 
 //SOLID: SRP — ORQUESTA EL RENDERIZADO DE RUTAS BASE DEL SISTEMA DENTRO O FUERA DE APPLAYOUT.
 
@@ -60,7 +63,7 @@ export const MODULE_DESCRIPTIONS: Record<string, { title: string; description: s
 
 export function AppContent() {
   const { pathname, route, navigate } = useRouter()
-  const { user, isLoading } = useSession()
+  const { user, isLoading, refreshSession, signOut } = useSession()
 
   useEffect(() => {
     if (!isLoading && !user && route.path !== '/login' && route.path !== '/auth/callback') {
@@ -83,6 +86,36 @@ export function AppContent() {
 
   if (!user) {
     return null
+  }
+
+  // Primer ingreso: sin empresa activa no se entra al sistema hasta elegir plan, pagar y registrar la empresa.
+  if (!user.tenantId) {
+    return (
+      <OnboardingPage
+        userEmail={user.email}
+        onCompleted={refreshSession}
+        onSignOut={async () => {
+          await signOut()
+          navigate('/login', { replace: true })
+        }}
+      />
+    )
+  }
+
+  // Módulos que el plan contratado no incluye.
+  if (!isPathIncludedInPlan(route.path, getAuthSession().permissions)) {
+    return (
+      <AppLayout currentPath={pathname}>
+        <ModuleLayout>
+          <Card>
+            <EmptyState
+              title="Módulo no incluido en tu plan"
+              description="Este módulo está disponible en un plan superior. Contacta al administrador de tu empresa para mejorar el plan."
+            />
+          </Card>
+        </ModuleLayout>
+      </AppLayout>
+    )
   }
 
   // Si la ruta no está registrada en la tabla de rutas
