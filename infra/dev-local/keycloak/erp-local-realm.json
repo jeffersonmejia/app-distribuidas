@@ -70,6 +70,22 @@
           "temporary": false
         }
       ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "nuevo@erp-local.test",
+      "email": "nuevo@erp-local.test",
+      "emailVerified": true,
+      "firstName": "Usuario",
+      "lastName": "Sin empresa",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ErpNuevo2026!",
+          "temporary": false
+        }
+      ]
     }
   ]
 }

@@ -16,6 +16,7 @@ import com.erp.features.tenancy.infrastructure.persistence.MembershipRepository;
 import com.erp.features.tenancy.infrastructure.persistence.PostgresTransactionContext;
 import com.erp.features.tenancy.infrastructure.persistence.TenantEntity;
 import com.erp.features.tenancy.infrastructure.persistence.TenantRepository;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -29,13 +30,16 @@ public class ActorTenantsService implements ActorTenants {
     private final TenantRepository tenants;
     private final PostgresTransactionContext postgresContext;
     private final TransactionTemplate readOnlyTransaction;
+    private final JdbcTemplate jdbc;
 
     public ActorTenantsService(
             AuthenticatedActor authenticatedActor,
             MembershipRepository memberships,
             TenantRepository tenants,
             PostgresTransactionContext postgresContext,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.authenticatedActor = authenticatedActor;
         this.memberships = memberships;
         this.tenants = tenants;
@@ -61,6 +65,7 @@ public class ActorTenantsService implements ActorTenants {
                     .toList();
             Map<UUID, TenantEntity> tenantsById = tenants.findAllById(tenantIds).stream()
                     .collect(Collectors.toMap(TenantEntity::getId, Function.identity()));
+            Map<UUID, String> names = companyNames(tenantIds);
             return activeMemberships.stream()
                     .filter(membership -> {
                         TenantEntity tenant = tenantsById.get(membership.getTenantId());
@@ -69,9 +74,23 @@ public class ActorTenantsService implements ActorTenants {
                     .map(membership -> new ActorTenantView(
                             membership.getTenantId(),
                             tenantsById.get(membership.getTenantId()).getStatus(),
-                            membership.getPermissionCodes().stream().sorted().toList()))
+                            membership.getPermissionCodes().stream().sorted().toList(),
+                            names.get(membership.getTenantId())))
                     .toList();
         });
         return result == null ? List.of() : result;
+    }
+
+    //SOLID: SRP — LEE LOS NOMBRES DE EMPRESA VISIBLES BAJO LA POLÍTICA DE DESCUBRIMIENTO DEL ACTOR.
+    private Map<UUID, String> companyNames(List<UUID> tenantIds) {
+        Map<UUID, String> names = new java.util.HashMap<>();
+        String placeholders = String.join(", ", java.util.Collections.nCopies(tenantIds.size(), "?"));
+        jdbc.query(
+                "SELECT tenant_id, company_name FROM tenant_profile WHERE tenant_id IN (" + placeholders + ")",
+                row -> {
+                    names.put(row.getObject("tenant_id", UUID.class), row.getString("company_name"));
+                },
+                tenantIds.toArray());
+        return names;
     }
 }

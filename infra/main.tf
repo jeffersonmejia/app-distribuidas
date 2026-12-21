@@ -50,12 +50,15 @@ module "application" {
     DB_MIGRATION_URL       = "jdbc:postgresql://${module.postgres.fqdn}:5432/${var.postgres_database_name}?sslmode=require"
     DB_MIGRATION_USER      = "erp_migrator"
     MARKETING_SMTP_USER    = var.marketing_smtp_user
+    PAYPAL_ENVIRONMENT     = var.paypal_environment
+    PAYPAL_CLIENT_ID       = var.paypal_client_id
     JAVA_TOOL_OPTIONS      = "-XX:MaxRAMPercentage=70"
   }
   backend_secure_environment = {
     DB_RUNTIME_PASSWORD         = var.db_runtime_password
     DB_MIGRATION_PASSWORD       = var.db_migration_password
     MARKETING_SMTP_APP_PASSWORD = var.marketing_smtp_app_password
+    PAYPAL_CLIENT_SECRET        = var.paypal_client_secret
   }
   tags = local.common_tags
 }

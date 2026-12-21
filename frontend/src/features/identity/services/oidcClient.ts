@@ -32,6 +32,7 @@ export interface IdentityMeResponse {
     id: string
     status: string
     permissions: string[]
+    name?: string | null
   }>
 }
 
@@ -131,7 +132,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
   const tenant: Tenant | null = activeTenant
     ? {
         id: activeTenant.id,
-        name: `Organización ${activeTenant.id.slice(0, 8)}`,
+        name: activeTenant.name?.trim() || `Organización ${activeTenant.id.slice(0, 8)}`,
         tier: activeTenant.status,
       }
     : null
