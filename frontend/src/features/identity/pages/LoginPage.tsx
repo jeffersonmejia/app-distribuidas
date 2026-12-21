@@ -29,43 +29,42 @@ function writeRememberPreference(value: boolean): void {
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE RENDERIZAR LA PANTALLA DE INICIO DE SESIÓN.
 
 function EyeIcon({ open }: { open: boolean }) {
+  // SF Symbols iOS 27: eye.slash.fill / eye.fill
   return open ? (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-      <line x1="1" y1="1" x2="23" y2="23" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 3.5 20.5 20.5M9.88 9.88a3 3 0 0 0 4.24 4.24M6.34 6.6C4.27 8.05 2.75 10.17 2 12c1.66 4.02 5.44 6.75 10 6.75 1.85 0 3.6-.45 5.14-1.26M14.7 5.6C13.84 5.38 12.93 5.25 12 5.25c-1.1 0-2.16.16-3.16.47M19.2 15.85C20.55 14.66 21.52 13.38 22 12c-1.18-2.85-3.44-5.12-6.3-6.15"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ) : (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M2.25 12C3.92 7.98 7.62 5.25 12 5.25S20.08 7.98 21.75 12C20.08 16.02 16.38 18.75 12 18.75S3.92 16.02 2.25 12Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
     </svg>
   )
 }
 
-type SubmitTarget = 'credentials' | AuthProvider | null
+type SubmitTarget = 'credentials' | 'recovery' | AuthProvider | null
+
+function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL ?? '').trim()
+  if (configured) {
+    return configured.replace(/\/+$/, '')
+  }
+  return ''
+}
 
 function LoginPage() {
+  const [emailInput, setEmailInput] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [rememberMe, setRememberMe] = useState<boolean>(readRememberPreference)
   const [submittingTarget, setSubmittingTarget] = useState<SubmitTarget>(null)
@@ -82,12 +81,41 @@ function LoginPage() {
     writeRememberPreference(checked)
   }
 
-  function handleForgotPassword() {
+  async function handleForgotPassword() {
+    if (isBusy) return
     setErrorMessage(null)
-    setRecoveryNotice(
-      'Recuperación simulada: si tu correo pertenece a una cuenta activa, recibirás instrucciones (no se envían correos reales).',
-    )
-    setNotice('Se mostró la información de recuperación de contraseña.')
+    setRecoveryNotice(null)
+    setNotice('')
+
+    const email = emailInput.trim()
+    if (!email || !email.includes('@')) {
+      setErrorMessage('Ingresa tu correo electrónico arriba para enviarte las instrucciones de recuperación.')
+      return
+    }
+
+    setSubmittingTarget('recovery')
+    try {
+      const response = await fetch(`${resolveApiBaseUrl()}/api/v1/identity/password-recovery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const payload = (await response.json().catch(() => ({}))) as { message?: string }
+      if (!response.ok) {
+        setErrorMessage(
+          payload.message || 'No se pudo enviar el correo de recuperación en este momento. Intenta nuevamente.',
+        )
+        return
+      }
+      setRecoveryNotice(
+        payload.message ||
+          'Si el correo pertenece a una cuenta activa, hemos enviado las instrucciones de recuperación a tu bandeja de entrada.',
+      )
+    } catch {
+      setErrorMessage('No se pudo conectar con el servicio de recuperación. Intenta nuevamente.')
+    } finally {
+      setSubmittingTarget(null)
+    }
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -145,48 +173,34 @@ function LoginPage() {
           <div className="login-glow login-glow--bottom" />
         </div>
 
-        {/* Encabezado de texto */}
-        <div className="login-brand-copy">
-          <h1 id="login-brand-heading" className="login-brand-heading">
-            Gestiona tu organización en un solo lugar
-          </h1>
-          <p className="login-brand-subheading">
-            Controla contabilidad, clientes, inventario y ventas desde un solo panel.
-          </p>
-        </div>
-
-        <div className="login-perspective" aria-hidden="true">
-          <LoginPreviewCard />
-        </div>
-
-        <div className="login-brand-pill" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          <span>Plataforma empresarial unificada</span>
+        <div className="login-perspective">
+          <LoginPreviewCard
+            heading={
+              <div className="login-brand-copy">
+                <h1 id="login-brand-heading" className="login-brand-heading">
+                  Gestiona tu organización en un solo lugar
+                </h1>
+              </div>
+            }
+          />
         </div>
       </section>
 
-      {/* ── TARJETA DERECHA: Formulario ── */}
+      {/* ── TARJETA DERECHA: Formulario Liquid Glass ── */}
       <section className="login-form-card" aria-labelledby="login-title">
         {/* Logo + nombre */}
         <header className="login-logo-header">
           <div className="login-logo-mark" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            {/* SF Symbols iOS 27: square.grid.2x2.fill */}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2.4" />
+              <rect x="13" y="3" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="3" y="13" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="13" y="13" width="8" height="8" rx="2.4" />
             </svg>
           </div>
           <div>
-            <p className="login-logo-name">ERP + CRM</p>
+            <p className="login-logo-name">ERP</p>
             <p className="login-logo-desc">Panel de gestión empresarial</p>
           </div>
         </header>
@@ -210,6 +224,8 @@ function LoginPage() {
               type="email"
               autoComplete="username"
               placeholder="nombre@empresa.com"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
             />
 
             <Input
@@ -251,7 +267,7 @@ function LoginPage() {
                 disabled={isBusy}
                 onClick={handleForgotPassword}
               >
-                ¿Olvidaste tu contraseña?
+                {submittingTarget === 'recovery' ? 'Enviando correo...' : '¿Olvidaste tu contraseña?'}
               </button>
             </div>
 
@@ -266,7 +282,7 @@ function LoginPage() {
               disabled={isBusy}
               isLoading={submittingTarget === 'credentials'}
             >
-              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión →'}
+              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
 
             {/* Separador */}
@@ -334,15 +350,18 @@ function LoginPage() {
             </div>
           ) : null}
 
-          {/* Aviso de estado */}
-          <p role="status" aria-live="polite" className="login-notice">
-            {notice || 'Inicia sesión con tu correo o continúa con Google o Microsoft.'}
+          <p
+            role="status"
+            aria-live="polite"
+            className={notice ? 'login-notice' : 'login-notice login-notice--empty'}
+          >
+            {notice}
           </p>
         </div>
 
         {/* Pie */}
         <footer className="login-footer">
-          <span>� 2026 ERP + CRM</span>
+          <span>© 2026 ERP</span>
         </footer>
       </section>
       </div>

@@ -103,6 +103,11 @@ export function UserMenu() {
             strokeLinecap="round"
           />
         </svg>
+        {!isOpen ? (
+          <span className="app-sidebar__tooltip" aria-hidden="true">
+            Cuenta
+          </span>
+        ) : null}
       </button>
 
       {isOpen && (

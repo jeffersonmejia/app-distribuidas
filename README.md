@@ -19,9 +19,8 @@
   <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
   <img src="https://img.shields.io/badge/SonarQube-4E9BCD?style=for-the-badge&logo=sonarqube&logoColor=white" />
   <img src="https://img.shields.io/badge/k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white" />
+  <img src="https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white" />
 </p>
-
-Applicación de multitenant contabilidad
 
 ## Descripción general
 
@@ -31,15 +30,32 @@ Este repositorio contiene una plataforma ERP + CRM multitenant en desarrollo: su
 
 | Módulo | Descripción |
 |---|---|
-| **Tenancy** | Tenants, membresías y validación de permisos; entrega el contexto de tenant autorizado a cada feature |
-| **Identity** | Validación de JWT e identificación del actor (OAuth 2.0 Resource Server) |
-| **CRM** | Gestión de clientes |
-| **Accounting** | Diarios de ventas y asientos contables |
-| **Inventory** | Stock y movimientos de inventario |
-| **POS** | Transacciones de punto de venta |
-| **Projects** | Proyectos y tareas con prioridad y estado |
-| **Marketing** | Campañas, plantillas de correo, gestión de consentimiento y envío por SMTP |
+| **Tenancy y Onboarding** | Tenants, membresías, permisos explícitos, registro con planes PayPal Sandbox e aprobación administrativa |
 | **Billing** | 3 planes de suscripción, pago con PayPal y registro obligatorio de la empresa en el primer ingreso |
+| **Identity** | Validación de JWT (OAuth 2.0 Resource Server), federación OIDC/Keycloak y recuperación de contraseña |
+| **Dashboard** | Analítica visual (ingresos, comparativa financiera, salud de cartera), operaciones y métricas de gestión |
+| **CRM** | Gestión integral de clientes con validación de cédula/RUC, estados, búsqueda y baja lógica |
+| **Inventory** | Catálogo de productos, stock inicial atómico, disponibilidad y movimientos de bodega |
+| **POS** | Punto de venta con cálculo de IVA 15% en servidor, rebaja atómica de stock y emisión contable |
+| **Accounting** | Libro diario, partida doble balanceada por dominio y trigger diferido en PostgreSQL, reversos y resumen |
+| **Projects** | Proyectos, tablero Kanban de tareas con prioridad, estados y porcentaje de avance |
+| **Marketing** | Campañas comerciales, plantillas de correo, gestión de consentimientos y envío controlado por SMTP |
+| **Settings** | Configuración fiscal de empresa (SRI, contacto, apariencia y usuarios del tenant) |
+| **Demo Tour** | Recorrido guiado interactivo (enfoque Ejecutivo/Técnico) con ejecución CRUD en vivo en cada sección |
+
+## Principios de ingeniería (ACID y SOLID)
+
+- **ACID en persistencia y transacciones**:
+  - **Atomicidad**: límites transaccionales explícitos con `TransactionTemplate` (`PROPAGATION_REQUIRES_NEW` y `PROPAGATION_MANDATORY`) centralizados en `TenantAccessService`. Las ventas (`POS → Inventory → Accounting`) y el alta de producto con stock inicial se ejecutan como una única transacción todo o nada.
+  - **Consistencia**: invariantes en dominio (`SaleJournal`, `Stock`) reforzadas en PostgreSQL con restricciones `CHECK`, `UNIQUE` y `FOREIGN KEY` compuestas por `tenant_id`, más triggers diferidos (`DEFERRABLE INITIALLY DEFERRED`) que garantizan partida doble balanceada al confirmar la transacción.
+  - **Aislamiento**: bloqueos transaccionales `pg_advisory_xact_lock` en escrituras críticas (`Inventory`, `Accounting`, `Marketing`), contexto local a la transacción (`set_config(..., true)`) y políticas `ENABLE`/`FORCE ROW LEVEL SECURITY`.
+  - **Durabilidad**: PostgreSQL 16 con migraciones versionadas en Flyway (`ddl-auto=validate`) y separación de privilegios entre `erp_migrator` y `erp_runtime`.
+- **SOLID en backend y frontend**:
+  - **SRP**: separación clara por feature y capa (`presentation`, `application`, `domain`, `infrastructure`; y `pages`, `components`, `services`, `types`, `utils` en frontend).
+  - **OCP**: fábricas de repositorios por fuente de datos (`api`/`mock`) en frontend, componentes extensibles por props y operaciones transaccionales extensibles mediante callbacks (`TenantOperation<T>`).
+  - **LSP**: implementaciones intercambiables detrás de puertos (`*Store`/`*Persistence`, `*Api`/`*Mock`).
+  - **ISP**: contratos pequeños por capacidad en `features/*/api/` y repositorios dedicados por módulo.
+  - **DIP**: casos de uso y controladores dependen de puertos/interfaces (`api/*`, `application/port/out/*`), nunca de JPA o transporte concreto.
 
 ## Arquitectura
 
@@ -96,10 +112,10 @@ features/<modulo>/
 | Base de datos | PostgreSQL 16, migraciones con Flyway, Row-Level Security |
 | Documentación de API | springdoc-openapi (Swagger UI) |
 | Frontend | React 19, TypeScript, Vite 8 |
-| Pruebas backend | JUnit 5, Spring Security Test, Testcontainers, JaCoCo |
-| Pruebas frontend | Vitest, Testing Library, oxlint |
-| Calidad | SonarQube, pruebas de rendimiento con k6 |
-| DevOps | Docker Compose, GitHub Actions, Commitlint |
+| Pruebas backend | JUnit 5, Spring Security Test, Testcontainers (PostgreSQL 16), JaCoCo |
+| Pruebas frontend y E2E | Vitest, Testing Library, oxlint, Playwright (Chromium) |
+| Calidad y observabilidad | CodeQL, SonarQube local, k6, Prometheus, Grafana, Kibana |
+| DevOps | Docker Compose, GitHub Actions, Azure Container Apps, Commitlint |
 
 ## Estructura del repositorio
 
@@ -108,14 +124,18 @@ app-distribuidas/
 ├── backend/                 # Aplicación Spring Boot (com.erp)
 │   └── src/
 │       ├── main/java/com/erp/features/   # tenancy, identity, crm, accounting, inventory, pos, projects, marketing
-│       ├── main/resources/db/migration/  # Migraciones Flyway por módulo
-│       └── test/                         # Pruebas unitarias, de integración y de aislamiento RLS
+│       ├── main/resources/db/migration/  # Migraciones Flyway por módulo (Code First + RLS)
+│       └── test/                         # Pruebas unitarias, RLS, integración, seguridad HTTP y E2E transversal
 ├── frontend/                # React + TypeScript + Vite
+│   ├── e2e/
+│   │   ├── specs/           # Recorridos QA-006 contra backend + Keycloak local
+│   │   └── self-test/       # Suite E2E autónoma de todos los módulos en Chromium
 │   └── src/
 │       ├── app/             # Layouts, providers y router
 │       ├── components/      # UI reutilizable (Button, Card, Table, Drawer, Pagination, ...)
-│       └── features/        # Pantallas por feature (identity, crm, accounting, inventory)
-├── docker/                  # compose.yml (PostgreSQL), compose.sonarqube.yml, .env.example
+│       └── features/        # dashboard, identity, onboarding, crm, inventory, pos, accounting, projects, marketing, settings, demo-tour
+├── scripts/                 # Orquestador de auto-pruebas (self-test.mjs) y utilidades locales
+├── docker/                  # compose.yml (PostgreSQL), compose.sonarqube.yml, observabilidad local
 ├── docs/                    # Documentación de arquitectura, multitenancy, autenticación, pruebas y calidad
 └── .github/
     ├── workflows/           # CI: quality gate, commitlint, auto-develop, deploy-develop
@@ -139,16 +159,28 @@ Para una copia limpia en Windows, sigue la [guía de ejecución local y recupera
 
 El proyecto usa Java 21, Maven, Node.js 24 y Docker Compose. PostgreSQL local se publica solo en `127.0.0.1:5432`. El modo predeterminado del frontend usa datos simulados; para probar la API se necesita, además, un proveedor de identidad y una membresía autorizada.
 
-## Pruebas
+## Pruebas automatizadas y End-to-End
+
+El repositorio incluye un orquestador único (`scripts/self-test.mjs`) que ejecuta todas las capas de verificación automáticamente:
 
 ```powershell
-# Desde la raíz; el backend requiere Docker para Testcontainers.
-mvn -B -ntp -f backend/pom.xml verify
-npm --prefix frontend ci
-npm --prefix frontend run build
-npm --prefix frontend run test:coverage
+# Auto-verificación completa (backend Maven + Testcontainers, lint, build, Vitest y Playwright E2E)
+npm run test:all
+
+# Solo cadena frontend + Playwright E2E autónomo (sin requerir Docker/PostgreSQL local)
+npm run test:all:frontend
+
+# Ejecución por capa individual
+mvn --batch-mode -f backend/pom.xml test
 npm --prefix frontend run lint
+npm --prefix frontend run build
+npm --prefix frontend run test
+npm --prefix frontend run test:e2e:self   # Suite E2E autónoma en Chromium (levanta Vite automáticamente)
+npm --prefix frontend run test:e2e        # Suite QA-006 contra backend y Keycloak locales
 ```
+
+- **Backend (156 pruebas)**: pruebas unitarias de dominio y aplicación, contratos HTTP de seguridad sin Docker (`ErpHttpSecurityContractTest`), aislamiento RLS en PostgreSQL 16 y prueba E2E transversal de todos los módulos con ACID y multitenancy (`ErpFullEndToEndIntegrationTest`).
+- **Frontend (432 pruebas unitarias/componentes + 8 suites E2E)**: verificación estática (`oxlint`), compilación TypeScript/Vite, pruebas de componentes/servicios con Vitest y recorridos completos en navegador Chromium con Playwright cubriendo login, dashboard, CRUD de CRM, inventario, POS, contabilidad, proyectos/Kanban, marketing, configuración y demo tour.
 
 ## Documentación
 
@@ -176,7 +208,7 @@ npm --prefix frontend run lint
 | Sahid | [@Sahid-B](https://github.com/Sahid-B) | Backend |
 | Bruce | [@BruceRodri](https://github.com/BruceRodri) | Backend |
 | Dayanara | [@Dayanarablb](https://github.com/Dayanarablb) | Frontend |
-| Jennifer | [@Jntorres2001](https://github.com/Jntorres2001) | Testing (unitario, integración, rendimiento con k6) y calidad con SonarQube |
+| Jennifer | [@Jntorres2001](https://github.com/Jntorres2001) | Testing (unitario, integración, rendimiento con k6, E2E con Playwright) y calidad con SonarQube |
 
 <p align="center">
   <a href="https://github.com/jeffersonmejia/app-distribuidas/graphs/contributors">

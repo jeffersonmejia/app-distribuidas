@@ -3,7 +3,9 @@
   "private": true,
   "description": "Herramientas compartidas de desarrollo del repositorio ERP-CRM",
   "scripts": {
-    "test:commitlint": "node --test commitlint.config.test.cjs"
+    "test:commitlint": "node --test commitlint.config.test.cjs",
+    "test:all": "node scripts/self-test.mjs",
+    "test:all:frontend": "node scripts/self-test.mjs --skip-backend"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
