@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
+import { getAuthSession } from '../../../lib/sessionStore'
+import { isPathIncludedInPlan } from '../../../features/billing/utils/planAccess'
 import './Sidebar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACION GLOBAL DEL ERP + CRM.
@@ -139,7 +141,7 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
-          {SIDEBAR_NAV_ITEMS.map((item) => {
+          {SIDEBAR_NAV_ITEMS.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions)).map((item) => {
             const isActive = isSidebarItemActive(item.path, currentPath)
             return (
               <Link

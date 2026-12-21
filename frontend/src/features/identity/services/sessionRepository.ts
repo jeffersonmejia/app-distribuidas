@@ -22,5 +22,7 @@ export interface SessionRepository {
   signIn?(email?: string): Promise<SessionUser>
   signInWithProvider?(provider: AuthProvider): Promise<SessionUser>
   completeOidcLogin?(search: string): Promise<SessionUser>
+  /** Descarta la sesión cacheada para volver a leer el perfil (p. ej. tras crear la empresa). */
+  refresh?(): void
   signOut(): Promise<void>
 }
