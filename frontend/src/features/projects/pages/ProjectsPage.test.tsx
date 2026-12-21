@@ -142,6 +142,7 @@ describe('ProjectsPage', () => {
   })
 
   it('renderiza encabezado, métricas y tabla con proyectos cargados', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<ProjectsPage repository={new FastProjectRepo()} />, { initialPath: '/projects' })
 
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeInTheDocument()
@@ -150,6 +151,8 @@ describe('ProjectsPage', () => {
       expect(screen.getByText('Proyecto Alfa')).toBeInTheDocument()
       expect(screen.getByText('Proyecto Beta')).toBeInTheDocument()
     })
+
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
 
     await waitFor(() => {
       expect(screen.getByText('Tareas totales')).toBeInTheDocument()
@@ -208,7 +211,7 @@ describe('ProjectsPage', () => {
     await user.click(within(dialog).getByRole('button', { name: /guardar proyecto/i }))
 
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/proyecto "proyecto nuevo" creado correctamente/i)
+      expect(screen.getByText(/proyecto "proyecto nuevo" creado correctamente/i)).toBeInTheDocument()
       expect(screen.getByText('Proyecto Nuevo')).toBeInTheDocument()
     })
   })
@@ -316,5 +319,24 @@ describe('ProjectsPage', () => {
       expect(within(detail).getByText('Tarea nueva QA')).toBeInTheDocument()
       expect(within(detail).getByText(/tarea "tarea nueva qa" creada correctamente/i)).toBeInTheDocument()
     })
+  })
+
+  it('separa el detalle del proyecto en pestañas Tareas y Resumen sin perder información', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ProjectsPage repository={new FastProjectRepo()} />, { initialPath: '/projects' })
+
+    await waitFor(() => expect(screen.getByText('Proyecto Alfa')).toBeInTheDocument())
+    await user.click(screen.getByRole('button', { name: /ver tablero de proyecto alfa/i }))
+
+    const detail = await screen.findByRole('dialog', { name: /proyecto alfa/i })
+    expect(within(detail).getByRole('tab', { name: 'Tareas' })).toHaveAttribute('aria-selected', 'true')
+
+    await user.click(within(detail).getByRole('tab', { name: 'Resumen' }))
+
+    expect(within(detail).getByText('Implementación inicial')).toBeInTheDocument()
+    expect(within(detail).getByText('Inicio')).toBeInTheDocument()
+    expect(within(detail).getByText('Fin')).toBeInTheDocument()
+    expect(within(detail).getByText('Avance')).toBeInTheDocument()
+    expect(within(detail).queryByRole('heading', { name: 'Pendiente' })).not.toBeInTheDocument()
   })
 })

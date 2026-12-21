@@ -1,6 +1,17 @@
 # Infraestructura Azure — develop
 
-Terraform modular para PostgreSQL Flexible Server, Azure Container Instances y Azure Container Registry Basic en **Brazil South**, y GitHub Actions con Azure OIDC.
+Migración de **Azure Container Instances (HTTP)** a **Azure Container Apps (`cae-appdist-develop`, Brazil South)** junto con PostgreSQL Flexible Server 16 y Azure Container Registry Basic.
+
+## Decisión arquitectónica: Azure Container Apps para HTTPS y OAuth federado
+
+- **No usar la configuración anterior de ACI (`aci-appdist-develop`, solo HTTP):** ACI no provee terminación TLS administrada sobre `*.azurecontainer.io`, lo que impide registrar URLs de redirección en proveedores OAuth 2.0 externos (Google / Microsoft Entra ID).
+- **Solución adoptada:** **Azure Container Apps** (plan Consumption) otorga certificados TLS administrados y URLs `https://*.brazilsouth.azurecontainerapps.io` para Frontend, Backend y Keycloak, habilitando el broker OIDC de Keycloak para autenticación federada en producción y reduciendo el costo operativo mediante capa gratuita mensual.
+- **Endpoints HTTPS activos (`rg-app-distribuidas-develop`):**
+  - Frontend: `https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Backend: `https://ca-backend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Keycloak OIDC: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local`
+  - Redirect URI Google OAuth: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local/broker/google/endpoint`
+  - Redirect URI Microsoft Entra ID: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local/broker/microsoft/endpoint`
 
 ## Estado de esta preparación
 

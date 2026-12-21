@@ -1,11 +1,14 @@
+/* SOLID: SRP — ESTILOS DEL PAGINADOR CON TOKENS CSS Y MÁXIMO DE 5 BOTONES DE PÁGINA. */
+
 .pagination {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-xl);
-  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-canvas);
   box-shadow: var(--shadow-sm);
   font-family: var(--font-sans);
 }
@@ -26,13 +29,19 @@
   gap: var(--space-2);
 }
 
+.pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .pagination__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.25rem;
-  padding: 0 var(--space-4);
+  min-height: 2.125rem;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--surface-canvas);
@@ -47,22 +56,26 @@
     color var(--transition-fast);
 }
 
-.pagination__page-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.25rem;
-  height: 2.25rem;
+.pagination__button--page {
+  min-width: 2.125rem;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination__button--active {
   background-color: var(--brand);
+  border-color: var(--brand);
   color: var(--text-on-brand);
-  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   box-shadow: var(--shadow-sm);
 }
 
-.pagination__button:hover:not(:disabled) {
+.pagination__button--active:hover:not(:disabled) {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.pagination__button:hover:not(:disabled):not(.pagination__button--active) {
   background: var(--surface-sunken);
   border-color: var(--border-strong);
 }
@@ -78,4 +91,11 @@
   background: var(--surface-sunken);
   border-color: var(--border-subtle);
   color: var(--text-muted);
+}
+
+.pagination__button--active:disabled {
+  background-color: var(--brand);
+  border-color: var(--brand);
+  color: var(--text-on-brand);
+  opacity: 0.7;
 }

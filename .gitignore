@@ -35,4 +35,5 @@ Thumbs.db
 
 # Dev local (tokens/keys generados en máquina)
 .dev-local/
+.local-logs/
 frontend/.env.local

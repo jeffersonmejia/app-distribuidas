@@ -1,40 +1,93 @@
+/* SOLID: SRP — ESTILOS DEL LISTADO DE VENTAS CON ENCABEZADO COMPACTO, TABLA FLEXIBLE Y PAGINADOR FIJO. */
+
+.pos-page__layout-body {
+  overflow: hidden;
+}
+
 .pos-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-3);
   width: 100%;
-}
-
-.pos-page .page-header__search {
-  min-width: 22rem;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 .pos-page__header-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+}
+
+.pos-page__header-btn--primary {
+  background-color: var(--surface-canvas) !important;
+  color: var(--brand) !important;
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+}
+
+.pos-page__header-btn--primary:hover {
+  background-color: var(--surface-sunken) !important;
+}
+
+.pos-page__header-btn--export {
+  background-color: var(--surface-on-brand-soft) !important;
+  color: var(--text-on-brand) !important;
+  border-color: var(--border-on-brand-subtle) !important;
+  border-radius: var(--radius-md);
 }
 
 .pos-page__kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  flex-shrink: 0;
 }
 
-.pos-page__filters {
+.pos-page__kpis > * {
+  background-color: var(--surface-canvas);
+  padding: var(--space-3) var(--space-4);
+}
+
+.pos-page__status-chips {
+  flex-shrink: 0;
+}
+
+.pos-page__content {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.pos-page__table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+.pos-page__table-scroll .app-table__head th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--surface-page);
+  padding: var(--space-2) var(--space-3);
 }
 
 .pos-page__loading,
 .pos-page__empty,
 .pos-page__error {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-12) var(--space-4);
+  padding: var(--space-8) var(--space-4);
   background-color: var(--surface-canvas);
   border-radius: var(--radius-xl);
   border: 1px solid var(--border-subtle);
@@ -49,6 +102,10 @@
   margin-top: var(--space-2);
 }
 
+.pos-page__pagination {
+  flex-shrink: 0;
+}
+
 .pos-page__table-row {
   transition: background-color var(--transition-fast);
 }
@@ -58,6 +115,7 @@
 }
 
 .pos-page__table-row td {
+  padding: var(--space-2) var(--space-3);
   vertical-align: middle;
 }
 
@@ -75,8 +133,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--radius-pill);
   background-color: var(--brand-soft);
   color: var(--brand);
@@ -89,7 +147,7 @@
 }
 
 .pos-page__receipt-number {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-family: var(--font-mono);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
@@ -106,7 +164,7 @@
 }
 
 .pos-page__customer-name {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
 }
@@ -131,7 +189,7 @@
 }
 
 .pos-page__total-amount {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-family: var(--font-mono);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
@@ -139,4 +197,19 @@
 
 .pos-page__actions-cell {
   padding-right: var(--space-4);
+}
+
+@media (max-width: 1023px) {
+  .pos-page__layout-body {
+    overflow-y: auto;
+  }
+
+  .pos-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .pos-page__kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

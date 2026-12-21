@@ -1,7 +1,8 @@
 // SOLID: SRP - RENDERIZA LA CONSULTA DEL LIBRO DIARIO CONTABLE SIN ACCIONES DE ESCRITURA.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { PageHeader } from '../../../components/navigation'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ModuleLayout } from '../../../app/layouts'
+import { CompactModuleHeader, ModuleTabs, type ModuleTabItem } from '../../../components/navigation'
 import { Table, type TableColumn } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
 import { Button, Badge, MetricCard } from '../../../components/ui'
@@ -25,6 +26,13 @@ const COLUMNS: TableColumn[] = [
 ]
 
 type LoadState = 'idle' | 'loading' | 'success' | 'error'
+
+export type AccountingTabId = 'libro' | 'resumen'
+
+const ACCOUNTING_TABS: ModuleTabItem<AccountingTabId>[] = [
+  { id: 'libro', label: 'Libro diario' },
+  { id: 'resumen', label: 'Resumen' },
+]
 
 function formatAmount(cents: number): string {
   return formatAccountingAmount(cents)
@@ -72,6 +80,8 @@ export function AccountingPage({ repository }: AccountingPageProps) {
   const columns = contractOnly ? COLUMNS.filter((column) => column.key !== 'status') : COLUMNS
 
   const [entries, setEntries] = useState<JournalEntry[]>([])
+  const [activeTab, setActiveTab] = useState<AccountingTabId>('libro')
+  const tabsIdPrefix = useId()
   const [page, setPage] = useState(0)
   const [hasNext, setHasNext] = useState(false)
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -190,7 +200,8 @@ export function AccountingPage({ repository }: AccountingPageProps) {
   } else {
     content = (
       <>
-        <Table columns={columns} caption="Libro diario contable">
+        <div className="accounting-page__table-scroll">
+          <Table columns={columns} caption="Libro diario contable">
           {entries.map((entry) => {
             const debit = entryTotalDebit(entry)
             const credit = entryTotalCredit(entry)
@@ -236,105 +247,146 @@ export function AccountingPage({ repository }: AccountingPageProps) {
             )
           })}
         </Table>
-        <Pagination
-          currentPage={page}
-          hasNext={hasNext}
-          onPageChange={(nextPage) => {
-            setLoadState('loading')
-            setPage(nextPage)
-          }}
-          isLoading={false}
-          itemsCount={entries.length}
-          itemLabel="asiento"
-          itemLabelPlural="asientos"
-        />
+        </div>
+        <div className="accounting-page__pagination">
+          <Pagination
+            currentPage={page}
+            hasNext={hasNext}
+            onPageChange={(nextPage) => {
+              setLoadState('loading')
+              setPage(nextPage)
+            }}
+            isLoading={false}
+            itemsCount={entries.length}
+            itemLabel="asiento"
+            itemLabelPlural="asientos"
+          />
+        </div>
       </>
     )
   }
 
   return (
-    <div className="accounting-page">
-      <PageHeader
-        title="Contabilidad"
-        description="Consulta del libro diario y estado de asientos contables."
-        badgeText="Módulo contable · Solo consulta"
-        searchPlaceholder={contractOnly ? 'Buscar por UUID de venta...' : 'Buscar por código, glosa o cuenta...'}
-        searchValue={searchInput}
-        onSearchChange={handleSearchChange}
-        actions={
-          <label className="accounting-page__period" htmlFor="accounting-period-select">
-            <span className="accounting-page__period-label">Período</span>
-            <select id="accounting-period-select"
-              className="accounting-page__period-select"
-              value={period}
-              onChange={(e) => handlePeriodChange(e.target.value)}
-              aria-label="Seleccionar período contable"
-            >
-              <option value="">Todos</option>
-              {periodOptions.map((option) => (
-                <option key={option} value={option}>
-                  {periodLabel(option)}
-                </option>
-              ))}
-            </select>
-          </label>
-        }
-      />
-
-      <section className="accounting-page__metrics" aria-label="Métricas contables">
-        <MetricCard
-          title="Asientos"
-          value={summary?.totalEntries ?? (summaryLoading ? '...' : 0)}
-          subtitle="Registrados en el período consultado"
-          iconVariant="primary"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zm0 2v14h10V5H7zm2 2h6v2H9V7zm0 4h6v2H9v-2zm0 4h4v2H9v-2z" />
-            </svg>
+    <ModuleLayout
+      idPrefix={tabsIdPrefix}
+      activeTabId={activeTab}
+      bodyClassName="accounting-page__layout-body"
+      tabs={
+        <ModuleTabs
+          tabs={ACCOUNTING_TABS}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Vistas de contabilidad"
+          idPrefix={tabsIdPrefix}
+        />
+      }
+    >
+      <div className="accounting-page">
+        <CompactModuleHeader
+          title="Contabilidad"
+          description="Consulta del libro diario y estado de asientos contables."
+          badgeText="MÓDULO CONTABLE · Solo consulta"
+          actions={
+            <span className="accounting-page__summary-badge">
+              <Badge variant="neutral">
+                {summaryLoading
+                  ? 'Cargando resumen'
+                  : `${summary?.totalEntries ?? 0} asientos · ${summary?.pendingEntries ?? 0} pendientes`}
+              </Badge>
+            </span>
           }
         />
-        {!contractOnly && <MetricCard
-          title="Total debe"
-          value={formatAmount(summary?.totalDebitCents ?? 0)}
-          subtitle="Suma de débitos"
-          iconVariant="neutral"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4l7 7h-4v9h-6v-9H5l7-7z" />
-            </svg>
-          }
-        />}
-        <MetricCard
-          title="Total haber"
-          value={formatAmount(summary?.totalCreditCents ?? 0)}
-          subtitle="Suma de créditos"
-          iconVariant="neutral"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 20l-7-7h4V4h6v9h4l-7 7z" />
-            </svg>
-          }
-        />
-        <MetricCard
-          title="Pendientes"
-          value={summary?.pendingEntries ?? (summaryLoading ? '...' : 0)}
-          subtitle="Asientos por mayorización"
-          iconVariant="warning"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.59l3.3 3.3-1.42 1.41L11 13V7h2z" />
-            </svg>
-          }
-        />
-      </section>
 
-      {content}
+        {activeTab === 'libro' ? (
+          <div className="accounting-page__content">
+            <div className="accounting-page__toolbar" role="group" aria-label="Filtros del libro diario">
+              <label className="accounting-page__search" htmlFor="accounting-search">
+                <span className="accounting-page__search-label">Buscar</span>
+                <input
+                  id="accounting-search"
+                  type="search"
+                  className="accounting-page__search-input"
+                  placeholder={contractOnly ? 'Buscar por UUID de venta...' : 'Buscar por código, glosa o cuenta...'}
+                  value={searchInput}
+                  onChange={(event) => handleSearchChange(event.target.value)}
+                />
+              </label>
+              <label className="accounting-page__period" htmlFor="accounting-period-select">
+                <span className="accounting-page__period-label">Período</span>
+                <select id="accounting-period-select"
+                  className="accounting-page__period-select"
+                  value={period}
+                  onChange={(e) => handlePeriodChange(e.target.value)}
+                  aria-label="Seleccionar período contable"
+                >
+                  <option value="">Todos</option>
+                  {periodOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {periodLabel(option)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="accounting-page__list">{content}</div>
+          </div>
+        ) : null}
 
-      <AccountingEntryDrawer
-        isOpen={selectedEntry !== null}
-        entry={selectedEntry}
-        onClose={() => setSelectedEntry(null)}
-      />
-    </div>
+        {activeTab === 'resumen' ? (
+          <section className="accounting-page__metrics" aria-label="Métricas contables">
+            <MetricCard
+              title="Asientos"
+              value={summary?.totalEntries ?? (summaryLoading ? '...' : 0)}
+              subtitle="Registrados en el período consultado"
+              iconVariant="primary"
+              icon={
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zm0 2v14h10V5H7zm2 2h6v2H9V7zm0 4h6v2H9v-2zm0 4h4v2H9v-2z" />
+                </svg>
+              }
+            />
+            {!contractOnly && <MetricCard
+              title="Total debe"
+              value={formatAmount(summary?.totalDebitCents ?? 0)}
+              subtitle="Suma de débitos"
+              iconVariant="neutral"
+              icon={
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4l7 7h-4v9h-6v-9H5l7-7z" />
+                </svg>
+              }
+            />}
+            <MetricCard
+              title="Total haber"
+              value={formatAmount(summary?.totalCreditCents ?? 0)}
+              subtitle="Suma de créditos"
+              iconVariant="neutral"
+              icon={
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20l-7-7h4V4h6v9h4l-7 7z" />
+                </svg>
+              }
+            />
+            <MetricCard
+              title="Pendientes"
+              value={summary?.pendingEntries ?? (summaryLoading ? '...' : 0)}
+              subtitle="Asientos por mayorización"
+              iconVariant="warning"
+              icon={
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.59l3.3 3.3-1.42 1.41L11 13V7h2z" />
+                </svg>
+              }
+            />
+          </section>
+        ) : null}
+
+        <AccountingEntryDrawer
+          isOpen={selectedEntry !== null}
+          entry={selectedEntry}
+          onClose={() => setSelectedEntry(null)}
+        />
+      </div>
+    </ModuleLayout>
   )
 }

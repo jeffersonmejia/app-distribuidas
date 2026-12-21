@@ -1,0 +1,54 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, screen } from '@testing-library/react'
+import { ModuleBar } from './ModuleBar'
+import { cleanupSessionTestState, renderWithProviders } from '../../../test/renderWithProviders'
+
+describe('ModuleBar', () => {
+  beforeEach(() => {
+    cleanupSessionTestState()
+  })
+
+  afterEach(() => {
+    cleanupSessionTestState()
+  })
+
+  it('siempre muestra el chip de organización y el indicador Online', () => {
+    renderWithProviders(<ModuleBar organizationRuc="0190123456001" />, { initialPath: '/' })
+
+    expect(screen.getByRole('banner', { name: 'Barra del módulo' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Organización actual/i)).toBeInTheDocument()
+    expect(screen.getByText('RUC 0190123456001')).toBeInTheDocument()
+
+    const status = screen.getByRole('status', { name: /Estado de conexión/i })
+    expect(status).toHaveTextContent('Online')
+
+    fireEvent(window, new Event('offline'))
+    expect(status).toHaveTextContent('Sin conexión')
+
+    fireEvent(window, new Event('online'))
+    expect(status).toHaveTextContent('Online')
+  })
+
+  it('muestra la lupa global deshabilitada solo con showGlobalSearch', () => {
+    const { unmount } = renderWithProviders(<ModuleBar showGlobalSearch />, { initialPath: '/' })
+
+    const searchBtn = screen.getByRole('button', { name: /Buscar en el sistema/i })
+    expect(searchBtn).toBeDisabled()
+    expect(searchBtn).toHaveAttribute('aria-disabled', 'true')
+    expect(searchBtn).toHaveAttribute('title', 'Próximamente')
+
+    unmount()
+
+    renderWithProviders(<ModuleBar />, { initialPath: '/' })
+    expect(screen.queryByRole('button', { name: /Buscar en el sistema/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('status', { name: /Estado de conexión/i })).toHaveTextContent('Online')
+  })
+
+  it('conserva el chip y el estado cuando el módulo no tiene pestañas', () => {
+    renderWithProviders(<ModuleBar />, { initialPath: '/' })
+
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Organización actual/i)).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: /Estado de conexión/i })).toBeInTheDocument()
+  })
+})

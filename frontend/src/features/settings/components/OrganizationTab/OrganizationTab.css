@@ -3,12 +3,33 @@
 .org-tab {
   background: var(--surface-canvas);
   border-radius: var(--radius-2xl);
-  padding: var(--space-8);
+  padding: var(--space-6);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
+}
+
+.org-tab__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.org-tab__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.org-tab__section-title {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 .org-tab__card-header {
@@ -77,32 +98,31 @@
 
 .org-tab__logo-panel {
   background: var(--surface-sunken);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .org-tab__logo-info {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5);
-  flex: 1;
+  gap: var(--space-3);
+  flex: 1 1 auto;
   min-width: 0;
 }
 
 .org-tab__logo-box {
-  width: 6rem;
-  height: 6rem;
-  border-radius: var(--radius-xl);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-lg);
   background: var(--surface-canvas);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-subtle);
-  padding: var(--space-2);
+  padding: var(--space-1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,45 +139,60 @@
 .org-tab__logo-placeholder {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--brand-gradient);
   color: var(--text-on-brand);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 1px;
+  overflow: hidden;
 }
 
 .org-tab__logo-placeholder svg {
-  width: 2rem;
-  height: 2rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .org-tab__logo-caption {
-  font-size: 0.625rem;
+  font-size: 0.5rem;
   font-weight: var(--font-weight-bold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  line-height: 1;
 }
 
 .org-tab__logo-text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
   min-width: 0;
+  flex: 1;
+}
+
+.org-tab__logo-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .org-tab__logo-title {
-  margin: 0;
-  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }
 
 .org-tab__logo-desc {
-  margin: 0;
-  font-size: var(--font-size-sm);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
 
@@ -165,6 +200,9 @@
   margin: 0;
   font-size: var(--font-size-xs);
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .org-tab__file-input {
@@ -173,6 +211,10 @@
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+
+.org-tab__logo-action {
+  flex-shrink: 0;
 }
 
 .org-tab__status-banner {
@@ -188,13 +230,13 @@
 .org-tab__form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .org-tab__grid {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 @media (min-width: 768px) {
@@ -204,6 +246,18 @@
 
   .org-tab__field--full {
     grid-column: span 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .org-tab__grid--identity,
+  .org-tab__grid--contact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .org-tab__grid--identity .org-tab__field--full,
+  .org-tab__grid--contact .org-tab__field--full {
+    grid-column: span 1;
   }
 }
 
@@ -341,11 +395,17 @@
 }
 
 .org-tab__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-6));
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
-  padding-top: var(--space-5);
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--border-subtle);
+  background: var(--surface-canvas);
+  box-shadow: 0 -8px 16px -12px rgba(15, 23, 42, 0.35);
 }

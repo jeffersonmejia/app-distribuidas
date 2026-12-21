@@ -201,7 +201,7 @@ export function CampaignDrawer({ isOpen, campaign, repository, onClose, onSaved 
           <Input id="campaign-name" label="Nombre de la campaña" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} error={fieldErrors.name} required />
           <div className="campaign-drawer__field">
             <label className="campaign-drawer__label" htmlFor="campaign-description">Descripción</label>
-            <textarea id="campaign-description" className="campaign-drawer__textarea" rows={4} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
+            <textarea id="campaign-description" className="campaign-drawer__textarea" rows={3} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
           </div>
           <div className="campaign-drawer__row">
             <Input id="campaign-start-date" label="Fecha de inicio" type="date" value={form.startDate} onChange={(e) => setForm((p) => ({ ...p, startDate: e.target.value }))} />

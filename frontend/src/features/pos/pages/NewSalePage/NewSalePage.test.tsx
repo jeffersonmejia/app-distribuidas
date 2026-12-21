@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NewSalePage } from './NewSalePage'
 import { PosMockRepository, resetPosMockStore } from '../../services/posMock'
@@ -10,16 +10,21 @@ import {
 import { CustomerMockRepository } from '../../../crm/services/customerMock'
 import { resetMockStore as resetCustomerMockStore } from '../../../crm/services/customerMock'
 import { formatMoney } from '../../../../utils/formatMoney'
+import { renderWithProviders } from '../../../../test/renderWithProviders'
 
 // Mock de useRouter para verificar navegaciones
 const mockNavigate = vi.fn()
-vi.mock('../../../../app/router', () => ({
-  useRouter: () => ({
-    navigate: mockNavigate,
-    pathname: '/pos/new',
-    route: { path: '/pos/new', label: 'Nueva venta' },
-  }),
-}))
+vi.mock('../../../../app/router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../../app/router')>()
+  return {
+    ...actual,
+    useRouter: () => ({
+      navigate: mockNavigate,
+      pathname: '/pos/new',
+      route: { path: '/pos/new', label: 'Nueva venta' },
+    }),
+  }
+})
 
 describe('NewSalePage', () => {
   let posRepo: PosMockRepository
@@ -38,7 +43,7 @@ describe('NewSalePage', () => {
   })
 
   it('renderiza la cabecera hero, las tarjetas Bento y carga los clientes', async () => {
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -59,7 +64,7 @@ describe('NewSalePage', () => {
 
   it('permite buscar y seleccionar un cliente de la lista', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -85,7 +90,7 @@ describe('NewSalePage', () => {
 
   it('permite agregar un producto del inventario mediante el modal y editar la cantidad', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -128,7 +133,7 @@ describe('NewSalePage', () => {
 
   it('calcula subtotales, IVA 15% y total en tiempo real', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -186,7 +191,7 @@ describe('NewSalePage', () => {
 
   it('emite una venta con éxito, muestra la pantalla de confirmación y actualiza inventario', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -215,7 +220,10 @@ describe('NewSalePage', () => {
 
     // 4. Se muestra la vista de éxito con el comprobante emitido
     await waitFor(() => {
-      expect(screen.getByRole('status')).toBeInTheDocument()
+      const statusRegions = screen.getAllByRole('status')
+      expect(
+        statusRegions.some((region) => /venta emitida con éxito/i.test(region.textContent ?? '')),
+      ).toBe(true)
       expect(screen.getByRole('heading', { name: '¡Venta emitida con éxito!' })).toBeInTheDocument()
       expect(screen.getByText('001-001-000000109')).toBeInTheDocument()
     })
@@ -232,7 +240,7 @@ describe('NewSalePage', () => {
 
   it('muestra error accesible si se intenta emitir sin cliente o sin productos', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -251,7 +259,7 @@ describe('NewSalePage', () => {
 
   it('muestra alerta de stock insuficiente y no confirma la venta', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -298,7 +306,7 @@ describe('NewSalePage', () => {
 
   it('abre el diálogo de confirmación al hacer clic en "Cancelar transacción" si hay datos', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithProviders(
       <NewSalePage
         posRepository={posRepo}
         inventoryRepository={invRepo}
@@ -326,5 +334,30 @@ describe('NewSalePage', () => {
     await user.click(confirmDiscardBtn)
 
     expect(mockNavigate).toHaveBeenCalledWith('/pos')
+  })
+
+  it('navega directo al pulsar Volver a Ventas sin cambios y permite quitar una línea agregada', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <NewSalePage
+        posRepository={posRepo}
+        inventoryRepository={invRepo}
+        customerRepository={custRepo}
+      />
+    )
+
+    expect(screen.getByText('Borrador en edición')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Volver a Ventas' }))
+    expect(mockNavigate).toHaveBeenCalledWith('/pos')
+
+    await user.click(screen.getByRole('button', { name: '+ Agregar producto' }))
+    const addCementoBtn = await screen.findByRole('button', {
+      name: 'Seleccionar Cemento Portland Tipo I (50kg)',
+    })
+    await user.click(addCementoBtn)
+    expect(await screen.findByText('Cemento Portland Tipo I (50kg)')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Eliminar producto Cemento Portland Tipo I (50kg)' }))
+    expect(screen.queryByText('Cemento Portland Tipo I (50kg)')).not.toBeInTheDocument()
   })
 })

@@ -1,0 +1,168 @@
+/* SOLID: SRP — ESTILOS DE LA BARRA ÚNICA DE MÓDULO CON PESTAÑAS Y CONTEXTO DE ORGANIZACIÓN. */
+
+.module-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-shrink: 0;
+  height: var(--module-bar-height);
+  min-width: 0;
+  padding: 0 var(--space-6);
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.module-bar__tabs {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.module-bar__tabs .module-tabs {
+  width: 100%;
+  min-width: 0;
+}
+
+.module-bar__tabs .module-tabs__list {
+  height: 100%;
+}
+
+.module-bar__tabs .module-tabs__tab {
+  height: 100%;
+}
+
+.module-bar__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.module-bar__search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  min-width: 2.125rem;
+  min-height: 2.125rem;
+  padding: 0;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-placeholder);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.module-bar__search-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.module-bar__search-icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  flex-shrink: 0;
+  color: var(--text-placeholder);
+}
+
+.module-bar__org {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0.25rem var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.module-bar__org-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.module-bar__org-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 16rem;
+}
+
+.module-bar__org-ruc {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.module-bar__divider {
+  width: 1px;
+  height: 1.5rem;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.module-bar__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.module-bar__status-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--neutral-soft);
+  box-shadow: 0 0 0 3px var(--surface-canvas);
+}
+
+.module-bar__status-dot--online {
+  background: var(--success);
+}
+
+.module-bar__status-dot--offline {
+  background: var(--error);
+}
+
+/* < 1100px: se oculta el RUC para liberar espacio horizontal. */
+@media (max-width: 1099px) {
+  .module-bar__org-ruc {
+    display: none;
+  }
+}
+
+/* < 900px: solo ícono de organización y punto de Online. */
+@media (max-width: 899px) {
+  .module-bar__org-name,
+  .module-bar__status-label,
+  .module-bar__divider {
+    display: none;
+  }
+
+  .module-bar__org {
+    padding: 0.25rem;
+    background: transparent;
+  }
+}
+
+@media (max-width: 1023px) {
+  .module-bar {
+    padding: 0 var(--space-4);
+  }
+}
