@@ -155,7 +155,7 @@ export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: M
       if (cancelled) return
       if (isLast) {
         setIsPaused(true)
-        speakText('Terminamos la guía. Di repetir para escucharla de nuevo o cerrar para salir.')
+        speakText('Di cerrar, si no deseas continuar, o para repetir di repetir.')
       } else {
         nextTimer = window.setTimeout(() => {
           if (!cancelled) {
