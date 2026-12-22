@@ -863,9 +863,9 @@
   height: 18px;
   pointer-events: none;
   transition:
-    left 720ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 720ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms ease;
+    left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms ease;
 }
 
 .mac-cursor svg {

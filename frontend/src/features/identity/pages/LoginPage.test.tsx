@@ -296,12 +296,13 @@ describe('LoginPage', () => {
       expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'tablet')
       expect(container.querySelector('.device-qr-img')).toBe(qrImg)
 
-      // Completa los 4200ms en tablet y pasa a escritorio manteniendo el mismo nodo QR
+      // Completa los 4200ms en tablet y pasa a escritorio manteniendo el mismo nodo QR y sin activar dark mode
       act(() => {
         vi.advanceTimersByTime(4200)
       })
       expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'desktop')
       expect(container.querySelector('.device-qr-img')).toBe(qrImg)
+      expect(container.querySelector('.login-screen')).toHaveAttribute('data-login-dark', 'false')
     } finally {
       vi.useRealTimers()
     }

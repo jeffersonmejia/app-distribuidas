@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import './LoginPreviewCard.css'
 
 type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
+type MiniToolTarget = 'guide' | 'dark' | 'color' | 'a11y' | null
 
 interface PreviewScene {
   id: string
@@ -13,10 +14,13 @@ interface PreviewScene {
   accentSoft: string
   cursorX: string
   cursorY: string
+  targetTool: MiniToolTarget
   thought: string
   showGuide: boolean
   showA11y: boolean
 }
+
+const CURSOR_GLIDE_LEAD_MS = 560
 
 const PREVIEW_SCENES: PreviewScene[] = [
   {
@@ -28,6 +32,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '34%',
     cursorY: '58%',
+    targetTool: null,
     thought: 'Todo tu ERP conectado en tiempo real.',
     showGuide: false,
     showA11y: false,
@@ -41,6 +46,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(10, 132, 255, 0.22)',
     cursorX: '77%',
     cursorY: '13%',
+    targetTool: 'dark',
     thought: 'Personaliza el tema claro u oscuro a tu gusto.',
     showGuide: false,
     showA11y: false,
@@ -49,11 +55,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     id: 'color-emerald',
     device: 'mac',
     durationMs: 2600,
-    dark: false,
-    accent: '#16A34A',
-    accentSoft: 'rgba(22, 163, 74, 0.16)',
+    dark: true,
+    accent: '#30D158',
+    accentSoft: 'rgba(48, 209, 88, 0.2)',
     cursorX: '83%',
     cursorY: '13%',
+    targetTool: 'color',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
     showGuide: false,
     showA11y: false,
@@ -67,6 +74,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '83%',
     cursorY: '13%',
+    targetTool: 'color',
     thought: 'Cambia el color de todo el sistema al instante.',
     showGuide: false,
     showA11y: false,
@@ -80,6 +88,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(0, 122, 255, 0.14)',
     cursorX: '70%',
     cursorY: '13%',
+    targetTool: 'guide',
     thought: 'Di "guía" y el sistema te explica paso a paso.',
     showGuide: true,
     showA11y: false,
@@ -88,11 +97,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     id: 'a11y-vision-voice',
     device: 'mac',
     durationMs: 2600,
-    dark: true,
+    dark: false,
     accent: '#FF9F0A',
-    accentSoft: 'rgba(255, 159, 10, 0.22)',
+    accentSoft: 'rgba(255, 159, 10, 0.2)',
     cursorX: '89%',
     cursorY: '13%',
+    targetTool: 'a11y',
     thought: 'Accesibilidad en Visión y Voz para todos.',
     showGuide: false,
     showA11y: true,
@@ -106,6 +116,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
+    targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
@@ -119,6 +130,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(88, 86, 214, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
+    targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
@@ -127,11 +139,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     id: 'desktop-qr',
     device: 'desktop-qr',
     durationMs: 4200,
-    dark: true,
-    accent: '#0A84FF',
-    accentSoft: 'rgba(10, 132, 255, 0.22)',
+    dark: false,
+    accent: '#2563EB',
+    accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
+    targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
@@ -171,12 +184,22 @@ interface LoginPreviewCardProps {
 
 export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [sceneIndex, setSceneIndex] = useState(0)
+  const [cursorSceneIndex, setCursorSceneIndex] = useState(0)
   const [clicking, setClicking] = useState(false)
+  const [cursorPos, setCursorPos] = useState<{ left: string; top: string }>({
+    left: PREVIEW_SCENES[0].cursorX,
+    top: PREVIEW_SCENES[0].cursorY,
+  })
   const [autoExplain, setAutoExplain] = useState<boolean>(readAutoExplainPreference)
   const [tourRunning, setTourRunning] = useState<boolean>(
     () => typeof document !== 'undefined' && document.documentElement.dataset.tourRunning === 'true',
   )
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const screenRef = useRef<HTMLDivElement | null>(null)
+  const guideBtnRef = useRef<HTMLSpanElement | null>(null)
+  const darkBtnRef = useRef<HTMLSpanElement | null>(null)
+  const colorBtnRef = useRef<HTMLSpanElement | null>(null)
+  const a11yBtnRef = useRef<HTMLSpanElement | null>(null)
 
   const handleToggleAutoExplain = () => {
     setAutoExplain((prev) => {
@@ -188,6 +211,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       }
       if (!next) {
         setSceneIndex(0)
+        setCursorSceneIndex(0)
         setClicking(false)
       }
       return next
@@ -201,6 +225,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       setTourRunning(active)
       if (active) {
         setSceneIndex(0)
+        setCursorSceneIndex(0)
         setClicking(false)
       }
     }
@@ -212,20 +237,66 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
 
   const isAnimating = autoExplain && !tourRunning
   const scene = isAnimating ? (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]) : PREVIEW_SCENES[0]
+  const cursorScene = isAnimating ? (PREVIEW_SCENES[cursorSceneIndex] ?? scene) : PREVIEW_SCENES[0]
+
+  // Mide el centro exacto del botón objetivo dentro de la pantalla para que la punta del cursor haga clic con precisión.
+  useEffect(() => {
+    const screenEl = screenRef.current
+    const toolMap: Record<Exclude<MiniToolTarget, null>, HTMLSpanElement | null> = {
+      guide: guideBtnRef.current,
+      dark: darkBtnRef.current,
+      color: colorBtnRef.current,
+      a11y: a11yBtnRef.current,
+    }
+    const targetEl = cursorScene.targetTool ? toolMap[cursorScene.targetTool] : null
+    if (screenEl && targetEl) {
+      const screenRect = screenEl.getBoundingClientRect()
+      const targetRect = targetEl.getBoundingClientRect()
+      if (screenRect.width > 0 && screenRect.height > 0 && targetRect.width > 0) {
+        const centerX = targetRect.left - screenRect.left + targetRect.width / 2
+        const centerY = targetRect.top - screenRect.top + targetRect.height / 2
+        // La punta de la flecha del SVG (x=6, y=3 en viewBox 24x24) está a ~4.5px y ~2.25px del origen.
+        setCursorPos({
+          left: `${Math.round(centerX - 4.5)}px`,
+          top: `${Math.round(centerY - 2.25)}px`,
+        })
+        return
+      }
+    }
+    setCursorPos({ left: cursorScene.cursorX, top: cursorScene.cursorY })
+  }, [cursorScene.id, cursorScene.targetTool, cursorScene.cursorX, cursorScene.cursorY, scene.device])
 
   useEffect(() => {
     if (!isAnimating) return
+    const nextIndex = (sceneIndex + 1) % PREVIEW_SCENES.length
+    const nextScene = PREVIEW_SCENES[nextIndex] ?? PREVIEW_SCENES[0]
     let clickTimer: number | null = null
+    let glideTimer: number | null = null
+
+    // Si la siguiente escena es en MacBook con un botón objetivo, desliza primero el cursor hasta el botón exacto
+    // y dispara el clic + cambio de tema/color justo cuando la punta llega al objetivo.
+    if (scene.device === 'mac' && nextScene.device === 'mac' && nextScene.targetTool) {
+      const glideDelay = Math.max(200, scene.durationMs - CURSOR_GLIDE_LEAD_MS)
+      glideTimer = window.setTimeout(() => {
+        setCursorSceneIndex(nextIndex)
+      }, glideDelay)
+    }
+
     const id = window.setTimeout(() => {
-      setSceneIndex((prev) => (prev + 1) % PREVIEW_SCENES.length)
-      setClicking(true)
-      clickTimer = window.setTimeout(() => setClicking(false), 320)
+      setCursorSceneIndex(nextIndex)
+      setSceneIndex(nextIndex)
+      if (nextScene.device === 'mac' && nextScene.targetTool) {
+        setClicking(true)
+        clickTimer = window.setTimeout(() => setClicking(false), 320)
+      }
     }, scene.durationMs)
+
     return () => {
       window.clearTimeout(id)
+      if (glideTimer !== null) window.clearTimeout(glideTimer)
       if (clickTimer !== null) window.clearTimeout(clickTimer)
     }
-  }, [isAnimating, sceneIndex, scene.durationMs])
+  }, [isAnimating, sceneIndex, scene.durationMs, scene.device])
 
   useEffect(() => {
     const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
@@ -329,7 +400,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
               <div className="mac-mockup" aria-hidden="true">
                 <div className="mac-mockup__lid">
                   <div className="mac-mockup__camera" />
-                  <div className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}`}>
+                  <div ref={screenRef} className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}`}>
                     {/* Sidebar miniatura del ERP */}
                     <div className="mac-erp__sidebar">
                       <span className="mac-erp__brand-dot" />
@@ -350,13 +421,20 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                         </div>
                         <div className="mac-erp__mini-tools">
                           <span
+                            ref={guideBtnRef}
                             className={`mac-mini-pill mac-mini-pill--guide${scene.showGuide ? ' mac-mini-pill--on' : ''}`}
                           />
-                          <span className={`mac-mini-switch${scene.dark ? ' mac-mini-switch--on' : ''}`}>
+                          <span
+                            ref={darkBtnRef}
+                            className={`mac-mini-switch${scene.dark ? ' mac-mini-switch--on' : ''}`}
+                          >
                             <i />
                           </span>
-                          <span className="mac-mini-swatch" style={{ background: scene.accent }} />
-                          <span className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`} />
+                          <span ref={colorBtnRef} className="mac-mini-swatch" style={{ background: scene.accent }} />
+                          <span
+                            ref={a11yBtnRef}
+                            className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`}
+                          />
                         </div>
                       </div>
 
@@ -456,7 +534,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                     {isAnimating ? (
                       <div
                         className={`mac-cursor${clicking ? ' mac-cursor--click' : ''}`}
-                        style={{ left: scene.cursorX, top: scene.cursorY }}
+                        style={{ left: cursorPos.left, top: cursorPos.top }}
                       >
                         <svg viewBox="0 0 24 24" fill="none">
                           <path
