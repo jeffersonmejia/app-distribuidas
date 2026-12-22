@@ -581,29 +581,30 @@
   transform: translateX(0.95rem);
 }
 
-/* Onda burbuja al cambiar dark mode o color de tema */
+/* Onda circular nítida al cambiar dark/light mode o color de tema */
 .ios-theme-ripple {
   position: fixed;
   z-index: 9999;
-  width: 22px;
-  height: 22px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  opacity: 0.34;
-  animation: ios-theme-wave 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.38);
+  transform: translate(-50%, -50%) scale(0.15);
+  opacity: 0.72;
+  animation: ios-theme-wave 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes ios-theme-wave {
   0% {
-    transform: translate(-50%, -50%) scale(0.2);
-    opacity: 0.38;
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.72;
   }
-  65% {
-    opacity: 0.16;
+  55% {
+    opacity: 0.34;
   }
   100% {
-    transform: translate(-50%, -50%) scale(68);
+    transform: translate(-50%, -50%) scale(54);
     opacity: 0;
   }
 }

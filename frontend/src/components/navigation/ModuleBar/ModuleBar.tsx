@@ -8,6 +8,7 @@ import { useOrganizationSettings } from '../../../features/settings/hooks/useOrg
 import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import { readCurrentScreen, stopSpeaking } from '../../../features/identity/services/talkbackService'
+import { playColorBubbleSound, playThemeToggleSound } from '../../../features/identity/services/uiSoundService'
 import { searchGlobalEntries } from './globalSearchIndex'
 import {
   applyAccessibility,
@@ -102,9 +103,10 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
 
   const triggerBubble = (id: string, x: number, y: number, color: string) => {
     setBubblingId(id)
-    setRipple({ x, y, color, key: Date.now() })
+    const stamp = Date.now()
+    setRipple({ x, y, color, key: stamp })
     window.setTimeout(() => setBubblingId((curr) => (curr === id ? null : curr)), 450)
-    window.setTimeout(() => setRipple((curr) => (curr && Date.now() - curr.key >= 520 ? null : curr)), 560)
+    window.setTimeout(() => setRipple((curr) => (curr && curr.key === stamp ? null : curr)), 700)
   }
 
   const measureAnchor = (el: HTMLElement | null) => {
@@ -119,17 +121,19 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const handleToggleDark = (event: ReactMouseEvent<HTMLButtonElement>) => {
     const nextTheme = themeState.theme === 'dark' ? 'light' : 'dark'
     const rect = event.currentTarget.getBoundingClientRect()
+    playThemeToggleSound(nextTheme === 'dark')
     triggerBubble(
       'dark-toggle',
       event.clientX || rect.left + rect.width / 2,
       event.clientY || rect.top + rect.height / 2,
-      nextTheme === 'dark' ? '#1c1c1e' : '#f5f5f7',
+      nextTheme === 'dark' ? '#141416' : '#ffffff',
     )
     void saveThemePreference(nextTheme, themeState.accent)
   }
 
   const handleSelectAccent = (accent: AppAccent, swatch: string, event: ReactMouseEvent<HTMLButtonElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
+    playColorBubbleSound()
     triggerBubble(
       `accent-${accent}`,
       event.clientX || rect.left + rect.width / 2,
