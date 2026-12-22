@@ -237,7 +237,7 @@ describe('LoginPage', () => {
     expect(screen.getAllByRole('button', { name: /iniciar sesi\u00f3n/i })).toHaveLength(1)
   })
 
-  it('bloquea el botón de login con correo en modo OIDC federado y resetea estado en pageshow', async () => {
+  it('permite login normal y federado en modo OIDC y resetea estado en pageshow', async () => {
     vi.stubEnv('VITE_OIDC_ISSUER', 'https://kc.example.test/realms/erp-local')
     vi.stubEnv('VITE_OIDC_CLIENT_ID', 'erp-frontend')
     try {
@@ -245,14 +245,22 @@ describe('LoginPage', () => {
       const repo: SessionRepository = {
         getCurrentUser: vi.fn().mockResolvedValue(null),
         getCurrentTenant: vi.fn().mockResolvedValue(null),
+        signIn: vi.fn(() => new Promise<never>(() => { /* redirect */ })),
         signInWithProvider: vi.fn(() => new Promise<never>(() => { /* redirect */ })),
         signOut: vi.fn(),
       }
       renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false, repository: repo })
 
       const submitBtn = screen.getByRole('button', { name: /iniciar sesi\u00f3n/i })
+      expect(submitBtn).toBeEnabled()
+      expect(screen.queryByText(/solo se permite acceso con google o microsoft/i)).not.toBeInTheDocument()
+
+      await user.click(submitBtn)
+      expect(repo.signIn).toHaveBeenCalledTimes(1)
       expect(submitBtn).toBeDisabled()
-      expect(screen.getByText(/ingresa o regístrate, solo se permite acceso con google o microsoft/i)).toBeInTheDocument()
+
+      fireEvent(window, new Event('pageshow'))
+      expect(submitBtn).toBeEnabled()
 
       const googleBtn = screen.getByRole('button', { name: /google/i })
       await user.click(googleBtn)
@@ -260,7 +268,7 @@ describe('LoginPage', () => {
 
       fireEvent(window, new Event('pageshow'))
       expect(googleBtn).toBeEnabled()
-      expect(submitBtn).toBeDisabled()
+      expect(submitBtn).toBeEnabled()
     } finally {
       vi.unstubAllEnvs()
     }
