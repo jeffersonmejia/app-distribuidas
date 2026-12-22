@@ -1,4 +1,4 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react'
+import { screen, fireEvent, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import LoginPage from './LoginPage'
@@ -261,6 +261,47 @@ describe('LoginPage', () => {
       expect(submitBtn).toBeDisabled()
     } finally {
       vi.unstubAllEnvs()
+    }
+  })
+
+  it('recorre móvil, tablet y escritorio en el showcase QR con ritmo pausado sin desmontar el QR', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+
+      // Avanzar las 6 escenas de MacBook (2600ms cada una)
+      for (let i = 0; i < 6; i += 1) {
+        act(() => {
+          vi.advanceTimersByTime(2600)
+        })
+      }
+
+      const qrShowcase = container.querySelector('.device-qr-showcase')
+      expect(qrShowcase).toHaveAttribute('data-qr-device', 'mobile')
+      const qrImg = container.querySelector('.device-qr-img')
+      expect(qrImg).toBeInTheDocument()
+
+      // Después de 2600ms sigue en móvil (cada dispositivo QR dura 4200ms)
+      act(() => {
+        vi.advanceTimersByTime(2600)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'mobile')
+
+      // Completa los 4200ms y pasa a tablet manteniendo el mismo nodo QR
+      act(() => {
+        vi.advanceTimersByTime(1600)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'tablet')
+      expect(container.querySelector('.device-qr-img')).toBe(qrImg)
+
+      // Completa los 4200ms en tablet y pasa a escritorio manteniendo el mismo nodo QR
+      act(() => {
+        vi.advanceTimersByTime(4200)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'desktop')
+      expect(container.querySelector('.device-qr-img')).toBe(qrImg)
+    } finally {
+      vi.useRealTimers()
     }
   })
 })

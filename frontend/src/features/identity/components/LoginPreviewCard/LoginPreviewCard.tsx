@@ -7,6 +7,7 @@ type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
 interface PreviewScene {
   id: string
   device: DeviceMode
+  durationMs: number
   dark: boolean
   accent: string
   accentSoft: string
@@ -21,6 +22,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'intro-light',
     device: 'mac',
+    durationMs: 2600,
     dark: false,
     accent: '#2563EB',
     accentSoft: 'rgba(37, 99, 235, 0.14)',
@@ -33,6 +35,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'dark-mode',
     device: 'mac',
+    durationMs: 2600,
     dark: true,
     accent: '#0A84FF',
     accentSoft: 'rgba(10, 132, 255, 0.22)',
@@ -45,6 +48,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'color-emerald',
     device: 'mac',
+    durationMs: 2600,
     dark: false,
     accent: '#16A34A',
     accentSoft: 'rgba(22, 163, 74, 0.16)',
@@ -57,6 +61,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'color-violet',
     device: 'mac',
+    durationMs: 2600,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
@@ -69,6 +74,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'guide-voice',
     device: 'mac',
+    durationMs: 2600,
     dark: false,
     accent: '#007AFF',
     accentSoft: 'rgba(0, 122, 255, 0.14)',
@@ -81,6 +87,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'a11y-vision-voice',
     device: 'mac',
+    durationMs: 2600,
     dark: true,
     accent: '#FF9F0A',
     accentSoft: 'rgba(255, 159, 10, 0.22)',
@@ -93,6 +100,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'iphone-qr',
     device: 'iphone-qr',
+    durationMs: 4200,
     dark: false,
     accent: '#2563EB',
     accentSoft: 'rgba(37, 99, 235, 0.14)',
@@ -105,6 +113,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'tablet-qr',
     device: 'tablet-qr',
+    durationMs: 4200,
     dark: false,
     accent: '#5856D6',
     accentSoft: 'rgba(88, 86, 214, 0.14)',
@@ -117,6 +126,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'desktop-qr',
     device: 'desktop-qr',
+    durationMs: 4200,
     dark: true,
     accent: '#0A84FF',
     accentSoft: 'rgba(10, 132, 255, 0.22)',
@@ -127,6 +137,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     showA11y: false,
   },
 ]
+
+const QR_SCENE_INDICES: Record<'mobile' | 'tablet' | 'desktop', number> = {
+  mobile: PREVIEW_SCENES.findIndex((s) => s.device === 'iphone-qr'),
+  tablet: PREVIEW_SCENES.findIndex((s) => s.device === 'tablet-qr'),
+  desktop: PREVIEW_SCENES.findIndex((s) => s.device === 'desktop-qr'),
+}
 
 const BAR_SERIES = [
   { id: 'ene', label: 'E', h: 46 },
@@ -165,21 +181,21 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
     return () => observer.disconnect()
   }, [])
 
+  const scene = tourRunning ? PREVIEW_SCENES[0] : (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0])
+
   useEffect(() => {
     if (tourRunning) return
     let clickTimer: number | null = null
-    const id = window.setInterval(() => {
+    const id = window.setTimeout(() => {
       setSceneIndex((prev) => (prev + 1) % PREVIEW_SCENES.length)
       setClicking(true)
       clickTimer = window.setTimeout(() => setClicking(false), 320)
-    }, 2600)
+    }, scene.durationMs)
     return () => {
-      window.clearInterval(id)
+      window.clearTimeout(id)
       if (clickTimer !== null) window.clearTimeout(clickTimer)
     }
-  }, [tourRunning])
-
-  const scene = tourRunning ? PREVIEW_SCENES[0] : (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0])
+  }, [tourRunning, sceneIndex, scene.durationMs])
 
   useEffect(() => {
     const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
@@ -198,10 +214,9 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   }, [tourRunning, scene.dark, scene.accent])
 
   const isQrMorph = scene.device !== 'mac'
-  const qrMorphMode =
+  const qrMorphMode: 'mobile' | 'tablet' | 'desktop' =
     scene.device === 'iphone-qr' ? 'mobile' : scene.device === 'tablet-qr' ? 'tablet' : 'desktop'
-  const qrProgressPct =
-    qrMorphMode === 'mobile' ? 33 : qrMorphMode === 'tablet' ? 66 : 100
+  const qrStepRank = qrMorphMode === 'mobile' ? 0 : qrMorphMode === 'tablet' ? 1 : 2
   const stageStyle = {
     '--preview-accent': scene.accent,
     '--preview-accent-soft': scene.accentSoft,
@@ -218,36 +233,70 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       <div className="mac-stage__scene">
         <div className="mac-stage__left">
           <div className="mac-apple-reveal mac-apple-reveal--1">{heading}</div>
-          <div className="mac-stage__frame mac-apple-reveal mac-apple-reveal--2" aria-hidden="true">
+          <div className="mac-stage__frame mac-apple-reveal mac-apple-reveal--2">
             {isQrMorph ? (
-              <div className="device-qr-showcase">
+              <div className="device-qr-showcase" data-qr-device={qrMorphMode}>
                 <div className={`morph-device morph-device--${qrMorphMode}`}>
                   <div className="morph-device__body">
                     <div className="morph-device__notch" />
                     <div className="morph-device__screen">
                       <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={136} height={136} />
+                      <div className="morph-device__home-bar" aria-hidden="true" />
                     </div>
                   </div>
                   <div className="morph-device__mac-base">
                     <div className="morph-device__mac-lip" />
                   </div>
                 </div>
-                <div className="qr-device-steps" aria-hidden="true">
-                  <span className={qrMorphMode === 'mobile' ? 'qr-device-step--active' : ''}>Móvil</span>
-                  <span>·</span>
-                  <span className={qrMorphMode === 'tablet' ? 'qr-device-step--active' : ''}>Tablet</span>
-                  <span>·</span>
-                  <span className={qrMorphMode === 'desktop' ? 'qr-device-step--active' : ''}>Escritorio</span>
+                <div className="qr-device-steps" role="tablist" aria-label="Dispositivos disponibles">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={qrMorphMode === 'mobile'}
+                    className={`qr-device-step${qrMorphMode === 'mobile' ? ' qr-device-step--active' : ''}`}
+                    onClick={() => setSceneIndex(QR_SCENE_INDICES.mobile)}
+                  >
+                    Móvil
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={qrMorphMode === 'tablet'}
+                    className={`qr-device-step${qrMorphMode === 'tablet' ? ' qr-device-step--active' : ''}`}
+                    onClick={() => setSceneIndex(QR_SCENE_INDICES.tablet)}
+                  >
+                    Tablet
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={qrMorphMode === 'desktop'}
+                    className={`qr-device-step${qrMorphMode === 'desktop' ? ' qr-device-step--active' : ''}`}
+                    onClick={() => setSceneIndex(QR_SCENE_INDICES.desktop)}
+                  >
+                    Escritorio
+                  </button>
                 </div>
-                <div className="qr-scan-progress">
-                  <div
-                    className="qr-scan-progress__bar qr-scan-progress__bar--continuous"
-                    style={{ width: `${qrProgressPct}%` }}
-                  />
+                <div className="qr-scan-segments" aria-hidden="true">
+                  {(['mobile', 'tablet', 'desktop'] as const).map((step, idx) => (
+                    <div key={step} className="qr-scan-segment">
+                      <div
+                        key={idx === qrStepRank ? `${step}-${sceneIndex}` : step}
+                        className={`qr-scan-segment__fill${
+                          idx < qrStepRank
+                            ? ' qr-scan-segment__fill--done'
+                            : idx === qrStepRank
+                              ? ' qr-scan-segment__fill--active'
+                              : ''
+                        }`}
+                        style={{ animationDuration: `${scene.durationMs}ms` }}
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
             ) : (
-              <div className="mac-mockup">
+              <div className="mac-mockup" aria-hidden="true">
                 <div className="mac-mockup__lid">
                   <div className="mac-mockup__camera" />
                   <div className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}`}>

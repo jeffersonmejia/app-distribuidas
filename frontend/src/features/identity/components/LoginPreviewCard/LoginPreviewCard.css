@@ -1263,6 +1263,8 @@
 
 /* Morphing continuo iPhone → Tablet → MacBook alrededor de un QR 100% estable */
 .morph-device {
+  width: 100%;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1274,55 +1276,77 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
   background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
   border: 2px solid rgba(255, 255, 255, 0.24);
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.36);
   transition:
-    width 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    width 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 760ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .morph-device__notch {
   background: #0a0a0c;
   border-radius: 999px;
-  transition: width 520ms ease, height 520ms ease, margin 520ms ease, opacity 420ms ease;
+  transition: width 560ms ease, height 560ms ease, margin 560ms ease, opacity 440ms ease;
 }
 
 .morph-device__screen {
+  position: relative;
   width: 100%;
   flex: 1;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-radius 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-radius 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device .device-qr-img {
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device__home-bar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transition: opacity 420ms ease, width 520ms ease;
 }
 
 .morph-device__mac-base {
   width: 0;
+  max-width: 100%;
   height: 0;
   opacity: 0;
   overflow: hidden;
   border-radius: 0.15rem 0.15rem 0.85rem 0.85rem;
-  background: linear-gradient(180deg, #3a3a3d 0%, #1f1f22 65%, #121214 100%);
+  background: linear-gradient(180deg, #4b4b50 0%, #242428 60%, #121214 100%);
   display: flex;
   justify-content: center;
-  transition: width 640ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms ease, opacity 420ms ease;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+  transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1), height 460ms ease, opacity 460ms ease;
 }
 
 .morph-device__mac-lip {
-  width: 56px;
+  width: 58px;
   height: 4px;
   border-radius: 0 0 6px 6px;
-  background: #525256;
+  background: #6b6b72;
 }
 
 /* Estado 1: iPhone alto y estilizado */
 .morph-device--mobile .morph-device__body {
-  width: 156px;
-  height: 288px;
+  width: 158px;
+  height: 292px;
   padding: 9px;
   border-radius: 2.35rem;
 }
@@ -1338,12 +1362,21 @@
   border-radius: 1.7rem;
 }
 
+.morph-device--mobile .device-qr-img {
+  transform: scale(0.92);
+}
+
+.morph-device--mobile .morph-device__home-bar {
+  opacity: 1;
+  width: 44px;
+}
+
 /* Estado 2: Tablet (iPad) horizontal */
 .morph-device--tablet .morph-device__body {
-  width: 274px;
-  height: 206px;
+  width: 288px;
+  height: 210px;
   padding: 11px;
-  border-radius: 1.55rem;
+  border-radius: 1.6rem;
 }
 
 .morph-device--tablet .morph-device__notch {
@@ -1357,12 +1390,21 @@
   border-radius: 1rem;
 }
 
+.morph-device--tablet .device-qr-img {
+  transform: scale(1);
+}
+
+.morph-device--tablet .morph-device__home-bar {
+  opacity: 0.7;
+  width: 64px;
+}
+
 /* Estado 3: Escritorio (MacBook panorámica con base) */
 .morph-device--desktop .morph-device__body {
   width: 360px;
   height: 214px;
   padding: 12px 12px 10px;
-  border-radius: 1.25rem 1.25rem 0.3rem 0.3rem;
+  border-radius: 1.15rem 1.15rem 0.25rem 0.25rem;
 }
 
 .morph-device--desktop .morph-device__notch {
@@ -1373,31 +1415,75 @@
 }
 
 .morph-device--desktop .morph-device__screen {
-  border-radius: 0.6rem;
+  border-radius: 0.55rem;
+}
+
+.morph-device--desktop .device-qr-img {
+  transform: scale(1.06);
 }
 
 .morph-device--desktop .morph-device__mac-base {
   width: 412px;
-  height: 15px;
+  height: 16px;
   opacity: 1;
 }
 
 .qr-device-steps {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.35rem;
+}
+
+.qr-device-step {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.76);
   font-size: 0.74rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.56);
+  font-weight: 600;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 240ms ease, color 240ms ease, transform 240ms ease;
+}
+
+.qr-device-step:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
 .qr-device-step--active {
-  color: #ffffff;
-  font-weight: 700;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-.qr-scan-progress__bar--continuous {
-  animation: none !important;
-  transform: none !important;
-  transition: width 680ms cubic-bezier(0.22, 1, 0.36, 1);
+.qr-scan-segments {
+  width: 240px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.qr-scan-segment {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.qr-scan-segment__fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.qr-scan-segment__fill--done {
+  transform: scaleX(1);
+}
+
+.qr-scan-segment__fill--active {
+  animation: qr-scan-fill 4200ms linear forwards;
 }
