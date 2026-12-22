@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { subscribeSessionChanged, subscribeUnauthorized } from '../../../lib/sessionStore'
 import { SessionContext, type SessionContextValue } from './SessionContext'
 import { getSessionRepository, SessionApiError, type AuthProvider, type SessionRepository } from '../services'
+import { loadThemePreference } from '../services/themePreference'
 import type { SessionUser, Tenant } from '../types/session'
 
 export interface SessionProviderProps {
@@ -26,6 +27,9 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
 
       setUser(currentUser)
       setTenant(currentTenant)
+      if (currentUser) {
+        void loadThemePreference()
+      }
     } catch {
       setUser(null)
       setTenant(null)

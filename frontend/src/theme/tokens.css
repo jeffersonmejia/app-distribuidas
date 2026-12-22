@@ -3,9 +3,9 @@
   color-scheme: light;
 
   /* Primitive identity tokens: change these values to retheme the app. */
-  --brand: #2563EB;
+  --brand: #007AFF;
   --neutral: #64748b;
-  --radius-base: 12px;
+  --radius-base: 16px;
 
   /* Brand gradient tokens based on Stitch designs */
   --brand-gradient-from: #3B82F6;
@@ -84,8 +84,16 @@
   --sidebar-width: 4.625rem;
   --module-bar-height: 3rem;
 
-  --font-sans: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* Liquid Glass (iOS 27) tokens — fondo limpio y sutil */
+  --surface-ambient: #eef2f7;
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.84);
+  --glass-highlight: rgba(255, 255, 255, 0.94);
+  --glass-blur: blur(28px) saturate(195%);
   --shadow-raised: 0 10px 24px color-mix(in oklch, var(--neutral) 18%, transparent);
   --shadow-sidebar: 0 1px 8px rgb(0 0 0 / 4%);
 
@@ -139,4 +147,177 @@
     --transition-fast: 0.01ms;
     --transition-normal: 0.01ms;
   }
+}
+
+/* Temas de acento tipo burbuja iOS 27 (10 colores Apple) */
+:root[data-accent='blue'] {
+  --brand: #007AFF;
+  --brand-gradient-from: #007AFF;
+  --brand-gradient-via: #3898FF;
+  --brand-gradient-to: #64B5FF;
+}
+
+:root[data-accent='indigo'] {
+  --brand: #5856D6;
+  --brand-gradient-from: #5856D6;
+  --brand-gradient-via: #7674E6;
+  --brand-gradient-to: #A19FF2;
+}
+
+:root[data-accent='violet'] {
+  --brand: #AF52DE;
+  --brand-gradient-from: #AF52DE;
+  --brand-gradient-via: #C476EA;
+  --brand-gradient-to: #DCA3F5;
+}
+
+:root[data-accent='pink'] {
+  --brand: #FF2D55;
+  --brand-gradient-from: #FF2D55;
+  --brand-gradient-via: #FF5C7C;
+  --brand-gradient-to: #FF8EA4;
+}
+
+:root[data-accent='rose'] {
+  --brand: #E11D48;
+  --brand-gradient-from: #E11D48;
+  --brand-gradient-via: #F43F5E;
+  --brand-gradient-to: #FB7185;
+}
+
+:root[data-accent='orange'] {
+  --brand: #FF6B00;
+  --brand-gradient-from: #FF6B00;
+  --brand-gradient-via: #FF8C33;
+  --brand-gradient-to: #FFB36B;
+}
+
+:root[data-accent='amber'] {
+  --brand: #D97706;
+  --brand-gradient-from: #D97706;
+  --brand-gradient-via: #F59E0B;
+  --brand-gradient-to: #FBBF24;
+}
+
+:root[data-accent='emerald'] {
+  --brand: #24B44B;
+  --brand-gradient-from: #24B44B;
+  --brand-gradient-via: #34C759;
+  --brand-gradient-to: #6CE08A;
+}
+
+:root[data-accent='teal'] {
+  --brand: #00A69E;
+  --brand-gradient-from: #00A69E;
+  --brand-gradient-via: #00C7BE;
+  --brand-gradient-to: #5CE1DA;
+}
+
+:root[data-accent='graphite'] {
+  --brand: #5C5C60;
+  --brand-gradient-from: #525256;
+  --brand-gradient-via: #6E6E73;
+  --brand-gradient-to: #8E8E93;
+}
+
+/* Dark Mode MATE estilo Apple iOS 27 — contraste optimizado sin choques */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface-page: #141416;
+  --surface-ambient: #141416;
+  --surface-canvas: #1c1c1e;
+  --surface-raised: #242426;
+  --surface-sunken: #18181a;
+  --surface-subtle: #262629;
+  --surface-brand: color-mix(in srgb, var(--brand) 18%, #1c1c1e);
+  --surface-success: color-mix(in srgb, #30d158 16%, #1c1c1e);
+  --surface-warning: color-mix(in srgb, #ff9f0a 18%, #1c1c1e);
+  --surface-error: color-mix(in srgb, #ff453a 16%, #1c1c1e);
+  --surface-info: color-mix(in srgb, #64d2ff 16%, #1c1c1e);
+  --glass-bg: rgba(28, 28, 30, 0.8);
+  --glass-bg-strong: rgba(34, 34, 37, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(26px) saturate(140%);
+  --text-primary: #f5f5f7;
+  --text-secondary: #d1d1d6;
+  --text-muted: #98989d;
+  --text-placeholder: #6e6e73;
+  --text-brand: color-mix(in srgb, var(--brand) 76%, white);
+  --text-success: #5ce082;
+  --text-warning: #ffd166;
+  --text-error: #ff7b72;
+  --text-info: #79d8ff;
+  --brand-soft: color-mix(in srgb, var(--brand) 20%, #1c1c1e);
+  --border-subtle: #2c2c2e;
+  --border-default: #3a3a3c;
+  --border-strong: #545458;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 42%);
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 46%);
+  --shadow-lg: 0 16px 34px rgb(0 0 0 / 54%);
+  --shadow-sidebar: 0 1px 10px rgb(0 0 0 / 40%);
+}
+
+/* Accesibilidad visual estilo GitHub (Daltonismo y Alto Contraste) */
+:root[data-color-vision='protanopia'] {
+  --success: #0969da;
+  --error: #d97706;
+  --warning: #b45309;
+  --info: #2563eb;
+  --text-success: #0550ae;
+  --text-error: #9a3412;
+}
+
+:root[data-theme='dark'][data-color-vision='protanopia'] {
+  --text-success: #79c0ff;
+  --text-error: #f6ad55;
+}
+
+:root[data-color-vision='tritanopia'] {
+  --success: #0891b2;
+  --error: #db2777;
+  --warning: #be185d;
+  --info: #0284c7;
+  --text-success: #0e7490;
+  --text-error: #9d174d;
+}
+
+:root[data-theme='dark'][data-color-vision='tritanopia'] {
+  --text-success: #67e8f9;
+  --text-error: #f472b6;
+}
+
+:root[data-color-vision='high-contrast'] {
+  --border-subtle: #52525b;
+  --border-default: #27272a;
+  --border-strong: #09090b;
+  --text-secondary: #18181b;
+  --text-muted: #27272a;
+}
+
+:root[data-theme='dark'][data-color-vision='high-contrast'] {
+  --surface-page: #0a0a0c;
+  --surface-canvas: #121215;
+  --border-subtle: #6e6e77;
+  --border-default: #a1a1aa;
+  --text-primary: #ffffff;
+  --text-secondary: #f4f4f5;
+  --text-muted: #d4d4d8;
+}
+
+:root[data-a11y-underline='true'] a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+:root[data-a11y-text='large'] {
+  font-size: 112.5%;
+}
+
+:root[data-a11y-motion='reduce'] *,
+:root[data-a11y-motion='reduce'] *::before,
+:root[data-a11y-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }

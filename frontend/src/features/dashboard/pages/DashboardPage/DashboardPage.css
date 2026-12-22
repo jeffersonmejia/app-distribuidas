@@ -99,14 +99,14 @@
   gap: var(--space-3);
   height: 100%;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.68) !important;
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
-  border-radius: 1.4rem !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 1.625rem !important;
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
-    0 6px 20px rgba(15, 23, 42, 0.035) !important;
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-sm) !important;
 }
 
 .dashboard-page__panel .card__body {
@@ -364,15 +364,15 @@
   flex-direction: column;
   gap: var(--space-1);
   height: 100%;
-  padding: 1.1rem 1.25rem;
-  border-radius: 1.35rem;
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  padding: 1.15rem 1.3rem;
+  border-radius: 1.5rem;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 4px 16px rgba(0, 0, 0, 0.02);
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-sm);
   text-decoration: none;
   transition:
     transform 240ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -382,8 +382,8 @@
 
 .dashboard-page__shortcut-card:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(0, 122, 255, 0.28);
+  background: var(--glass-bg-strong);
+  border-color: color-mix(in srgb, var(--brand) 36%, var(--glass-border));
 }
 
 .dashboard-page__shortcut-card:focus-visible {

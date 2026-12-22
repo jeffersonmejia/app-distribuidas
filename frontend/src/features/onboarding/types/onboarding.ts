@@ -58,3 +58,22 @@ export interface SubmitOnboardingInput {
   address: string
   planCode: OnboardingPlanCode
 }
+
+export interface AdminMembershipView {
+  membershipId: string
+  tenantId: string
+  actorId: string
+  organizationName: string
+  actorEmail: string
+  status: 'ACTIVE' | 'REVOKED'
+  permissions: string[]
+  createdAt: string
+}
+
+export interface AdminMembershipPage {
+  items: AdminMembershipView[]
+  page: number
+  size: number
+  total: number
+  hasNext: boolean
+}

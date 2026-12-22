@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from '../../../app/router/Link'
 import { useSession } from '../../../features/identity/hooks'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
 import { getAuthSession } from '../../../lib/sessionStore'
 import { isPathIncludedInPlan } from '../../../features/billing/utils/planAccess'
+import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import './Sidebar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACION GLOBAL DEL ERP + CRM.
@@ -12,6 +14,7 @@ import './Sidebar.css'
 export interface NavItemConfig {
   path: string
   label: string
+  shortLabel?: string
   icon: () => ReactNode
 }
 
@@ -97,14 +100,14 @@ function SettingsIcon() {
 }
 
 export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
-  { path: '/', label: 'Panel general', icon: DashboardIcon },
-  { path: '/accounting', label: 'Contabilidad', icon: AccountingIcon },
-  { path: '/crm', label: 'Clientes', icon: CustomersIcon },
-  { path: '/inventory', label: 'Inventario', icon: InventoryIcon },
-  { path: '/pos', label: 'Ventas', icon: ReceiptLongIcon },
-  { path: '/projects', label: 'Proyectos', icon: ProjectsIcon },
-  { path: '/marketing', label: 'Marketing', icon: MarketingIcon },
-  { path: '/settings', label: 'Configuración', icon: SettingsIcon },
+  { path: '/', label: 'Panel general', shortLabel: 'Inicio', icon: DashboardIcon },
+  { path: '/accounting', label: 'Contabilidad', shortLabel: 'Contab.', icon: AccountingIcon },
+  { path: '/crm', label: 'Clientes', shortLabel: 'Clientes', icon: CustomersIcon },
+  { path: '/inventory', label: 'Inventario', shortLabel: 'Stock', icon: InventoryIcon },
+  { path: '/pos', label: 'Ventas', shortLabel: 'Ventas', icon: ReceiptLongIcon },
+  { path: '/projects', label: 'Proyectos', shortLabel: 'Proyectos', icon: ProjectsIcon },
+  { path: '/marketing', label: 'Marketing', shortLabel: 'Marketing', icon: MarketingIcon },
+  { path: '/settings', label: 'Configuración', shortLabel: 'Ajustes', icon: SettingsIcon },
 ]
 
 export function isSidebarItemActive(itemPath: string, currentPath: string): boolean {
@@ -143,51 +146,148 @@ function AdminShieldIcon() {
 }
 
 export function Sidebar({ currentPath, footer }: SidebarProps) {
-  const { user } = useSession()
+  const { user, isLoading } = useSession()
+  const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
+  const [moreOpen, setMoreOpen] = useState(false)
+  useEffect(() => subscribeOrgLogo(setOrgLogo), [])
+
+  useEffect(() => {
+    if (!moreOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [moreOpen])
+
+  const showSkeletons = isLoading && Boolean(getAuthSession().accessToken)
   const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
   const isAdmin = permissions.includes('tenancy:onboarding:manage')
   const navItems: NavItemConfig[] = isAdmin
     ? [
         SIDEBAR_NAV_ITEMS[0],
-        { path: '/admin', label: 'Administración', icon: AdminShieldIcon },
+        { path: '/admin', label: 'Administración', shortLabel: 'Admin', icon: AdminShieldIcon },
         ...SIDEBAR_NAV_ITEMS.slice(1),
       ]
     : SIDEBAR_NAV_ITEMS
+
+  const visibleItems = navItems.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions))
+  const hasMobileOverflow = visibleItems.length > 5
+  const overflowItems = hasMobileOverflow ? visibleItems.slice(4) : []
+  const isOverflowActive = overflowItems.some((item) => isSidebarItemActive(item.path, currentPath))
 
   return (
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
         <Link to="/" className="app-sidebar__brand" title="ERP" aria-label="Ir a Panel general">
-          <BrandIcon />
+          {orgLogo ? (
+            <img src={orgLogo} alt="Logotipo de la organización" className="app-sidebar__brand-img" />
+          ) : (
+            <BrandIcon />
+          )}
           <span className="app-sidebar__tooltip" aria-hidden="true">
             ERP
           </span>
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
-          {navItems.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions)).map((item) => {
-            const isActive = isSidebarItemActive(item.path, currentPath)
-            const isAdminItem = item.path === '/admin'
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}`}
-                title={item.label}
-                aria-label={item.label}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className="app-sidebar__icon">{item.icon()}</span>
-                <span className="app-sidebar__tooltip" aria-hidden="true">
-                  {item.label}
-                </span>
-              </Link>
-            )
-          })}
+          {showSkeletons ? (
+            <div className="app-sidebar__skeletons" aria-label="Cargando secciones" role="status">
+              {SIDEBAR_NAV_ITEMS.map((item) => (
+                <span key={item.path} className="app-sidebar__skeleton" aria-hidden="true" />
+              ))}
+            </div>
+          ) : (
+            <>
+              {visibleItems.map((item, idx) => {
+                const isActive = isSidebarItemActive(item.path, currentPath)
+                const isAdminItem = item.path === '/admin'
+                const isMobileOverflow = hasMobileOverflow && idx >= 4
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}${isMobileOverflow ? ' app-sidebar__item--mobile-overflow' : ''}`}
+                    title={item.label}
+                    aria-label={item.label}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <span className="app-sidebar__icon">{item.icon()}</span>
+                    <span className="app-sidebar__mobile-label" aria-hidden="true">
+                      {item.shortLabel ?? item.label}
+                    </span>
+                    <span className="app-sidebar__tooltip" aria-hidden="true">
+                      {item.label}
+                    </span>
+                  </Link>
+                )
+              })}
+
+              {hasMobileOverflow ? (
+                <button
+                  type="button"
+                  className={`app-sidebar__item app-sidebar__more-btn${isOverflowActive || moreOpen ? ' app-sidebar__item--active' : ''}`}
+                  aria-label="Más secciones"
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setMoreOpen((open) => !open)}
+                >
+                  <span className="app-sidebar__icon" aria-hidden="true">
+                    <svg fill="none" viewBox="0 0 24 24">
+                      <circle cx="5.5" cy="12" r="1.75" fill="currentColor" />
+                      <circle cx="12" cy="12" r="1.75" fill="currentColor" />
+                      <circle cx="18.5" cy="12" r="1.75" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span className="app-sidebar__mobile-label" aria-hidden="true">
+                    Más
+                  </span>
+                </button>
+              ) : null}
+            </>
+          )}
         </nav>
       </div>
 
       <div className="app-sidebar__footer">{footer ?? <><NotificationBell /><UserMenu /></>}</div>
+
+      {moreOpen && hasMobileOverflow && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="app-sidebar__mobile-backdrop"
+              onClick={() => setMoreOpen(false)}
+              role="presentation"
+            >
+              <div
+                className="app-sidebar__mobile-sheet"
+                role="menu"
+                aria-label="Más secciones del sistema"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="app-sidebar__mobile-sheet-grabber" aria-hidden="true" />
+                <div className="app-sidebar__mobile-sheet-title">Más secciones</div>
+                <div className="app-sidebar__mobile-sheet-list">
+                  {overflowItems.map((item) => {
+                    const isActive = isSidebarItemActive(item.path, currentPath)
+                    return (
+                      <Link
+                        key={item.path}
+                        to={item.path}
+                        role="menuitem"
+                        className={`app-sidebar__mobile-sheet-item${isActive ? ' app-sidebar__mobile-sheet-item--active' : ''}`}
+                        onClick={() => setMoreOpen(false)}
+                      >
+                        <span className="app-sidebar__icon">{item.icon()}</span>
+                        <span>{item.label}</span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </aside>
   )
 }

@@ -64,10 +64,13 @@ public class BillingController {
         if (request == null) {
             throw new BillingException("INVALID_COMPANY_DATA");
         }
+        if (!Boolean.TRUE.equals(request.acceptedTerms())) {
+            throw new BillingException("TERMS_NOT_ACCEPTED");
+        }
         try {
             return new CompanyProfile(request.companyName(), request.taxId(), request.contactName(),
-                    request.contactEmail(), request.contactPhone(), request.address(), request.city(),
-                    request.country());
+                    request.contactEmail(), request.contactPhone(), request.address(), request.province(),
+                    request.city(), request.country(), true);
         } catch (IllegalArgumentException exception) {
             throw new BillingException("INVALID_COMPANY_DATA", exception);
         }

@@ -1,44 +1,90 @@
-/* SOLID: SRP — ESTILOS DEL ENCABEZADO COMPACTO DE MÓDULO CON DEGRADADO DE MARCA. */
+/* SOLID: SRP — ENCABEZADO DE MÓDULO LIQUID GLASS iOS 27 CON BURBUJAS AMBIENTALES SUAVES. */
 
 .compact-module-header {
   position: relative;
   width: 100%;
-  min-height: 4.5rem;
-  border-radius: var(--radius-xl);
-  background: var(--brand-gradient);
-  padding: var(--space-3) var(--space-5);
-  box-shadow: var(--shadow-md);
+  min-height: 6.5rem;
+  border-radius: 1.85rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  padding: 1.5rem 1.9rem;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-sm);
   overflow: hidden;
-  color: var(--text-on-brand);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
 }
 
-.compact-module-header__glow {
+/* Círculos geométricos estáticos y sólidos dentro del encabezado */
+.compact-module-header__bubbles {
   position: absolute;
-  border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
-  filter: blur(36px);
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.compact-module-header__glow--top-right {
-  top: -3rem;
-  right: -2rem;
-  width: 12rem;
-  height: 12rem;
+.compact-module-header__bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: none;
+  box-shadow: none;
 }
 
-.compact-module-header__glow--bottom-left {
-  bottom: -3rem;
-  left: -1.5rem;
-  width: 10rem;
-  height: 10rem;
+.compact-module-header__bubble--1 {
+  width: 9rem;
+  height: 9rem;
+  top: -3.2rem;
+  right: -1.5rem;
+  background: color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+.compact-module-header__bubble--2 {
+  width: 6.2rem;
+  height: 6.2rem;
+  bottom: -2.4rem;
+  right: 4.5rem;
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+.compact-module-header__bubble--3 {
+  width: 4rem;
+  height: 4rem;
+  top: 0.7rem;
+  right: 9.2rem;
+  background: color-mix(in srgb, var(--brand-gradient-via) 26%, transparent);
+}
+
+.compact-module-header__bubble--4 {
+  width: 2.6rem;
+  height: 2.6rem;
+  bottom: 0.9rem;
+  right: 12.6rem;
+  background: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+.compact-module-header__bubble--5 {
+  width: 1.75rem;
+  height: 1.75rem;
+  top: 1.4rem;
+  right: 14.8rem;
+  background: color-mix(in srgb, var(--brand-gradient-to) 34%, transparent);
+}
+
+.compact-module-header__bubble--6 {
+  width: 5.2rem;
+  height: 5.2rem;
+  top: -2.6rem;
+  right: 13.5rem;
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 .compact-module-header__inner {
   position: relative;
-  z-index: var(--z-base);
+  z-index: 1;
   width: 100%;
   display: flex;
   flex-direction: row;
@@ -51,7 +97,7 @@
 .compact-module-header__info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.25rem;
   min-width: 0;
 }
 
@@ -63,38 +109,28 @@
   min-width: 0;
 }
 
+/* Oculto visualmente para evitar redundancia y bordes sobre el título */
 .compact-module-header__badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-on-brand);
-  white-space: nowrap;
+  display: none;
 }
 
 .compact-module-header__title {
   margin: 0;
-  color: var(--text-on-brand);
+  border: none;
+  color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
+  font-size: 1.55rem;
+  font-weight: var(--font-weight-bold);
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.028em;
 }
 
 .compact-module-header__description {
   margin: 0;
-  color: var(--text-on-brand);
-  opacity: 0.92;
+  color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-xs);
-  line-height: 1.35;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

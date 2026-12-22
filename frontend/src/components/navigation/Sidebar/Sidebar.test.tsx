@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Sidebar, SIDEBAR_NAV_ITEMS, isSidebarItemActive } from './Sidebar'
-import { setAuthSession } from '../../../lib/sessionStore'
+import { clearAuthSession, setAuthSession } from '../../../lib/sessionStore'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
 
 function renderSidebar(currentPath = '/') {
@@ -109,5 +109,24 @@ describe('Sidebar Component', () => {
     const adminLink = screen.getByRole('link', { name: 'Administración' })
     expect(adminLink).toHaveAttribute('href', '/admin')
     expect(adminLink.querySelector('.app-sidebar__tooltip')).toHaveTextContent('Administración')
+  })
+
+  it('muestra skeletons suaves por sección mientras carga una sesión autenticada', () => {
+    setAuthSession({ accessToken: 'token-demo' })
+    renderSidebar('/')
+    const status = screen.getByRole('status', { name: 'Cargando secciones' })
+    expect(status.querySelectorAll('.app-sidebar__skeleton')).toHaveLength(SIDEBAR_NAV_ITEMS.length)
+  })
+
+  it('abre hoja flotante "Más secciones" con los ítems restantes cuando hay más de 5 módulos', async () => {
+    clearAuthSession()
+    const user = userEvent.setup()
+    renderSidebar('/')
+    const moreBtn = await screen.findByRole('button', { name: 'Más secciones' })
+    await user.click(moreBtn)
+    const menu = screen.getByRole('menu', { name: 'Más secciones del sistema' })
+    expect(menu).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Ventas' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Configuración' })).toBeInTheDocument()
   })
 })

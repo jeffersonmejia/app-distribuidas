@@ -48,8 +48,10 @@ export interface CompanyRegistration {
   contactEmail: string
   contactPhone: string
   address: string
+  province: string
   city: string
   country: string
+  acceptedTerms: boolean
 }
 
 export interface RegistrationResult {

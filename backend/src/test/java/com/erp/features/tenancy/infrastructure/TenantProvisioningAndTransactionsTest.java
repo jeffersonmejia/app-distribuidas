@@ -16,10 +16,12 @@ import java.util.UUID;
 import com.erp.features.identity.api.ActorId;
 import com.erp.features.identity.api.AuthenticatedActor;
 import com.erp.features.tenancy.api.CompanyProfile;
+import com.erp.features.tenancy.api.DuplicateCompanyException;
 import com.erp.features.tenancy.api.TenantId;
 import com.erp.features.tenancy.infrastructure.persistence.PostgresTransactionContext;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
@@ -32,7 +34,7 @@ class TenantProvisioningAndTransactionsTest {
     private static final ActorId ACTOR = new ActorId(UUID.fromString("50000000-0000-4000-8000-000000000005"));
     private static final CompanyProfile PROFILE = new CompanyProfile(
             "Mi Empresa S.A.", "1790012345001", "Ana Pérez", "ana@empresa.ec",
-            "+593 99 123 4567", "Av. Amazonas 123", "Quito", "EC");
+            "0991234567", "Av. Amazonas 123", "Pichincha", "Quito", "EC", true);
 
     @Test
     void provisioningRequiresActiveTransactionAndValidArguments() {
@@ -78,8 +80,8 @@ class TenantProvisioningAndTransactionsTest {
         order.verify(jdbc).update(contains("INSERT INTO tenant "), eq(TENANT.value()), eq(ACTOR.value()), eq(ACTOR.value()));
         order.verify(jdbc).update(contains("INSERT INTO tenant_profile"),
                 eq(TENANT.value()), eq(PROFILE.companyName()), eq(PROFILE.taxId()), eq(PROFILE.contactName()),
-                eq(PROFILE.contactEmail()), eq(PROFILE.contactPhone()), eq(PROFILE.address()), eq(PROFILE.city()),
-                eq(PROFILE.country()), eq(ACTOR.value()));
+                eq(PROFILE.contactEmail()), eq(PROFILE.contactPhone()), eq(PROFILE.address()), eq(PROFILE.province()),
+                eq(PROFILE.city()), eq(PROFILE.country()), eq(ACTOR.value()));
         order.verify(jdbc).update(contains("INSERT INTO tenant_membership "),
                 any(UUID.class), eq(TENANT.value()), eq(ACTOR.value()), eq(ACTOR.value()), eq(ACTOR.value()));
         order.verify(jdbc).update(contains("INSERT INTO tenant_membership_permission"),
@@ -87,6 +89,31 @@ class TenantProvisioningAndTransactionsTest {
         order.verify(jdbc).update(contains("INSERT INTO tenant_membership_permission"),
                 eq(TENANT.value()), any(UUID.class), eq("pos:sale:read"));
         order.verify(context).setTenantProvisioning("");
+    }
+
+    @Test
+    void provisioningTranslatesDuplicateTaxIdAndCompanyNameConstraints() {
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        PostgresTransactionContext context = mock(PostgresTransactionContext.class);
+        TenantProvisioningService service = new TenantProvisioningService(jdbc, context);
+
+        when(jdbc.update(contains("INSERT INTO tenant_profile"),
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenThrow(new DataIntegrityViolationException("duplicate key uq_tenant_profile_tax_id"))
+                .thenThrow(new DataIntegrityViolationException("duplicate key uq_tenant_profile_company_name"));
+
+        TransactionSynchronizationManager.setActualTransactionActive(true);
+        try {
+            DuplicateCompanyException taxErr = assertThrows(DuplicateCompanyException.class,
+                    () -> service.provisionOwnedTenant(TENANT, ACTOR, PROFILE, Set.of("crm:read")));
+            assertEquals("taxId", taxErr.field());
+
+            DuplicateCompanyException nameErr = assertThrows(DuplicateCompanyException.class,
+                    () -> service.provisionOwnedTenant(TENANT, ACTOR, PROFILE, Set.of("crm:read")));
+            assertEquals("companyName", nameErr.field());
+        } finally {
+            TransactionSynchronizationManager.setActualTransactionActive(false);
+        }
     }
 
     @Test

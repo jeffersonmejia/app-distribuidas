@@ -1,6 +1,30 @@
 /* SOLID: SRP — ESTILOS APPLE LIQUID GLASS (iOS 27) PARA LA PANTALLA DE INICIO DE SESIÓN. */
 
 .login-screen {
+  color-scheme: light;
+  --brand: #2563EB;
+  --brand-hover: #1d4ed8;
+  --brand-active: #1e40af;
+  --brand-soft: rgba(37, 99, 235, 0.1);
+  --brand-gradient-from: #3B82F6;
+  --brand-gradient-via: #60A5FA;
+  --brand-gradient-to: #93C5FD;
+  --surface-page: #EEF2F6;
+  --surface-canvas: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #F1F5F9;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-highlight: rgba(255, 255, 255, 0.94);
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #6B7280;
+  --text-placeholder: #9CA3AF;
+  --text-brand: #1d4ed8;
+  --border-subtle: #E5E7EB;
+  --border-default: #D1D5DB;
+  --border-strong: #9CA3AF;
   height: 100dvh;
   min-height: 100dvh;
   width: 100%;
@@ -9,6 +33,7 @@
   justify-content: center;
   padding: 1.25rem;
   background: #f5f5f7;
+  color: #111827;
   box-sizing: border-box;
 }
 
@@ -352,6 +377,17 @@
   backdrop-filter: blur(12px);
 }
 
+.login-federated-note {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
 .login-divider {
   display: flex;
   align-items: center;
@@ -442,18 +478,170 @@
 
 @media (max-width: 899px) {
   .login-screen {
-    padding: var(--space-4);
+    padding: 0;
+    align-items: stretch;
+    background: var(--surface-canvas, #ffffff);
   }
   .login-shell {
-    max-width: 480px;
+    max-width: 100%;
+    width: 100%;
+    min-height: 100dvh;
+    gap: 0;
   }
   .login-brand-card {
     display: none;
   }
   .login-form-card {
     width: 100%;
-    max-width: 480px;
-    min-height: auto;
-    padding: var(--space-8);
+    max-width: 100%;
+    min-height: 100dvh;
+    height: auto;
+    padding: 1.15rem 1.15rem 1.25rem;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+  .login-logo-header {
+    margin-bottom: 0.15rem;
+  }
+  .login-form-wrapper {
+    max-width: 100%;
+    margin-block: 0.35rem auto;
+    padding-block: 0;
+  }
+  .login-form-intro {
+    margin-bottom: 0.9rem;
+  }
+  .login-form {
+    gap: 0.75rem;
+  }
+  .login-divider {
+    margin: 0.75rem 0;
+  }
+  .login-footer {
+    margin-top: 0.5rem;
+  }
+}
+
+
+/* Sincronización en vivo del Dark Mode mate y colores de la demo con toda la pantalla de Login */
+.login-screen {
+  transition: background 560ms cubic-bezier(0.22, 1, 0.36, 1), color 420ms ease;
+}
+
+.login-brand-card,
+.login-form-card {
+  transition:
+    background 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms ease,
+    box-shadow 420ms ease,
+    color 420ms ease;
+}
+
+html:has(.login-screen[data-login-dark='true']),
+body:has(.login-screen[data-login-dark='true']) {
+  background: #0b0b0d !important;
+}
+
+.login-screen[data-login-dark='true'] {
+  color-scheme: dark;
+  background: #0b0b0d !important;
+  color: #f5f5f7 !important;
+  --surface-canvas: #1c1c1e;
+  --surface-raised: #242426;
+  --surface-sunken: #242426;
+  --text-primary: #f5f5f7;
+  --text-secondary: #c7c7cc;
+  --text-muted: #98989d;
+  --text-placeholder: #6e6e73;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.16);
+}
+
+.login-screen[data-login-dark='true'] .login-brand-card {
+  background: color-mix(in srgb, var(--brand) 24%, #18181b) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.5) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form-card {
+  background: rgba(28, 28, 30, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.45) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-logo-name,
+.login-screen[data-login-dark='true'] .login-form-title,
+.login-screen[data-login-dark='true'] .login-form-card__title,
+.login-screen[data-login-dark='true'] .login-form label,
+.login-screen[data-login-dark='true'] .input-field__label {
+  color: #f5f5f7 !important;
+}
+
+.login-screen[data-login-dark='true'] .login-logo-desc,
+.login-screen[data-login-dark='true'] .login-form-subtitle,
+.login-screen[data-login-dark='true'] .login-form-card__subtitle,
+.login-screen[data-login-dark='true'] .login-form__federated-hint,
+.login-screen[data-login-dark='true'] .login-divider__text,
+.login-screen[data-login-dark='true'] .login-footer,
+.login-screen[data-login-dark='true'] .login-eye-btn {
+  color: #a1a1a6 !important;
+}
+
+.login-screen[data-login-dark='true'] .login-divider__line {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form input[type='email'],
+.login-screen[data-login-dark='true'] .login-form input[type='password'],
+.login-screen[data-login-dark='true'] .login-form input[type='text'],
+.login-screen[data-login-dark='true'] .input-field__control {
+  background: #242426 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  box-shadow: none !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form input::placeholder,
+.login-screen[data-login-dark='true'] .input-field__control::placeholder {
+  color: #6e6e73 !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form button[type='submit'] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-social__btn {
+  background: #242426 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-social__btn:hover:not(:disabled) {
+  background: #2c2c2e !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-notice {
+  background: rgba(36, 36, 38, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #c7c7cc !important;
+}
+
+@media (max-width: 899px) {
+  .login-screen[data-login-dark='true'] .login-form-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }

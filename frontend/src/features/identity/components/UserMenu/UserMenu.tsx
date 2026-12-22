@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, type KeyboardEvent } from 'react'
 import { useSession } from '../../hooks/useSession'
 import { useRouter } from '../../../../app/router'
+import { getAuthSession } from '../../../../lib/sessionStore'
+import { resolveRoleLabel } from '../../utils/roleLabel'
 import './UserMenu.css'
 
 export function UserMenu() {
@@ -76,6 +78,7 @@ export function UserMenu() {
   if (!user) return null
 
   const organizationName = tenant?.name ?? user.tenantName
+  const roleLabel = resolveRoleLabel(user.permissions ?? getAuthSession().permissions, user.role)
 
   return (
     <div className={`user-menu-container${isOpen ? ' user-menu-container--open' : ''}`}>
@@ -86,7 +89,7 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Cuenta de usuario: ${user.fullName}`}
-        title={user.fullName}
+        title={`${user.fullName} · ${roleLabel}`}
         onClick={handleToggleOpen}
       >
         <svg
@@ -105,7 +108,7 @@ export function UserMenu() {
         </svg>
         {!isOpen ? (
           <span className="app-sidebar__tooltip" aria-hidden="true">
-            Cuenta
+            Cuenta · {roleLabel}
           </span>
         ) : null}
       </button>
@@ -122,7 +125,7 @@ export function UserMenu() {
           <div className="user-menu__header">
             <span className="user-menu__name">{user.fullName}</span>
             <span className="user-menu__email">{user.email}</span>
-            <span className="user-menu__role">{user.role}</span>
+            <span className="user-menu__role" title="Rol">{roleLabel}</span>
             {organizationName && (
               <span className="user-menu__tenant" title="Organización">{organizationName}</span>
             )}

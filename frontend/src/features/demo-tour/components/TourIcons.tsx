@@ -7,30 +7,53 @@ export function TechMiniIcon({ icon }: { icon: TechBadge['icon'] }) {
     case 'postgres':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3" stroke="currentColor" strokeWidth="1.8" />
+          <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3" stroke="currentColor" strokeWidth="1.9" />
         </svg>
       )
     case 'keycloak':
     case 'shield':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <circle cx="12" cy="11" r="2" fill="currentColor" />
+          <path d="M12 13v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       )
     case 'react':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+          <ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="currentColor" strokeWidth="1.6" />
+          <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" stroke="currentColor" strokeWidth="1.6" />
+          <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      )
     case 'vite':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13 2 4.5 13h6.5l-1 9L19.5 11H13l0-9Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      )
     case 'ts':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M8 10h5m-2.5 0v6.5M14.5 14.8c.4.8 1.2 1.2 2.1 1.2 1 0 1.7-.5 1.7-1.3 0-.8-.6-1.1-1.6-1.4-.9-.2-1.7-.6-1.7-1.5 0-.8.7-1.4 1.6-1.4.8 0 1.4.3 1.8.9" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+        </svg>
+      )
+    case 'spring':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M19.5 4.5C12 4.5 5.5 9 5.5 16.5c0 1.2.2 2.2.5 3 7.5 0 13.5-5.2 13.5-15Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M6 19.5C9.5 15.5 13 13 17 10.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       )
     case 'azure':
     case 'docker':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M6.5 19h11a4 4 0 0 0 .8-7.92A5.5 5.5 0 0 0 7.6 9.5 3.5 3.5 0 0 0 6.5 19Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M6.5 19h11a4 4 0 0 0 .8-7.92A5.5 5.5 0 0 0 7.6 9.5 3.5 3.5 0 0 0 6.5 19Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
         </svg>
       )
     case 'paypal':
@@ -43,16 +66,14 @@ export function TechMiniIcon({ icon }: { icon: TechBadge['icon'] }) {
     case 'chart':
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 19h16M7 16v-5M12 16V8M17 16v-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M4 19h16M7 16v-5M12 16V8M17 16v-8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
         </svg>
       )
     case 'java':
-    case 'spring':
     default:
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M9 9h6v6H9z" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4Zm11 1h2a2 2 0 0 1 0 4h-2M8 6.5c0-1 1-1.5 1-2.5M12 6.5c0-1 1-1.5 1-2.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
   }

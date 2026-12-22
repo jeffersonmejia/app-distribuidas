@@ -103,7 +103,7 @@ describe('SettingsPage — Pestaña Empresa', () => {
 
     const scope = within(logoPanel as HTMLElement)
     expect(scope.getByRole('button', { name: 'Cambiar logotipo' })).toBeInTheDocument()
-    expect(scope.getByText(/Especificación: PNG o SVG hasta 2 MB/i)).toBeInTheDocument()
+    expect(scope.getByText(/Especificación: PNG, JPG, WEBP o SVG hasta 2 MB/i)).toBeInTheDocument()
     expect(logoPanel?.querySelector('.org-tab__logo-box')).not.toBeNull()
 
     const identity = screen.getByRole('region', { name: 'Identidad' })
@@ -139,9 +139,10 @@ describe('SettingsPage — Pestaña Empresa', () => {
     expect(tabEmpresa).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('valida formato PNG/SVG y tamaño <= 2MB del logotipo, usa Object URL y revoca al desmontar', async () => {
+  it('valida formato de imagen y tamaño <= 2MB del logotipo, genera vista previa data URL y persiste por organización', async () => {
     const user = userEvent.setup({ applyAccept: false })
-    const { unmount } = renderWithProviders(<SettingsPage repository={createRepo()} />, {
+    window.localStorage.clear()
+    renderWithProviders(<SettingsPage repository={createRepo()} />, {
       initialPath: '/settings',
     })
 
@@ -159,10 +160,8 @@ describe('SettingsPage — Pestaña Empresa', () => {
     await user.upload(fileInput, validPng)
 
     const img = await screen.findByRole('img', { name: 'Vista previa del logotipo corporativo' })
-    expect(img).toHaveAttribute('src', 'blob:mock-logo-url')
-
-    unmount()
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-logo-url')
+    expect(img.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+    expect(window.localStorage.getItem('erp.org.logo.AND-001-EC')).toMatch(/^data:image\/png;base64,/)
   })
 
   it('valida RUC, teléfono y correo en cliente con aria-describedby y muestra éxito solo tras respuesta del repositorio', async () => {
@@ -322,17 +321,17 @@ describe('SettingsPage — Pestaña Empresa', () => {
     expect(await screen.findByText('Usuario Recuperado')).toBeInTheDocument()
   })
 
-  it('muestra la pestaña Apariencia únicamente con tema claro y bloque WCAG AA sin selector ni modo oscuro', async () => {
+  it('muestra la pestaña Apariencia con tema claro y bloque WCAG AA sin radiogroup', async () => {
     const user = userEvent.setup()
     renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
 
     await user.click(await screen.findByRole('tab', { name: /Apariencia/i }))
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Claro' })).toBeInTheDocument()
-    expect(screen.getByText('Accesibilidad y ergonomía visual')).toBeInTheDocument()
-    expect(screen.getByText(/WCAG AA/i)).toBeInTheDocument()
-    expect(screen.queryByText(/Oscuro/i)).not.toBeInTheDocument()
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+    const panel = screen.getByRole('tabpanel')
+    expect(within(panel).getByRole('heading', { level: 3, name: 'Claro' })).toBeInTheDocument()
+    expect(within(panel).getByText('Accesibilidad y ergonomía visual')).toBeInTheDocument()
+    expect(within(panel).getByText(/WCAG AA/i)).toBeInTheDocument()
+    expect(within(panel).queryByRole('radiogroup')).not.toBeInTheDocument()
   })
 
   it('sincroniza el contador de la pestaña Usuarios y roles con el total real del mock', async () => {
@@ -361,25 +360,16 @@ describe('SettingsPage — Pestaña Empresa', () => {
     expect(tabUsuarios).toHaveTextContent('12')
   })
 
-  it('acepta blob URL con origen y rechaza URLs inseguras al previsualizar logotipo', async () => {
+  it('acepta formatos JPG y WEBP al previsualizar logotipo', async () => {
     const user = userEvent.setup({ applyAccept: false })
-    const validBlob = 'blob:http://localhost:5173/550e8400-e29b-41d4-a716-446655440000'
-    const unsafeBlob = 'blob:http://localhost/<script>'
-    URL.createObjectURL = vi
-      .fn()
-      .mockReturnValueOnce(unsafeBlob)
-      .mockReturnValueOnce(validBlob)
+    window.localStorage.clear()
 
     renderWithProviders(<SettingsPage repository={createRepo()} />, { initialPath: '/settings' })
     const fileInput = (await screen.findByLabelText(/Seleccionar archivo de logotipo/i)) as HTMLInputElement
 
-    const validPng = new File(['png-bytes'], 'logo.png', { type: 'image/png' })
-    await user.upload(fileInput, validPng)
-    expect(await screen.findByRole('alert')).toHaveTextContent(/vista previa local/i)
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith(unsafeBlob)
-
-    await user.upload(fileInput, validPng)
+    const validJpg = new File(['jpg-bytes'], 'logo.jpg', { type: 'image/jpeg' })
+    await user.upload(fileInput, validJpg)
     const img = await screen.findByRole('img', { name: 'Vista previa del logotipo corporativo' })
-    expect(img).toHaveAttribute('src', validBlob)
+    expect(img.getAttribute('src')).toMatch(/^data:image\/jpeg;base64,/)
   })
 })

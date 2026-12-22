@@ -26,8 +26,14 @@ export function CompactModuleHeader({
 }: CompactModuleHeaderProps) {
   return (
     <header className={`compact-module-header ${className}`.trim()}>
-      <div className="compact-module-header__glow compact-module-header__glow--top-right" aria-hidden="true" />
-      <div className="compact-module-header__glow compact-module-header__glow--bottom-left" aria-hidden="true" />
+      <div className="compact-module-header__bubbles" aria-hidden="true">
+        <span className="compact-module-header__bubble compact-module-header__bubble--1" />
+        <span className="compact-module-header__bubble compact-module-header__bubble--2" />
+        <span className="compact-module-header__bubble compact-module-header__bubble--3" />
+        <span className="compact-module-header__bubble compact-module-header__bubble--4" />
+        <span className="compact-module-header__bubble compact-module-header__bubble--5" />
+        <span className="compact-module-header__bubble compact-module-header__bubble--6" />
+      </div>
 
       <div className="compact-module-header__inner">
         <div className="compact-module-header__info">

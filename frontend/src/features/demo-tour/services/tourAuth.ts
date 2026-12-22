@@ -69,19 +69,23 @@ export async function performLocalTourLogin(email: string, kind: 'admin' | 'role
     scope: 'openid profile email',
   })
 
-  const response = await fetch(`${issuer}/protocol/openid-connect/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-  })
-  if (!response.ok) {
+  try {
+    const response = await fetch(`${issuer}/protocol/openid-connect/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    })
+    if (!response.ok) {
+      return false
+    }
+    const tokens = (await response.json()) as { access_token?: string; id_token?: string }
+    if (!tokens.access_token) {
+      return false
+    }
+    await fetchIdentityProfile(tokens.access_token, tokens.id_token)
+    notifySessionChanged()
+    return true
+  } catch {
     return false
   }
-  const tokens = (await response.json()) as { access_token?: string; id_token?: string }
-  if (!tokens.access_token) {
-    return false
-  }
-  await fetchIdentityProfile(tokens.access_token, tokens.id_token)
-  notifySessionChanged()
-  return true
 }

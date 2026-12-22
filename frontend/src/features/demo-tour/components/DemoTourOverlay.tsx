@@ -1,8 +1,9 @@
 // SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO EN ESTILO APPLE LIQUID GLASS CON ANILLO DE FOCO SUAVE.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useRouter } from '../../../app/router'
 import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
+import { applyTheme } from '../../identity/services/themePreference'
 import { getTourStepsForRole, TOUR_ROLE_OPTIONS } from '../data/tourSteps'
 import {
   isTourFeatureAvailable,
@@ -11,6 +12,7 @@ import {
   saveTourTogglePreference,
 } from '../services/tourAuth'
 import { isTourCrudAction, runTourCrudAction } from '../services/tourCrudRunner'
+import { TechMiniIcon, TourStepIcon } from './TourIcons'
 import type { TourDurationMinutes, TourRoleFilter, TourStep } from '../types/tour'
 import './DemoTourOverlay.css'
 
@@ -21,8 +23,28 @@ interface RectBox {
   height: number
 }
 
-const POPOVER_WIDTH = 408
-const POPOVER_HEIGHT = 285
+const POPOVER_WIDTH = 448
+const POPOVER_HEIGHT = 460
+const VIEWPORT_MARGIN = 16
+
+// SOLID: SRP — LIMITA ESTRICTAMENTE EL MODAL DEL TOUR DENTRO DE LOS BORDES VISIBLES DEL VIEWPORT.
+function clampPopoverToViewport(
+  top: number,
+  left: number,
+  width: number,
+  height: number,
+): { top: number; left: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const safeWidth = Math.min(width, Math.max(240, vw - VIEWPORT_MARGIN * 2))
+  const safeHeight = Math.min(height, Math.max(180, vh - VIEWPORT_MARGIN * 2))
+  const maxLeft = Math.max(VIEWPORT_MARGIN, vw - safeWidth - VIEWPORT_MARGIN)
+  const maxTop = Math.max(VIEWPORT_MARGIN, vh - safeHeight - VIEWPORT_MARGIN)
+  return {
+    left: Math.round(Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))),
+    top: Math.round(Math.max(VIEWPORT_MARGIN, Math.min(top, maxTop))),
+  }
+}
 
 function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -53,55 +75,45 @@ function findElementBySelectors(selectorList?: string): HTMLElement | null {
 }
 
 function clampHighlightRect(raw: DOMRect): RectBox {
-  const top = Math.max(8, raw.top - 6)
-  const left = Math.max(8, raw.left - 6)
-  const maxWidth = Math.max(120, window.innerWidth - left - 16)
-  const maxHeight = Math.max(70, Math.min(raw.height + 12, window.innerHeight - top - 20))
+  const pad = 5
+  const top = Math.max(6, raw.top - pad)
+  const left = Math.max(6, raw.left - pad)
+  const maxWidth = Math.max(24, window.innerWidth - left - 12)
+  const maxHeight = Math.max(24, window.innerHeight - top - 12)
   return {
-    top,
-    left,
-    width: Math.min(raw.width + 12, maxWidth),
-    height: maxHeight,
+    top: Math.round(top),
+    left: Math.round(left),
+    width: Math.round(Math.min(Math.max(24, raw.width + pad * 2), maxWidth)),
+    height: Math.round(Math.min(Math.max(24, raw.height + pad * 2), maxHeight)),
   }
 }
 
-function computePopoverPosition(spot: RectBox | null): { top: number; left: number } {
+function computePopoverPosition(
+  spot: RectBox | null,
+  width = POPOVER_WIDTH,
+  height = POPOVER_HEIGHT,
+): { top: number; left: number } {
   const vw = window.innerWidth
   const vh = window.innerHeight
   if (!spot) {
-    return {
-      top: Math.max(24, Math.min(120, vh - POPOVER_HEIGHT - 24)),
-      left: Math.max(16, (vw - POPOVER_WIDTH) / 2),
-    }
+    return clampPopoverToViewport(Math.min(120, (vh - height) / 2), (vw - width) / 2, width, height)
   }
 
-  const rightSpace = vw - (spot.left + spot.width) - 20
-  if (rightSpace >= POPOVER_WIDTH) {
-    return {
-      left: spot.left + spot.width + 16,
-      top: Math.max(20, Math.min(spot.top + 12, vh - POPOVER_HEIGHT - 20)),
-    }
+  const rightSpace = vw - (spot.left + spot.width) - VIEWPORT_MARGIN
+  if (rightSpace >= width) {
+    return clampPopoverToViewport(spot.top + 12, spot.left + spot.width + 16, width, height)
   }
 
-  if (spot.left - 20 >= POPOVER_WIDTH) {
-    return {
-      left: spot.left - POPOVER_WIDTH - 16,
-      top: Math.max(20, Math.min(spot.top + 24, vh - POPOVER_HEIGHT - 20)),
-    }
+  if (spot.left - VIEWPORT_MARGIN >= width) {
+    return clampPopoverToViewport(spot.top + 24, spot.left - width - 16, width, height)
   }
 
-  const bottomSpace = vh - (spot.top + spot.height) - 20
-  if (bottomSpace >= POPOVER_HEIGHT) {
-    return {
-      left: Math.max(16, Math.min(spot.left, vw - POPOVER_WIDTH - 16)),
-      top: spot.top + spot.height + 14,
-    }
+  const bottomSpace = vh - (spot.top + spot.height) - VIEWPORT_MARGIN
+  if (bottomSpace >= height) {
+    return clampPopoverToViewport(spot.top + spot.height + 14, spot.left, width, height)
   }
 
-  return {
-    left: Math.max(16, Math.min(vw - POPOVER_WIDTH - 20, spot.left + spot.width - POPOVER_WIDTH)),
-    top: Math.max(20, Math.min(spot.top + 16, vh - POPOVER_HEIGHT - 20)),
-  }
+  return clampPopoverToViewport(spot.top + 16, spot.left + spot.width - width, width, height)
 }
 
 export function DemoTourOverlay() {
@@ -116,13 +128,25 @@ export function DemoTourOverlay() {
   const [stepIndex, setStepIndex] = useState<number>(0)
   const [selectedRole, setSelectedRole] = useState<TourRoleFilter>('todos')
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0)
+  const [stepCountdown, setStepCountdown] = useState<{ key: string; remaining: number }>({
+    key: '0:0',
+    remaining: 0,
+  })
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
   const [restartNonce, setRestartNonce] = useState<number>(0)
   const [crudStatus, setCrudStatus] = useState<string | null>(null)
+  const [manualPos, setManualPos] = useState<{ top: number; left: number } | null>(null)
+  const [isDragging, setIsDragging] = useState<boolean>(false)
+  const [popoverSize, setPopoverSize] = useState<{ width: number; height: number }>({
+    width: POPOVER_WIDTH,
+    height: POPOVER_HEIGHT,
+  })
+  const [, setViewportTick] = useState<number>(0)
 
   const runTokenRef = useRef<number>(0)
   const zoomedElRef = useRef<HTMLElement | null>(null)
+  const popoverRef = useRef<HTMLElement | null>(null)
+  const dragOriginRef = useRef<{ startX: number; startY: number; baseLeft: number; baseTop: number } | null>(null)
   const navigateRef = useRef(navigate)
   const pathnameRef = useRef(pathname)
   const stepDurationMsRef = useRef<number>(8000)
@@ -147,8 +171,13 @@ export function DemoTourOverlay() {
   const totalDurationSeconds = durationMinutes * 60
   const stepDurationMs = useMemo(() => {
     const share = currentStep.weight / totalWeight
-    return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
+    return Math.max(8000, Math.round(totalDurationSeconds * share * 1000))
   }, [currentStep.weight, totalDurationSeconds, totalWeight])
+
+  const stepTotalSeconds = Math.max(8, Math.round(stepDurationMs / 1000))
+  const currentStepKey = `${stepIndex}:${restartNonce}:${selectedRole}:${durationMinutes}`
+  const stepRemainingSec =
+    stepCountdown.key === currentStepKey ? stepCountdown.remaining : stepTotalSeconds
 
   useEffect(() => {
     stepDurationMsRef.current = stepDurationMs
@@ -166,23 +195,58 @@ export function DemoTourOverlay() {
     })
   }, [activeSteps.length])
 
+  const zoomSettleTimerRef = useRef<number | null>(null)
+  const focusedElRef = useRef<HTMLElement | null>(null)
+  const focusObserverRef = useRef<ResizeObserver | null>(null)
+
   const clearZoom = useCallback(() => {
+    if (zoomSettleTimerRef.current !== null) {
+      window.clearTimeout(zoomSettleTimerRef.current)
+      zoomSettleTimerRef.current = null
+    }
+    focusObserverRef.current?.disconnect()
+    focusObserverRef.current = null
+    focusedElRef.current = null
     if (zoomedElRef.current) {
       zoomedElRef.current.classList.remove('demo-tour-zoomed')
       zoomedElRef.current = null
     }
   }, [])
 
-  const applyZoomTo = useCallback((el: HTMLElement | null) => {
-    clearZoom()
-    if (!el) return
-    const tag = el.tagName.toLowerCase()
-    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('module-tabs__list')) {
-      return
-    }
-    el.classList.add('demo-tour-zoomed')
-    zoomedElRef.current = el
-  }, [clearZoom])
+  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA Y RASTREA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL SIN DESFASES.
+  const highlightAndZoom = useCallback(
+    (el: HTMLElement | null) => {
+      clearZoom()
+      if (!el) {
+        setSpotlight(null)
+        return
+      }
+
+      focusedElRef.current = el
+      const rawRect = el.getBoundingClientRect()
+      if (rawRect.height > 0 && (rawRect.top < 72 || rawRect.bottom > window.innerHeight - 24)) {
+        el.scrollIntoView?.({ behavior: 'auto', block: 'center', inline: 'nearest' })
+      }
+
+      const syncRect = () => {
+        if (!el.isConnected) return
+        const rect = el.getBoundingClientRect()
+        if (rect.width <= 0 || rect.height <= 0) return
+        setSpotlight(clampHighlightRect(rect))
+      }
+
+      syncRect()
+      window.requestAnimationFrame(syncRect)
+      zoomSettleTimerRef.current = window.setTimeout(syncRect, 360)
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(syncRect)
+        ro.observe(el)
+        focusObserverRef.current = ro
+      }
+    },
+    [clearZoom],
+  )
 
   const measureTargets = useCallback(() => {
     if (!isRunning) {
@@ -193,20 +257,20 @@ export function DemoTourOverlay() {
     const focusEl =
       findElementBySelectors(currentStep.innerSelector) ??
       findElementBySelectors(currentStep.targetSelector)
-    setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
-    applyZoomTo(focusEl)
-  }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
+    highlightAndZoom(focusEl)
+  }, [clearZoom, currentStep.innerSelector, currentStep.targetSelector, highlightAndZoom, isRunning])
 
   const restartFromCleanLogout = useCallback(() => {
     runTokenRef.current += 1
+    applyTheme('light', 'blue')
     clearAuthSession()
     notifySessionChanged()
     navigateRef.current('/login', { replace: true })
     setStepIndex(0)
-    setElapsedSeconds(0)
     setIsPaused(false)
     setSpotlight(null)
     setCrudStatus(null)
+    setManualPos(null)
     stepActionDoneRef.current = true
     stepTimerDoneRef.current = false
     setRestartNonce((n) => n + 1)
@@ -240,15 +304,11 @@ export function DemoTourOverlay() {
 
   const handleDurationChange = (nextMinutes: TourDurationMinutes) => {
     setDurationMinutes(nextMinutes)
-    if (isRunning) {
-      restartFromCleanLogout()
-    }
   }
 
   const handleRoleChange = (nextRole: TourRoleFilter) => {
     setSelectedRole(nextRole)
     setStepIndex(0)
-    setElapsedSeconds(0)
     if (isRunning) {
       restartFromCleanLogout()
     }
@@ -261,20 +321,45 @@ export function DemoTourOverlay() {
     setIsPaused(false)
     setSpotlight(null)
     setCrudStatus(null)
+    setManualPos(null)
     stepActionDoneRef.current = true
     stepTimerDoneRef.current = false
   }
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    if (isRunning) {
+      document.documentElement.dataset.tourRunning = 'true'
+    } else {
+      delete document.documentElement.dataset.tourRunning
+    }
+    return () => {
+      delete document.documentElement.dataset.tourRunning
+    }
+  }, [isRunning])
+
   useEffect(() => () => clearZoom(), [clearZoom])
 
-  // Temporizador global en segundos
+  // Cuenta regresiva exacta de la etapa actual (vinculada por clave de etapa para evitar saltos dobles)
   useEffect(() => {
     if (!isRunning || isPaused) return
+    stepTimerDoneRef.current = false
     const timer = window.setInterval(() => {
-      setElapsedSeconds((prev) => Math.min(totalDurationSeconds, prev + 1))
+      setStepCountdown((prev) => {
+        const base = prev.key === currentStepKey ? prev.remaining : stepTotalSeconds
+        const next = base <= 1 ? 0 : base - 1
+        return { key: currentStepKey, remaining: next }
+      })
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [isRunning, isPaused, totalDurationSeconds])
+  }, [isRunning, isPaused, currentStepKey, stepTotalSeconds])
+
+  useEffect(() => {
+    if (!isRunning || isPaused) return
+    if (stepCountdown.key !== currentStepKey || stepCountdown.remaining > 0) return
+    stepTimerDoneRef.current = true
+    tryAdvanceStep(runTokenRef.current)
+  }, [isRunning, isPaused, stepCountdown.key, stepCountdown.remaining, currentStepKey, tryAdvanceStep])
 
   // Recalcular spotlight en resize/scroll/ruta
   useEffect(() => {
@@ -298,21 +383,36 @@ export function DemoTourOverlay() {
 
     const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
+    const waitForSelector = async (selectors: string, timeoutMs = 1800): Promise<HTMLElement | null> => {
+      const deadline = Date.now() + timeoutMs
+      while (Date.now() < deadline) {
+        if (!isActive()) return null
+        const found = findElementBySelectors(selectors)
+        if (found) {
+          const rect = found.getBoundingClientRect()
+          if (rect.width > 4 && rect.height > 4) return found
+        }
+        await sleep(90)
+      }
+      return findElementBySelectors(selectors)
+    }
+
     const focusElement = async (el: HTMLElement | null) => {
       if (!el || !isActive()) return
-      setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
-      await sleep(340)
+      highlightAndZoom(el)
+      await sleep(620)
     }
 
     const syncBoxes = () => {
       const focusEl =
         findElementBySelectors(step.innerSelector) ??
         findElementBySelectors(step.targetSelector)
-      setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
+      highlightAndZoom(focusEl)
     }
 
     async function executeStep() {
       stepActionDoneRef.current = false
+      setCrudStatus(null)
       try {
         if (step.navSelector) {
           const navEl = document.querySelector<HTMLElement>(step.navSelector)
@@ -331,21 +431,23 @@ export function DemoTourOverlay() {
           const kind = step.action === 'login-admin' ? 'admin' : 'role'
 
           if (pathnameRef.current !== '/login') {
+            setCrudStatus('Cerrando sesión actual para cambiar de rol…')
             clearAuthSession()
             notifySessionChanged()
             navigateRef.current('/login', { replace: true })
-            await sleep(450)
+            await waitForSelector('#email', 2200)
             if (!isActive()) return
           }
           syncBoxes()
-          await sleep(1400)
+          await sleep(900)
           if (!isActive()) return
 
-          const emailInput = document.querySelector<HTMLInputElement>('#email')
+          const emailInput = (await waitForSelector('#email', 1500)) as HTMLInputElement | null
           const passInput = document.querySelector<HTMLInputElement>('#password')
           const submitBtn = document.querySelector<HTMLElement>('.login-form button[type="submit"]')
 
           if (emailInput) {
+            setCrudStatus(`Ingresando como ${email}…`)
             await focusElement(emailInput)
             if (!isActive()) return
             emailInput.focus()
@@ -353,7 +455,7 @@ export function DemoTourOverlay() {
             for (let i = 1; i <= email.length; i += 1) {
               if (!isActive()) return
               setNativeInputValue(emailInput, email.slice(0, i))
-              await sleep(70)
+              await sleep(65)
             }
           }
 
@@ -365,11 +467,11 @@ export function DemoTourOverlay() {
             for (let i = 1; i <= 14; i += 1) {
               if (!isActive()) return
               setNativeInputValue(passInput, '*'.repeat(i))
-              await sleep(55)
+              await sleep(50)
             }
           }
 
-          await sleep(900)
+          await sleep(700)
           if (!isActive()) return
 
           if (submitBtn) {
@@ -380,26 +482,33 @@ export function DemoTourOverlay() {
           const ok = await performLocalTourLogin(email, kind)
           if (!isActive()) return
           if (ok) {
-            await sleep(800)
+            setCrudStatus(`Sesión iniciada como ${email}`)
+            await sleep(900)
             if (!isActive()) return
             navigateRef.current(step.route === '/login' ? '/' : step.route, { replace: true })
+            await waitForSelector('.app-sidebar__nav, main', 2000)
+          } else {
+            setCrudStatus(`Modo demo: navegando a ${step.route}`)
           }
         } else if (pathnameRef.current !== step.route) {
           navigateRef.current(step.route)
+          await waitForSelector(step.innerSelector ?? step.targetSelector, 1800)
+          if (!isActive()) return
         }
 
         if (step.clickSelector) {
-          await sleep(340)
+          await sleep(420)
           if (!isActive()) return
-          const innerEl = document.querySelector<HTMLElement>(step.clickSelector)
+          const innerEl = await waitForSelector(step.clickSelector, 1200)
           if (innerEl) {
             await focusElement(innerEl)
             if (!isActive()) return
             innerEl.click()
+            await sleep(420)
           }
         }
 
-        await sleep(360)
+        await sleep(320)
         if (!isActive()) return
         syncBoxes()
 
@@ -418,34 +527,108 @@ export function DemoTourOverlay() {
         }
       } finally {
         if (isActive()) {
-          stepActionDoneRef.current = true
-          tryAdvanceStep(token)
+          if (stepTimerDoneRef.current) {
+            await sleep(2200)
+          }
+          if (isActive()) {
+            stepActionDoneRef.current = true
+            tryAdvanceStep(token)
+          }
         }
       }
     }
 
     void executeStep()
-  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep])
+  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep, highlightAndZoom])
 
-  // Temporizador mínimo por etapa: avanza cuando terminan el tiempo y el flujo CRUD en vivo
-  useEffect(() => {
-    if (!isRunning || isPaused) return
-    const token = runTokenRef.current
-    stepTimerDoneRef.current = false
-    const timer = window.setTimeout(() => {
-      stepTimerDoneRef.current = true
-      tryAdvanceStep(token)
-    }, stepDurationMs)
-    return () => window.clearTimeout(timer)
-  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce, tryAdvanceStep])
+  // El avance temporal de etapa ahora lo controla exactamente el contador circular de la etapa.
+
+  useLayoutEffect(() => {
+    if (!isRunning) return
+    const measurePopover = () => {
+      const el = popoverRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const nextWidth = Math.round(rect.width || el.offsetWidth || POPOVER_WIDTH)
+      const nextHeight = Math.round(rect.height || el.offsetHeight || POPOVER_HEIGHT)
+      setPopoverSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight },
+      )
+    }
+
+    measurePopover()
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined' && popoverRef.current) {
+      ro = new ResizeObserver(measurePopover)
+      ro.observe(popoverRef.current)
+    }
+    const handleViewportResize = () => {
+      measurePopover()
+      setViewportTick((n) => n + 1)
+    }
+    window.addEventListener('resize', handleViewportResize)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', handleViewportResize)
+    }
+  }, [isRunning, stepIndex, showExecutive, showTechnical, crudStatus, selectedRole])
 
   if (!available) {
     return null
   }
 
-  const popoverPos = computePopoverPosition(spotlight)
+  const autoPopoverPos = computePopoverPosition(spotlight, popoverSize.width, popoverSize.height)
+  const popoverPos = manualPos
+    ? clampPopoverToViewport(manualPos.top, manualPos.left, popoverSize.width, popoverSize.height)
+    : autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
-  const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
+  const countdownRatio = stepTotalSeconds > 0 ? Math.max(0, Math.min(1, stepRemainingSec / stepTotalSeconds)) : 0
+  const ringRadius = 22
+  const ringCircumference = 2 * Math.PI * ringRadius
+  const ringOffset = ringCircumference * (1 - countdownRatio)
+  const stepCountdownLabel = stepRemainingSec >= 60 ? formatTime(stepRemainingSec) : `${stepRemainingSec}s`
+
+  const handlePopoverPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, select, input, a')) return
+
+    dragOriginRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      baseLeft: popoverPos.left,
+      baseTop: popoverPos.top,
+    }
+    setIsDragging(true)
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const origin = dragOriginRef.current
+      if (!origin) return
+      const width = popoverRef.current?.offsetWidth || popoverSize.width
+      const height = popoverRef.current?.offsetHeight || popoverSize.height
+      const clamped = clampPopoverToViewport(
+        origin.baseTop + (moveEvent.clientY - origin.startY),
+        origin.baseLeft + (moveEvent.clientX - origin.startX),
+        width,
+        height,
+      )
+      setManualPos(clamped)
+    }
+
+    const onUp = () => {
+      dragOriginRef.current = null
+      setIsDragging(false)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+  }
 
   return (
     <>
@@ -546,13 +729,24 @@ export function DemoTourOverlay() {
       {/* Tarjeta flotante Liquid Glass (iOS 26/27) */}
       {isRunning ? (
         <aside
-          className="demo-tour-popover"
+          ref={popoverRef}
+          className={`demo-tour-popover${isDragging ? ' demo-tour-popover--dragging' : ''}`}
           style={{ top: `${popoverPos.top}px`, left: `${popoverPos.left}px` }}
           role="dialog"
           aria-label={currentStep.title}
         >
-          <header className="demo-tour-popover__head">
-            <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
+          <header
+            className="demo-tour-popover__head"
+            onPointerDown={handlePopoverPointerDown}
+            title="Arrastra para mover este panel"
+          >
+            <div className="demo-tour-popover__grabber" aria-hidden="true" />
+            <div className="demo-tour-popover__title-row">
+              <span className="demo-tour-popover__step-icon" aria-hidden="true">
+                <TourStepIcon name={currentStep.icon} />
+              </span>
+              <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
+            </div>
             {crudStatus ? (
               <p className="demo-tour-popover__crud-status" role="status" aria-live="polite">
                 <span className="demo-tour-popover__crud-dot" aria-hidden="true" />
@@ -565,49 +759,77 @@ export function DemoTourOverlay() {
 
           {showTechnical ? (
             <div className="demo-tour-tech">
-              <p className="demo-tour-tech__meta">{techMetaText}</p>
+              <div className="demo-tour-tech__chips" aria-label="Tecnologías de esta etapa">
+                {currentStep.techStack.map((tech) => (
+                  <span
+                    key={`${tech.name}-${tech.version}`}
+                    className={`demo-tour-tech__chip demo-tour-tech__chip--${tech.icon}`}
+                  >
+                    <span className="demo-tour-tech__chip-icon" aria-hidden="true">
+                      <TechMiniIcon icon={tech.icon} />
+                    </span>
+                    <span className="demo-tour-tech__chip-name">{tech.name}</span>
+                    <span className="demo-tour-tech__chip-ver">{tech.version}</span>
+                  </span>
+                ))}
+              </div>
               <p className="demo-tour-tech__justification">{currentStep.techJustification}</p>
             </div>
           ) : null}
 
-          <div className="demo-tour-popover__progress" aria-hidden="true">
-            <div className="demo-tour-popover__progress-bar" style={{ width: `${progressPct}%` }} />
-          </div>
-
           <footer className="demo-tour-popover__footer">
-            <div className="demo-tour-popover__meta">
-              <span className="demo-tour-popover__stage">
-                Etapa {stepIndex + 1}/{activeSteps.length}
-              </span>
-              <span className="demo-tour-popover__timer">
-                {formatTime(elapsedSeconds)} / {formatTime(totalDurationSeconds)}
-              </span>
+            <div className="demo-tour-popover__footer-top">
+              <div className="demo-tour-popover__meta-ring">
+                <div className="demo-tour-ring" aria-label={`Tiempo restante de etapa ${stepCountdownLabel}`}>
+                  <svg className="demo-tour-ring__svg" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle className="demo-tour-ring__bg" cx="26" cy="26" r={ringRadius} />
+                    <circle
+                      className="demo-tour-ring__fg"
+                      cx="26"
+                      cy="26"
+                      r={ringRadius}
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringOffset}
+                    />
+                  </svg>
+                  <span className="demo-tour-ring__time">{stepCountdownLabel}</span>
+                </div>
+                <div className="demo-tour-popover__meta">
+                  <span className="demo-tour-popover__stage">
+                    Etapa {stepIndex + 1}/{activeSteps.length}
+                  </span>
+                  <span className="demo-tour-popover__pct">{progressPct}% completado</span>
+                </div>
+              </div>
+
+              <div className="demo-tour-popover__selects">
+                <select
+                  aria-label="Rol activo del tour"
+                  className="demo-tour-popover__select demo-tour-popover__select--role"
+                  value={selectedRole}
+                  onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+                >
+                  {TOUR_ROLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Duración del tour"
+                  className="demo-tour-popover__select"
+                  value={durationMinutes}
+                  onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
+                >
+                  <option value={3}>3m</option>
+                  <option value={5}>5m</option>
+                  <option value={10}>10m</option>
+                  <option value={15}>15m</option>
+                </select>
+              </div>
             </div>
 
             <div className="demo-tour-popover__controls">
-              <select
-                aria-label="Rol activo del tour"
-                className="demo-tour-popover__select"
-                value={selectedRole}
-                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
-              >
-                {TOUR_ROLE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Duración del tour"
-                className="demo-tour-popover__select"
-                value={durationMinutes}
-                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
-              >
-                <option value={3}>3m</option>
-                <option value={5}>5m</option>
-                <option value={10}>10m</option>
-                <option value={15}>15m</option>
-              </select>
               <button
                 type="button"
                 className="demo-tour-ctrl"
