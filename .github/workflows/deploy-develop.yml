@@ -3,7 +3,7 @@ name: Deploy develop to Azure
 on:
   push:
     branches:
-      - develop
+      - main
   workflow_dispatch:
     inputs:
       operation:
@@ -64,10 +64,10 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Restrict deployment to the develop branch
-        if: github.ref != 'refs/heads/develop'
+      - name: Restrict deployment to main or develop
+        if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop'
         run: |
-          echo "Run this workflow only from the develop branch." >&2
+          echo "Run this workflow only from the main or develop branch." >&2
           exit 1
 
       - name: Check required Azure and database credentials
