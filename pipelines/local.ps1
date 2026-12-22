@@ -49,6 +49,17 @@ function Test-HttpOk {
     }
 }
 
+#SOLID: SRP — ESTA FUNCIÓN VERIFICA EL ESTADO REAL DEL BACKEND.
+function Test-BackendHealthy {
+    param([string]$Url)
+    try {
+        $health = Invoke-RestMethod -Uri $Url -TimeoutSec 2
+        return ($health.status -eq 'UP')
+    } catch {
+        return $false
+    }
+}
+
 function Wait-HttpOk {
     param([string]$Url, [string]$Label, [int]$TimeoutSeconds = 90)
     for ($i = 1; $i -le $TimeoutSeconds; $i++) {
@@ -59,6 +70,19 @@ function Wait-HttpOk {
         Start-Sleep -Seconds 1
     }
     throw "Tiempo agotado esperando $Label en $Url"
+}
+
+#SOLID: SRP — ESTA FUNCIÓN ESPERA A QUE EL BACKEND ESTÉ LISTO.
+function Wait-BackendHealthy {
+    param([string]$Url, [int]$TimeoutSeconds = 90)
+    for ($i = 1; $i -le $TimeoutSeconds; $i++) {
+        if (Test-BackendHealthy -Url $Url) {
+            Write-Ok "Backend Spring Boot listo ($Url)"
+            return
+        }
+        Start-Sleep -Seconds 1
+    }
+    throw "Tiempo agotado esperando que /actuator/health responda JSON con status UP en $Url"
 }
 
 function Stop-LocalProcesses {
@@ -159,9 +183,15 @@ Write-Ok 'Roles erp_runtime, erp_migrator y erp_runtime_login verificados (sin B
 # [4/6] Backend Spring Boot + seed sintetico
 Write-Stage 4 6 'Levantando Backend Spring Boot (127.0.0.1:8080) y seed sintetico'
 $backendPid = $null
-if (Test-HttpOk -Url 'http://127.0.0.1:8080/actuator/health') {
+$backendHealthUrl = 'http://127.0.0.1:8080/actuator/health'
+if (Test-BackendHealthy -Url $backendHealthUrl) {
     Write-Info 'Backend ya estaba corriendo en http://127.0.0.1:8080 (usa -Restart para reiniciar).'
 } else {
+    $backendListener = Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($backendListener) {
+        throw "El puerto 8080 esta ocupado por el proceso PID $($backendListener.OwningProcess), pero /actuator/health no responde status UP. Cierra ese servicio o libera el puerto y vuelve a ejecutar."
+    }
+
     $env:SPRING_PROFILES_ACTIVE = 'prod'
     $env:DB_RUNTIME_URL = 'jdbc:postgresql://127.0.0.1:5432/erp'
     $env:DB_RUNTIME_USER = 'erp_runtime_login'
@@ -176,19 +206,20 @@ if (Test-HttpOk -Url 'http://127.0.0.1:8080/actuator/health') {
     $backendLog = Join-Path $LogDir 'backend.log'
     $backendErr = Join-Path $LogDir 'backend.err.log'
     $proc = Start-Process -FilePath $mvnCmd `
-        -ArgumentList '--batch-mode', '-f', (Join-Path $RepoRoot 'backend\pom.xml'), 'spring-boot:run', '-DskipTests' `
-        -WorkingDirectory $RepoRoot `
+        -ArgumentList '--batch-mode', '-f', 'pom.xml', 'spring-boot:run', '-DskipTests' `
+        -WorkingDirectory (Join-Path $RepoRoot 'backend') `
         -RedirectStandardOutput $backendLog `
         -RedirectStandardError $backendErr `
         -WindowStyle Hidden `
         -PassThru
     $backendPid = $proc.Id
     Write-Info "Backend iniciado en segundo plano (PID $backendPid, log: .local-logs\backend.log)"
-    Wait-HttpOk -Url 'http://127.0.0.1:8080/actuator/health' -Label 'Backend Spring Boot' -TimeoutSeconds 90
+    Wait-BackendHealthy -Url $backendHealthUrl -TimeoutSeconds 90
 }
 
-Get-Content (Join-Path $RepoRoot 'infra\dev-local\seed-erp-prueba.sql') |
+Get-Content -Raw (Join-Path $RepoRoot 'infra\dev-local\seed-erp-prueba.sql') |
     & docker exec -i docker-postgres-1 psql -U erp_admin -d erp -v ON_ERROR_STOP=1 | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Fallo al aplicar el seed sintetico de tenancy.' }
 $seedDemoSql = @"
 INSERT INTO crm_customer (id, tenant_id, full_name, cedula, email, phone, status, created_at, created_by, updated_at, updated_by)
 VALUES ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000010', 'Cliente Sintetico QA', '1710034065', 'cliente.qa@erp-local.test', '0990000001', 'ACTIVE', now(), '00000000-0000-4000-8000-000000000001', now(), '00000000-0000-4000-8000-000000000001')
@@ -203,6 +234,7 @@ VALUES ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-0000000
 ON CONFLICT (id) DO NOTHING;
 "@
 $seedDemoSql | & docker exec -i docker-postgres-1 psql -U erp_admin -d erp -v ON_ERROR_STOP=1 | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Fallo al aplicar los datos sinteticos de demostracion.' }
 Write-Ok 'Seed sintetico aplicado (tenant, membresia, cliente CRM y producto de inventario)'
 
 # [5/6] Frontend Vite (modo API + OIDC PKCE)
@@ -220,7 +252,7 @@ if (Test-HttpOk -Url 'http://127.0.0.1:5173') {
     $frontendLog = Join-Path $LogDir 'frontend.log'
     $frontendErr = Join-Path $LogDir 'frontend.err.log'
     $fProc = Start-Process -FilePath $npmCmd `
-        -ArgumentList '--prefix', (Join-Path $RepoRoot 'frontend'), 'run', 'dev', '--', '--host', '127.0.0.1', '--port', '5173' `
+        -ArgumentList '--prefix', 'frontend', 'run', 'dev', '--', '--host', '127.0.0.1', '--port', '5173' `
         -WorkingDirectory $RepoRoot `
         -RedirectStandardOutput $frontendLog `
         -RedirectStandardError $frontendErr `
