@@ -669,3 +669,248 @@
     stroke-dashoffset: 0;
   }
 }
+
+
+/* === Presentación Apple Liquid Glass + Minicursor + Dark Mode / Colores en vivo === */
+.mac-stage__backdrop {
+  position: absolute;
+  inset: -2.2rem -2.5rem;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--preview-accent, #2563eb);
+  transition: background 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mac-stage--dark .mac-stage__backdrop {
+  background:
+    radial-gradient(circle at 18% 16%, color-mix(in srgb, var(--preview-accent, #0a84ff) 32%, transparent), transparent 46%),
+    #141416;
+}
+
+.mac-apple-reveal {
+  animation: mac-apple-burst 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-apple-reveal--1 { animation-delay: 40ms; }
+.mac-apple-reveal--2 { animation-delay: 160ms; }
+.mac-apple-reveal--3 { animation-delay: 280ms; }
+
+@keyframes mac-apple-burst {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mac-screen {
+  position: relative;
+  transition: background 480ms ease, color 480ms ease;
+}
+
+.mac-screen--dark {
+  background: #141416 !important;
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__sidebar {
+  background: rgba(28, 28, 30, 0.9) !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__topbar,
+.mac-screen--dark .mac-erp__kpi,
+.mac-screen--dark .mac-erp__chart-box {
+  background: rgba(28, 28, 30, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-val,
+.mac-screen--dark .mac-erp__tab--active {
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-lbl,
+.mac-screen--dark .mac-erp__tab,
+.mac-screen--dark .mac-erp__donut-lbl {
+  color: #98989d !important;
+}
+
+.mac-erp__brand-dot,
+.mac-erp__nav-dot--active {
+  background: var(--preview-accent, #2563eb) !important;
+  transition: background 420ms ease;
+}
+
+.mac-erp__kpi-chip--accent {
+  background: var(--preview-accent-soft, rgba(37, 99, 235, 0.14));
+  color: var(--preview-accent, #2563eb);
+}
+
+/* Mini controles en la topbar de la MacBook */
+.mac-erp__mini-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mac-mini-pill--guide {
+  width: 18px;
+  height: 11px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: background 300ms ease;
+}
+
+.mac-mini-pill--on {
+  background: var(--preview-accent, #007aff);
+  border-color: transparent;
+}
+
+.mac-mini-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  padding: 1.5px;
+  transition: background 300ms ease;
+}
+
+.mac-mini-switch i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mac-mini-switch--on {
+  background: #3a3a3c;
+}
+
+.mac-mini-switch--on i {
+  transform: translateX(10px);
+}
+
+.mac-mini-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  transition: background 360ms ease, transform 240ms ease;
+}
+
+.mac-mini-a11y {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.6);
+  transition: border-color 300ms ease, background 300ms ease;
+}
+
+.mac-mini-a11y--on {
+  border-color: var(--preview-accent, #ff9f0a);
+  background: var(--preview-accent, #ff9f0a);
+}
+
+/* Mini callout Liquid Glass para Guía y Accesibilidad */
+.mac-mini-callout {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  max-width: 182px;
+  padding: 0.45rem 0.62rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  color: #1d1d1f;
+  animation: mac-apple-burst 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-mini-callout--dark {
+  background: rgba(28, 28, 30, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+}
+
+.mac-mini-callout__tag {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--preview-accent, #007aff);
+  margin-bottom: 2px;
+}
+
+.mac-mini-callout p {
+  margin: 0;
+  font-size: 0.62rem;
+  line-height: 1.3;
+}
+
+/* Minicursor estilo macOS */
+.mac-cursor {
+  position: absolute;
+  z-index: 10;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transition:
+    left 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms ease;
+}
+
+.mac-cursor svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+}
+
+.mac-cursor--click {
+  transform: scale(0.84);
+}
+
+.mac-cursor__pulse {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--preview-accent, #007aff);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.mac-cursor--click .mac-cursor__pulse {
+  animation: mac-cursor-ring 380ms ease-out;
+}
+
+@keyframes mac-cursor-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
