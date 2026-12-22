@@ -38,6 +38,7 @@ Thumbs.db
 .local-logs/
 frontend/.env.local
 users.md
+cierre.md
 
 # Playwright E2E reports
 playwright-report/
