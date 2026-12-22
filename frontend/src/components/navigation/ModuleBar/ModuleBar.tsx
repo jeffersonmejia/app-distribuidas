@@ -11,6 +11,7 @@ import { startGuideVoiceListener } from '../../../features/module-guide/services
 import { readCurrentScreen, speakText, stopSpeaking } from '../../../features/identity/services/talkbackService'
 import { playColorBubbleSound, playThemeToggleSound } from '../../../features/identity/services/uiSoundService'
 import { searchGlobalEntries } from './globalSearchIndex'
+import { useIsMobileViewport } from '../../../utils/useIsMobileViewport'
 import {
   applyAccessibility,
   COLOR_VISION_OPTIONS,
@@ -43,6 +44,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const router = useContext(RouterContext)
   const { tenant, user } = useSession()
   const { settings } = useOrganizationSettings()
+  const isMobile = useIsMobileViewport()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
   const [guideOpen, setGuideOpen] = useState(false)
   const [guideVoiceMode, setGuideVoiceMode] = useState<boolean>(() => {
@@ -84,11 +86,11 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
     } catch {
       // Ignorar errores de storage
     }
-    if (!guideVoiceMode) return
+    if (!guideVoiceMode || isMobile) return
     return startGuideVoiceListener(() => {
       setGuideOpen(true)
     })
-  }, [guideVoiceMode])
+  }, [guideVoiceMode, isMobile])
 
   useEffect(() => {
     if (!paletteOpen && !a11yOpen) return
@@ -319,6 +321,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <div className="module-bar__tabs">{tabs}</div>
 
           <div className="module-bar__meta">
+          {!isMobile ? (
           <div
             className={`ios-guide-switch${guideVoiceMode ? ' ios-guide-switch--voice' : ''}`}
             role="group"
@@ -372,6 +375,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
               </button>
             </span>
           </div>
+          ) : null}
 
         <div className="module-bar__theme-group">
           <button
@@ -673,7 +677,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           </div>
         </>
       )}
-      {guideOpen ? (
+      {!isMobile && guideOpen ? (
         <ModuleGuideModal
           pathname={currentPath}
           voiceNarrated={guideVoiceMode}

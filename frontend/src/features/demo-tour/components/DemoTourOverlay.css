@@ -595,3 +595,11 @@
   font-weight: 500;
   color: #6e6e73;
 }
+
+@media (max-width: 899px) {
+  .demo-tour-island,
+  .demo-tour-popover,
+  .demo-tour-spotlight {
+    display: none !important;
+  }
+}

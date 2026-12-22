@@ -88,4 +88,15 @@ describe('ModuleBar', () => {
     expect(talkbackToggle).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('button', { name: 'Leer pantalla' })).toBeInTheDocument()
   })
+
+  it('oculta y desactiva la guía del módulo en versión móvil', () => {
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 390 })
+    try {
+      renderWithProviders(<ModuleBar />, { initialPath: '/' })
+      expect(screen.queryByRole('group', { name: 'Guía del módulo' })).not.toBeInTheDocument()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth })
+    }
+  })
 })
