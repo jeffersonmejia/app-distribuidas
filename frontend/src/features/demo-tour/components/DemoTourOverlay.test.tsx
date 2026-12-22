@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DemoTourOverlay } from './DemoTourOverlay'
 import { renderWithProviders } from '../../../test/renderWithProviders'
@@ -61,5 +61,21 @@ describe('DemoTourOverlay', () => {
 
     await user.selectOptions(screen.getByLabelText('Rol activo del tour'), 'todos')
     expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()
+  })
+
+  it('permite arrastrar el modal del tour desde su cabecera para reubicarlo', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<DemoTourOverlay />, { initialPath: '/login' })
+
+    await user.click(screen.getByRole('button', { name: /Iniciar tour/i }))
+    const dialog = screen.getByRole('dialog')
+    const header = dialog.querySelector('.demo-tour-popover__head') as HTMLElement
+    const initialTop = dialog.style.top
+
+    fireEvent.pointerDown(header, { button: 0, clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(window, { clientX: 220, clientY: 180 })
+    fireEvent.pointerUp(window)
+
+    expect(dialog.style.top).not.toBe(initialTop)
   })
 })

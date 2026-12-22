@@ -1,6 +1,6 @@
 // SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO EN ESTILO APPLE LIQUID GLASS CON ANILLO DE FOCO SUAVE.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useRouter } from '../../../app/router'
 import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
 import { getTourStepsForRole, TOUR_ROLE_OPTIONS } from '../data/tourSteps'
@@ -21,8 +21,8 @@ interface RectBox {
   height: number
 }
 
-const POPOVER_WIDTH = 408
-const POPOVER_HEIGHT = 285
+const POPOVER_WIDTH = 448
+const POPOVER_HEIGHT = 310
 
 function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -120,9 +120,13 @@ export function DemoTourOverlay() {
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
   const [restartNonce, setRestartNonce] = useState<number>(0)
   const [crudStatus, setCrudStatus] = useState<string | null>(null)
+  const [manualPos, setManualPos] = useState<{ top: number; left: number } | null>(null)
+  const [isDragging, setIsDragging] = useState<boolean>(false)
 
   const runTokenRef = useRef<number>(0)
   const zoomedElRef = useRef<HTMLElement | null>(null)
+  const popoverRef = useRef<HTMLElement | null>(null)
+  const dragOriginRef = useRef<{ startX: number; startY: number; baseLeft: number; baseTop: number } | null>(null)
   const navigateRef = useRef(navigate)
   const pathnameRef = useRef(pathname)
   const stepDurationMsRef = useRef<number>(8000)
@@ -207,6 +211,7 @@ export function DemoTourOverlay() {
     setIsPaused(false)
     setSpotlight(null)
     setCrudStatus(null)
+    setManualPos(null)
     stepActionDoneRef.current = true
     stepTimerDoneRef.current = false
     setRestartNonce((n) => n + 1)
@@ -261,6 +266,7 @@ export function DemoTourOverlay() {
     setIsPaused(false)
     setSpotlight(null)
     setCrudStatus(null)
+    setManualPos(null)
     stepActionDoneRef.current = true
     stepTimerDoneRef.current = false
   }
@@ -443,9 +449,46 @@ export function DemoTourOverlay() {
     return null
   }
 
-  const popoverPos = computePopoverPosition(spotlight)
+  const autoPopoverPos = computePopoverPosition(spotlight)
+  const popoverPos = manualPos ?? autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
   const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
+
+  const handlePopoverPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, select, input, a')) return
+
+    dragOriginRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      baseLeft: popoverPos.left,
+      baseTop: popoverPos.top,
+    }
+    setIsDragging(true)
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const origin = dragOriginRef.current
+      if (!origin) return
+      const width = popoverRef.current?.offsetWidth || POPOVER_WIDTH
+      const height = popoverRef.current?.offsetHeight || POPOVER_HEIGHT
+      const nextLeft = Math.max(12, Math.min(window.innerWidth - width - 12, origin.baseLeft + (moveEvent.clientX - origin.startX)))
+      const nextTop = Math.max(12, Math.min(window.innerHeight - height - 12, origin.baseTop + (moveEvent.clientY - origin.startY)))
+      setManualPos({ left: nextLeft, top: nextTop })
+    }
+
+    const onUp = () => {
+      dragOriginRef.current = null
+      setIsDragging(false)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+  }
 
   return (
     <>
@@ -546,12 +589,18 @@ export function DemoTourOverlay() {
       {/* Tarjeta flotante Liquid Glass (iOS 26/27) */}
       {isRunning ? (
         <aside
-          className="demo-tour-popover"
+          ref={popoverRef}
+          className={`demo-tour-popover${isDragging ? ' demo-tour-popover--dragging' : ''}`}
           style={{ top: `${popoverPos.top}px`, left: `${popoverPos.left}px` }}
           role="dialog"
           aria-label={currentStep.title}
         >
-          <header className="demo-tour-popover__head">
+          <header
+            className="demo-tour-popover__head"
+            onPointerDown={handlePopoverPointerDown}
+            title="Arrastra para mover este panel"
+          >
+            <div className="demo-tour-popover__grabber" aria-hidden="true" />
             <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
             {crudStatus ? (
               <p className="demo-tour-popover__crud-status" role="status" aria-live="polite">
@@ -575,39 +624,44 @@ export function DemoTourOverlay() {
           </div>
 
           <footer className="demo-tour-popover__footer">
-            <div className="demo-tour-popover__meta">
-              <span className="demo-tour-popover__stage">
-                Etapa {stepIndex + 1}/{activeSteps.length}
-              </span>
-              <span className="demo-tour-popover__timer">
-                {formatTime(elapsedSeconds)} / {formatTime(totalDurationSeconds)}
-              </span>
+            <div className="demo-tour-popover__footer-top">
+              <div className="demo-tour-popover__meta">
+                <span className="demo-tour-popover__stage">
+                  Etapa {stepIndex + 1}/{activeSteps.length}
+                </span>
+                <span className="demo-tour-popover__timer">
+                  {formatTime(elapsedSeconds)} / {formatTime(totalDurationSeconds)}
+                </span>
+              </div>
+
+              <div className="demo-tour-popover__selects">
+                <select
+                  aria-label="Rol activo del tour"
+                  className="demo-tour-popover__select demo-tour-popover__select--role"
+                  value={selectedRole}
+                  onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+                >
+                  {TOUR_ROLE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Duración del tour"
+                  className="demo-tour-popover__select"
+                  value={durationMinutes}
+                  onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
+                >
+                  <option value={3}>3m</option>
+                  <option value={5}>5m</option>
+                  <option value={10}>10m</option>
+                  <option value={15}>15m</option>
+                </select>
+              </div>
             </div>
 
             <div className="demo-tour-popover__controls">
-              <select
-                aria-label="Rol activo del tour"
-                className="demo-tour-popover__select"
-                value={selectedRole}
-                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
-              >
-                {TOUR_ROLE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Duración del tour"
-                className="demo-tour-popover__select"
-                value={durationMinutes}
-                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
-              >
-                <option value={3}>3m</option>
-                <option value={5}>5m</option>
-                <option value={10}>10m</option>
-                <option value={15}>15m</option>
-              </select>
               <button
                 type="button"
                 className="demo-tour-ctrl"

@@ -1,7 +1,7 @@
 .app-layout {
   min-height: 100vh;
-  background: #f5f5f7;
-  color: #1d1d1f;
+  background: var(--surface-ambient);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
 }
