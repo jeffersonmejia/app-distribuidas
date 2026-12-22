@@ -579,17 +579,21 @@ body:has(.login-screen[data-login-dark='true']) {
     0 20px 50px rgba(0, 0, 0, 0.45) !important;
 }
 
+.login-screen[data-login-dark='true'] .login-logo-name,
+.login-screen[data-login-dark='true'] .login-form-title,
 .login-screen[data-login-dark='true'] .login-form-card__title,
-.login-screen[data-login-dark='true'] .login-form-card__subtitle,
 .login-screen[data-login-dark='true'] .login-form label,
 .login-screen[data-login-dark='true'] .input-field__label {
   color: #f5f5f7 !important;
 }
 
+.login-screen[data-login-dark='true'] .login-logo-desc,
+.login-screen[data-login-dark='true'] .login-form-subtitle,
 .login-screen[data-login-dark='true'] .login-form-card__subtitle,
 .login-screen[data-login-dark='true'] .login-form__federated-hint,
 .login-screen[data-login-dark='true'] .login-divider__text,
-.login-screen[data-login-dark='true'] .login-footer {
+.login-screen[data-login-dark='true'] .login-footer,
+.login-screen[data-login-dark='true'] .login-eye-btn {
   color: #a1a1a6 !important;
 }
 
