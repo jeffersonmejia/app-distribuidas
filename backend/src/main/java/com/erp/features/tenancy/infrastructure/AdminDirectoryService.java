@@ -36,9 +36,9 @@ public class AdminDirectoryService {
         return tenantAccess.execute(adminTenant, ADMIN_PERMISSION, context -> {
             String whereClause = """
                     WHERE (? IS NULL
-                       OR LOWER(COALESCE(tp.organization_name, '')) LIKE ?
+                       OR LOWER(COALESCE(tp.company_name, '')) LIKE ?
                        OR LOWER(CAST(tm.actor_id AS TEXT)) LIKE ?
-                       OR LOWER(COALESCE(req.applicant_email, '')) LIKE ?
+                       OR LOWER(COALESCE(req.applicant_email, tp.contact_email, '')) LIKE ?
                        OR EXISTS (
                            SELECT 1 FROM tenant_membership_permission p
                            WHERE p.tenant_id = tm.tenant_id
@@ -54,7 +54,7 @@ public class AdminDirectoryService {
                     LEFT JOIN tenant_profile tp ON tp.tenant_id = tm.tenant_id
                     LEFT JOIN LATERAL (
                         SELECT applicant_email
-                        FROM tenancy_onboarding_request r
+                        FROM onboarding_request r
                         WHERE r.actor_id = tm.actor_id
                         ORDER BY r.created_at DESC
                         LIMIT 1
@@ -71,13 +71,13 @@ public class AdminDirectoryService {
                            tm.actor_id,
                            tm.status,
                            tm.created_at,
-                           COALESCE(tp.organization_name, 'Organización ' || SUBSTRING(CAST(tm.tenant_id AS TEXT), 1, 8)) AS org_name,
-                           COALESCE(req.applicant_email, '') AS actor_email
+                           COALESCE(tp.company_name, 'Organización ' || SUBSTRING(CAST(tm.tenant_id AS TEXT), 1, 8)) AS org_name,
+                           COALESCE(req.applicant_email, tp.contact_email, '') AS actor_email
                     FROM tenant_membership tm
                     LEFT JOIN tenant_profile tp ON tp.tenant_id = tm.tenant_id
                     LEFT JOIN LATERAL (
                         SELECT applicant_email
-                        FROM tenancy_onboarding_request r
+                        FROM onboarding_request r
                         WHERE r.actor_id = tm.actor_id
                         ORDER BY r.created_at DESC
                         LIMIT 1
@@ -260,13 +260,13 @@ public class AdminDirectoryService {
                        tm.actor_id,
                        tm.status,
                        tm.created_at,
-                       COALESCE(tp.organization_name, 'Organización ' || SUBSTRING(CAST(tm.tenant_id AS TEXT), 1, 8)) AS org_name,
-                       COALESCE(req.applicant_email, '') AS actor_email
+                       COALESCE(tp.company_name, 'Organización ' || SUBSTRING(CAST(tm.tenant_id AS TEXT), 1, 8)) AS org_name,
+                       COALESCE(req.applicant_email, tp.contact_email, '') AS actor_email
                 FROM tenant_membership tm
                 LEFT JOIN tenant_profile tp ON tp.tenant_id = tm.tenant_id
                 LEFT JOIN LATERAL (
                     SELECT applicant_email
-                    FROM tenancy_onboarding_request r
+                    FROM onboarding_request r
                     WHERE r.actor_id = tm.actor_id
                     ORDER BY r.created_at DESC
                     LIMIT 1
