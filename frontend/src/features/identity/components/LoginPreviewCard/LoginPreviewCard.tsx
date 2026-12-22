@@ -10,6 +10,7 @@ type MiniToolTarget =
   | 'color-emerald'
   | 'color-violet'
   | 'a11y'
+  | 'a11y-rg-pill'
   | 'a11y-voice-tab'
   | null
 
@@ -24,8 +25,8 @@ interface PreviewScene {
   cursorY: string
   targetTool: MiniToolTarget
   thought: string
-  showGuide: boolean
-  a11yTab: 'none' | 'vision' | 'voice'
+  guideStep: 'none' | 'kpis' | 'chart'
+  a11yTab: 'none' | 'vision-open' | 'vision-daltonism' | 'voice'
   showColorPopover: boolean
 }
 
@@ -51,7 +52,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '58%',
     targetTool: null,
     thought: 'Todo tu ERP conectado en tiempo real.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -66,7 +67,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '13%',
     targetTool: 'dark',
     thought: 'Personaliza el tema claro u oscuro a tu gusto.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -81,7 +82,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '13%',
     targetTool: 'color',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: true,
   },
@@ -96,7 +97,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '26%',
     targetTool: 'color-emerald',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: true,
   },
@@ -111,7 +112,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '26%',
     targetTool: 'color-violet',
     thought: 'Cambia el color de todo el sistema al instante.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -126,52 +127,82 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '13%',
     targetTool: 'dark',
     thought: 'Vuelve al modo claro en un clic.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
   {
-    id: 'guide-voice',
+    id: 'guide-kpis',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2700,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '70%',
     cursorY: '13%',
     targetTool: 'guide',
-    thought: 'La guía secciona cada parte y te explica paso a paso.',
-    showGuide: true,
+    thought: 'La guía enfoca cada sección y explica conceptos simples.',
+    guideStep: 'kpis',
     a11yTab: 'none',
     showColorPopover: false,
   },
   {
-    id: 'a11y-vision',
+    id: 'guide-chart',
     device: 'mac',
-    durationMs: 2500,
+    durationMs: 2700,
+    dark: false,
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
+    cursorX: '44%',
+    cursorY: '66%',
+    targetTool: null,
+    thought: 'Avanza sección por sección o actívala diciendo "guía".',
+    guideStep: 'chart',
+    a11yTab: 'none',
+    showColorPopover: false,
+  },
+  {
+    id: 'a11y-vision-open',
+    device: 'mac',
+    durationMs: 1400,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '89%',
     cursorY: '13%',
     targetTool: 'a11y',
-    thought: 'Accesibilidad visual para daltonismo y alto contraste.',
-    showGuide: false,
-    a11yTab: 'vision',
+    thought: 'Accesibilidad separada en Visión y Voz.',
+    guideStep: 'none',
+    a11yTab: 'vision-open',
+    showColorPopover: false,
+  },
+  {
+    id: 'a11y-daltonism',
+    device: 'mac',
+    durationMs: 2700,
+    dark: false,
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
+    cursorX: '82%',
+    cursorY: '36%',
+    targetTool: 'a11y-rg-pill',
+    thought: 'Modo daltonismo Rojo-Verde, Azul-Amarillo y alto contraste.',
+    guideStep: 'none',
+    a11yTab: 'vision-daltonism',
     showColorPopover: false,
   },
   {
     id: 'a11y-voice',
     device: 'mac',
-    durationMs: 2500,
+    durationMs: 2600,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '88%',
-    cursorY: '26%',
+    cursorY: '24%',
     targetTool: 'a11y-voice-tab',
     thought: 'Lectura por voz guiada en cada sección del sistema.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'voice',
     showColorPopover: false,
   },
@@ -186,7 +217,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '50%',
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -201,7 +232,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '50%',
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -216,7 +247,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     cursorY: '50%',
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
-    showGuide: false,
+    guideStep: 'none',
     a11yTab: 'none',
     showColorPopover: false,
   },
@@ -281,6 +312,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const emeraldDotRef = useRef<HTMLSpanElement | null>(null)
   const violetDotRef = useRef<HTMLSpanElement | null>(null)
   const a11yBtnRef = useRef<HTMLSpanElement | null>(null)
+  const a11yRgPillRef = useRef<HTMLSpanElement | null>(null)
   const a11yVoiceTabRef = useRef<HTMLSpanElement | null>(null)
 
   const handleToggleAutoExplain = () => {
@@ -331,6 +363,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       'color-emerald': emeraldDotRef.current,
       'color-violet': violetDotRef.current,
       a11y: a11yBtnRef.current,
+      'a11y-rg-pill': a11yRgPillRef.current,
       'a11y-voice-tab': a11yVoiceTabRef.current,
     }
     const targetEl = cursorScene.targetTool ? toolMap[cursorScene.targetTool] : null
@@ -513,8 +546,10 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                   <div
                     ref={screenRef}
                     className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}${
-                      scene.a11yTab === 'vision' ? ' mac-screen--daltonism' : ''
-                    }${scene.showGuide ? ' mac-screen--guide-focus' : ''}`}
+                      scene.a11yTab === 'vision-daltonism' ? ' mac-screen--daltonism' : ''
+                    }${scene.guideStep === 'kpis' ? ' mac-screen--guide-kpis' : ''}${
+                      scene.guideStep === 'chart' ? ' mac-screen--guide-chart' : ''
+                    }`}
                   >
                     {/* Sidebar miniatura del ERP */}
                     <div className="mac-erp__sidebar">
@@ -538,7 +573,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                           <span className="mac-mini-color-wrap">
                             <span
                               ref={guideBtnRef}
-                              className={`mac-mini-pill mac-mini-pill--guide${scene.showGuide ? ' mac-mini-pill--on' : ''}`}
+                              className={`mac-mini-pill mac-mini-pill--guide${scene.guideStep !== 'none' ? ' mac-mini-pill--on' : ''}`}
                             />
                           </span>
                           <span
@@ -580,7 +615,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                             >
                               <div className="mac-mini-a11y-tabs">
                                 <span
-                                  className={`mac-mini-a11y-tab${scene.a11yTab === 'vision' ? ' mac-mini-a11y-tab--active' : ''}`}
+                                  className={`mac-mini-a11y-tab${scene.a11yTab !== 'voice' ? ' mac-mini-a11y-tab--active' : ''}`}
                                 >
                                   Visión
                                 </span>
@@ -592,18 +627,43 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                                 </span>
                               </div>
                               {scene.a11yTab === 'voice' ? (
-                                <div className="mac-mini-a11y-body">
-                                  <span className="mac-mini-voice-eq">
-                                    <i />
-                                    <i />
-                                    <i />
-                                  </span>
-                                  <span>Lectura por voz activa</span>
+                                <div className="mac-mini-a11y-voice-box">
+                                  <div className="mac-mini-a11y-row">
+                                    <span className="mac-mini-voice-eq">
+                                      <i />
+                                      <i />
+                                      <i />
+                                    </span>
+                                    <strong>Lectura por voz</strong>
+                                    <span className="mac-mini-a11y-on">ON</span>
+                                  </div>
+                                  <p className="mac-mini-a11y-caption">“Ingresos mes: $148,250”</p>
                                 </div>
                               ) : (
-                                <div className="mac-mini-a11y-body">
-                                  <span className="mac-mini-a11y-badge">Daltonismo</span>
-                                  <span>Alto contraste ON</span>
+                                <div className="mac-mini-a11y-vision-box">
+                                  <span className="mac-mini-a11y-sub">Daltonismo</span>
+                                  <div className="mac-mini-a11y-pills">
+                                    <span
+                                      className={`mac-mini-a11y-pill${scene.a11yTab === 'vision-open' ? ' mac-mini-a11y-pill--active' : ''}`}
+                                    >
+                                      Normal
+                                    </span>
+                                    <span
+                                      ref={a11yRgPillRef}
+                                      className={`mac-mini-a11y-pill${scene.a11yTab === 'vision-daltonism' ? ' mac-mini-a11y-pill--active' : ''}`}
+                                    >
+                                      Rojo-Verde
+                                    </span>
+                                    <span className="mac-mini-a11y-pill">Azul-Am.</span>
+                                  </div>
+                                  <div className="mac-mini-a11y-row">
+                                    <span>Alto contraste</span>
+                                    <span
+                                      className={`mac-mini-a11y-on${scene.a11yTab === 'vision-daltonism' ? '' : ' mac-mini-a11y-on--off'}`}
+                                    >
+                                      {scene.a11yTab === 'vision-daltonism' ? 'ON' : 'OFF'}
+                                    </span>
+                                  </div>
                                 </div>
                               )}
                             </div>
@@ -611,7 +671,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                         </div>
                       </div>
 
-                      <div className={`mac-erp__kpis${scene.showGuide ? ' mac-erp__kpis--spotlight' : ''}`}>
+                      <div className={`mac-erp__kpis${scene.guideStep === 'kpis' ? ' mac-erp__kpis--spotlight' : ''}`}>
                         <div className={`mac-erp__kpi${scene.a11yTab === 'voice' ? ' mac-erp__kpi--voice-read' : ''}`}>
                           <span className="mac-erp__kpi-lbl">Ingresos mes</span>
                           <strong className="mac-erp__kpi-val">$148,250</strong>
@@ -630,7 +690,11 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                       </div>
 
                       <div className="mac-erp__charts">
-                        <div className="mac-erp__chart-box mac-erp__chart-box--wide">
+                        <div
+                          className={`mac-erp__chart-box mac-erp__chart-box--wide${
+                            scene.guideStep === 'chart' ? ' mac-erp__chart-box--spotlight' : ''
+                          }`}
+                        >
                           <div className="mac-erp__chart-top">
                             <span>Flujo de ventas</span>
                             <strong style={{ color: scene.accent }}>+18.4%</strong>
@@ -703,12 +767,40 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                       </div>
                     </div>
 
-                    {/* Modal miniatura de Guía seccionando el KPI activo */}
-                    {scene.showGuide ? (
-                      <div className="mac-mini-guide-card" aria-hidden="true">
-                        <span className="mac-mini-guide-card__tag">Guía · Concepto</span>
-                        <strong>Indicadores clave del mes</strong>
-                        <p>Muestra ingresos, clientes y cartera en tiempo real.</p>
+                    {/* Modal miniatura de Guía seccionando KPIs y luego Flujo de ventas */}
+                    {scene.guideStep !== 'none' ? (
+                      <div
+                        key={scene.guideStep}
+                        className={`mac-mini-guide-card${
+                          scene.guideStep === 'chart' ? ' mac-mini-guide-card--top-right' : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <div className="mac-mini-guide-card__head">
+                          <span className="mac-mini-guide-card__tag">
+                            {scene.guideStep === 'kpis' ? 'Guía 1/2 · Concepto' : 'Guía 2/2 · Cómo usarlo'}
+                          </span>
+                          <span className="mac-mini-guide-card__voice">
+                            <span className="mac-mini-voice-eq">
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                            Voz
+                          </span>
+                        </div>
+                        <strong>
+                          {scene.guideStep === 'kpis' ? 'Indicadores clave del mes' : 'Flujo de ventas mensual'}
+                        </strong>
+                        <p>
+                          {scene.guideStep === 'kpis'
+                            ? 'Resume ingresos, clientes activos y salud de cartera en un vistazo.'
+                            : 'Detecta tendencias y compara el crecimiento mes a mes al instante.'}
+                        </p>
+                        <div className="mac-mini-guide-card__dots">
+                          <span className={scene.guideStep === 'kpis' ? 'is-active' : ''} />
+                          <span className={scene.guideStep === 'chart' ? 'is-active' : ''} />
+                        </div>
                       </div>
                     ) : null}
 

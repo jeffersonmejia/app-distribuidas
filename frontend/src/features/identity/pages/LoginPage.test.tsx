@@ -271,8 +271,8 @@ describe('LoginPage', () => {
     try {
       const { container } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
 
-      // Avanzar las 9 escenas de MacBook (incluyendo Guía seccionada + Accesibilidad Visión/daltonismo y Voz)
-      for (const ms of [2200, 2200, 1100, 2200, 2200, 1800, 2600, 2500, 2500]) {
+      // Avanzar las 11 escenas de MacBook (incluyendo Guía en 2 secciones + Daltonismo + Voz)
+      for (const ms of [2200, 2200, 1100, 2200, 2200, 1800, 2700, 2700, 1400, 2700, 2600]) {
         act(() => {
           vi.advanceTimersByTime(ms)
         })
