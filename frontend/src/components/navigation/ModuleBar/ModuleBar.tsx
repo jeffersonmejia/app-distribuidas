@@ -8,7 +8,7 @@ import { useOrganizationSettings } from '../../../features/settings/hooks/useOrg
 import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import { startGuideVoiceListener } from '../../../features/module-guide/services/guideVoiceTrigger'
-import { readCurrentScreen, stopSpeaking } from '../../../features/identity/services/talkbackService'
+import { readCurrentScreen, speakText, stopSpeaking } from '../../../features/identity/services/talkbackService'
 import { playColorBubbleSound, playThemeToggleSound } from '../../../features/identity/services/uiSoundService'
 import { searchGlobalEntries } from './globalSearchIndex'
 import {
@@ -349,8 +349,14 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
                 aria-checked={guideVoiceMode}
                 className="ios-guide-switch__half"
                 onClick={() => {
-                  playThemeToggleSound(!guideVoiceMode)
-                  setGuideVoiceMode((prev) => !prev)
+                  const next = !guideVoiceMode
+                  playThemeToggleSound(next)
+                  setGuideVoiceMode(next)
+                  if (next) {
+                    speakText('Guía por voz activada. Di guía cuando quieras ayuda.')
+                  } else {
+                    stopSpeaking()
+                  }
                 }}
                 title={
                   guideVoiceMode

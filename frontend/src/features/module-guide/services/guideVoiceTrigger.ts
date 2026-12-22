@@ -1,4 +1,4 @@
-// SOLID: SRP — ESCUCHA LA PALABRA CLAVE "GUÍA" CON WEB SPEECH RECOGNITION PARA ACTIVAR LA GUÍA POR VOZ.
+// SOLID: SRP — RECONOCEDOR DE VOZ ÚNICO (SINGLETON) PARA COMANDOS "GUÍA", "REPETIR" Y "CERRAR".
 
 interface SpeechRecognitionAlternativeLike {
   transcript?: string
@@ -10,6 +10,7 @@ interface SpeechRecognitionResultLike {
 
 interface SpeechRecognitionEventLike {
   results: ArrayLike<SpeechRecognitionResultLike>
+  resultIndex?: number
 }
 
 interface SpeechRecognitionLike {
@@ -17,13 +18,20 @@ interface SpeechRecognitionLike {
   continuous: boolean
   interimResults: boolean
   onresult: ((event: SpeechRecognitionEventLike) => void) | null
-  onerror: (() => void) | null
+  onerror: ((event?: { error?: string }) => void) | null
   onend: (() => void) | null
   start: () => void
   stop: () => void
+  abort?: () => void
 }
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike
+export type GuideVoiceCommand = 'open' | 'close' | 'repeat'
+
+const commandListeners = new Set<(cmd: GuideVoiceCommand) => void>()
+let activeRecognition: SpeechRecognitionLike | null = null
+let restartTimer: number | null = null
+let lastTriggerAt = 0
 
 function getRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === 'undefined') return null
@@ -46,8 +54,6 @@ function normalizeTranscript(raw: string): string {
     .trim()
 }
 
-export type GuideVoiceCommand = 'open' | 'close' | 'repeat'
-
 export function containsGuideWakeWord(transcript: string): boolean {
   const normalized = normalizeTranscript(transcript)
   return /\bguia\b/.test(normalized)
@@ -61,60 +67,85 @@ export function detectGuideVoiceCommand(transcript: string): GuideVoiceCommand |
   return null
 }
 
-export function startGuideCommandListener(onCommand: (cmd: GuideVoiceCommand) => void): () => void {
-  const Ctor = getRecognitionCtor()
-  if (!Ctor) {
-    return () => undefined
+function stopSingleton(): void {
+  if (restartTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(restartTimer)
+    restartTimer = null
   }
+  if (!activeRecognition) return
+  const rec = activeRecognition
+  activeRecognition = null
+  rec.onend = null
+  rec.onresult = null
+  rec.onerror = null
+  try {
+    if (rec.abort) {
+      rec.abort()
+    } else {
+      rec.stop()
+    }
+  } catch {
+    // Ignorar al detener
+  }
+}
 
-  let active = true
-  let lastTriggerAt = 0
-  const recognition = new Ctor()
-  recognition.lang = 'es-ES'
-  recognition.continuous = true
-  recognition.interimResults = true
+function ensureSingletonStarted(): void {
+  if (activeRecognition || commandListeners.size === 0) return
+  const Ctor = getRecognitionCtor()
+  if (!Ctor) return
 
-  recognition.onresult = (event) => {
+  const rec = new Ctor()
+  rec.lang = 'es-ES'
+  rec.continuous = true
+  rec.interimResults = true
+  activeRecognition = rec
+
+  rec.onresult = (event) => {
     const now = Date.now()
-    if (now - lastTriggerAt < 2000) return
-    for (let i = 0; i < event.results.length; i += 1) {
+    if (now - lastTriggerAt < 1800) return
+    const startIdx = typeof event.resultIndex === 'number' ? event.resultIndex : 0
+    for (let i = startIdx; i < event.results.length; i += 1) {
       const transcript = event.results[i]?.[0]?.transcript ?? ''
       const cmd = detectGuideVoiceCommand(transcript)
       if (cmd) {
         lastTriggerAt = now
-        onCommand(cmd)
+        commandListeners.forEach((fn) => fn(cmd))
         break
       }
     }
   }
 
-  recognition.onerror = () => {
-    // Evitar bucles agresivos si el usuario denegó el micrófono
-  }
-
-  recognition.onend = () => {
-    if (!active) return
-    try {
-      recognition.start()
-    } catch {
-      // Ignorar si ya está reiniciando
+  rec.onerror = (ev) => {
+    const err = ev?.error
+    if (err === 'not-allowed' || err === 'service-not-allowed') {
+      stopSingleton()
     }
   }
 
-  try {
-    recognition.start()
-  } catch {
-    // Ignorar si el navegador bloquea inicio sin gesto
+  rec.onend = () => {
+    if (activeRecognition !== rec) return
+    activeRecognition = null
+    if (commandListeners.size === 0 || typeof window === 'undefined') return
+    restartTimer = window.setTimeout(() => {
+      restartTimer = null
+      ensureSingletonStarted()
+    }, 350)
   }
 
+  try {
+    rec.start()
+  } catch {
+    activeRecognition = null
+  }
+}
+
+export function startGuideCommandListener(onCommand: (cmd: GuideVoiceCommand) => void): () => void {
+  commandListeners.add(onCommand)
+  ensureSingletonStarted()
   return () => {
-    active = false
-    recognition.onend = null
-    recognition.onresult = null
-    try {
-      recognition.stop()
-    } catch {
-      // Ignorar al detener
+    commandListeners.delete(onCommand)
+    if (commandListeners.size === 0) {
+      stopSingleton()
     }
   }
 }

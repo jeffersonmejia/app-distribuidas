@@ -1,18 +1,42 @@
-// SOLID: SRP — LECTOR DE VOZ TIPO TALKBACK CON WEB SPEECH API PARA ACCESIBILIDAD.
+// SOLID: SRP — LECTOR DE VOZ TIPO TALKBACK CON WEB SPEECH API (COMPATIBLE CON CHROMIUM/STRICTMODE).
 
 let enabled = false
 let rate = 1
 let installed = false
+let speakTimer: number | null = null
 
 function getSpeech(): SpeechSynthesis | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
   return window.speechSynthesis
 }
 
+function pickSpanishVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
+  try {
+    const voices = synth.getVoices()
+    return (
+      voices.find((v) => v.lang.toLowerCase().startsWith('es-ec')) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith('es-419')) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith('es-mx')) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith('es')) ??
+      null
+    )
+  } catch {
+    return null
+  }
+}
+
 export function stopSpeaking(): void {
+  if (speakTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(speakTimer)
+    speakTimer = null
+  }
   const synth = getSpeech()
   if (synth) {
-    synth.cancel()
+    try {
+      synth.cancel()
+    } catch {
+      // Ignorar errores de navegador
+    }
   }
 }
 
@@ -27,14 +51,36 @@ export function speakText(text: string, onEnd?: () => void): void {
     onEnd?.()
     return
   }
-  synth.cancel()
-  const utterance = new SpeechSynthesisUtterance(clean)
-  utterance.lang = 'es-ES'
-  utterance.rate = rate
-  if (onEnd) {
-    utterance.onend = onEnd
+
+  stopSpeaking()
+
+  const runSpeak = () => {
+    speakTimer = null
+    try {
+      synth.resume()
+      const utterance = new SpeechSynthesisUtterance(clean)
+      utterance.lang = 'es-ES'
+      utterance.rate = rate
+      utterance.volume = 1
+      const voice = pickSpanishVoice(synth)
+      if (voice) {
+        utterance.voice = voice
+        utterance.lang = voice.lang
+      }
+      if (onEnd) {
+        utterance.onend = onEnd
+      }
+      synth.speak(utterance)
+    } catch {
+      onEnd?.()
+    }
   }
-  synth.speak(utterance)
+
+  if (typeof window !== 'undefined') {
+    speakTimer = window.setTimeout(runSpeak, 60)
+  } else {
+    runSpeak()
+  }
 }
 
 function describeElement(el: HTMLElement): string | null {
