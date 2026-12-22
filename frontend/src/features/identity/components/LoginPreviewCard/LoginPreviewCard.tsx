@@ -3,7 +3,15 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import './LoginPreviewCard.css'
 
 type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
-type MiniToolTarget = 'guide' | 'dark' | 'color' | 'color-emerald' | 'color-violet' | 'a11y' | null
+type MiniToolTarget =
+  | 'guide'
+  | 'dark'
+  | 'color'
+  | 'color-emerald'
+  | 'color-violet'
+  | 'a11y'
+  | 'a11y-voice-tab'
+  | null
 
 interface PreviewScene {
   id: string
@@ -17,7 +25,7 @@ interface PreviewScene {
   targetTool: MiniToolTarget
   thought: string
   showGuide: boolean
-  showA11y: boolean
+  a11yTab: 'none' | 'vision' | 'voice'
   showColorPopover: boolean
 }
 
@@ -44,7 +52,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: null,
     thought: 'Todo tu ERP conectado en tiempo real.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
@@ -59,7 +67,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: 'dark',
     thought: 'Personaliza el tema claro u oscuro a tu gusto.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
@@ -74,7 +82,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: 'color',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: true,
   },
   {
@@ -89,7 +97,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: 'color-emerald',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: true,
   },
   {
@@ -104,13 +112,13 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: 'color-violet',
     thought: 'Cambia el color de todo el sistema al instante.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
     id: 'light-mode',
     device: 'mac',
-    durationMs: 1900,
+    durationMs: 1800,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
@@ -119,37 +127,52 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: 'dark',
     thought: 'Vuelve al modo claro en un clic.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
     id: 'guide-voice',
     device: 'mac',
-    durationMs: 2300,
+    durationMs: 2600,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '70%',
     cursorY: '13%',
     targetTool: 'guide',
-    thought: 'Di "guía" y el sistema te explica paso a paso.',
+    thought: 'La guía secciona cada parte y te explica paso a paso.',
     showGuide: true,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
-    id: 'a11y-vision-voice',
+    id: 'a11y-vision',
     device: 'mac',
-    durationMs: 2300,
+    durationMs: 2500,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '89%',
     cursorY: '13%',
     targetTool: 'a11y',
-    thought: 'Accesibilidad en Visión y Voz para todos.',
+    thought: 'Accesibilidad visual para daltonismo y alto contraste.',
     showGuide: false,
-    showA11y: true,
+    a11yTab: 'vision',
+    showColorPopover: false,
+  },
+  {
+    id: 'a11y-voice',
+    device: 'mac',
+    durationMs: 2500,
+    dark: false,
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
+    cursorX: '88%',
+    cursorY: '26%',
+    targetTool: 'a11y-voice-tab',
+    thought: 'Lectura por voz guiada en cada sección del sistema.',
+    showGuide: false,
+    a11yTab: 'voice',
     showColorPopover: false,
   },
   {
@@ -164,7 +187,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
@@ -179,7 +202,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
   {
@@ -194,7 +217,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     targetTool: null,
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
-    showA11y: false,
+    a11yTab: 'none',
     showColorPopover: false,
   },
 ]
@@ -258,6 +281,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const emeraldDotRef = useRef<HTMLSpanElement | null>(null)
   const violetDotRef = useRef<HTMLSpanElement | null>(null)
   const a11yBtnRef = useRef<HTMLSpanElement | null>(null)
+  const a11yVoiceTabRef = useRef<HTMLSpanElement | null>(null)
 
   const handleToggleAutoExplain = () => {
     setAutoExplain((prev) => {
@@ -307,6 +331,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       'color-emerald': emeraldDotRef.current,
       'color-violet': violetDotRef.current,
       a11y: a11yBtnRef.current,
+      'a11y-voice-tab': a11yVoiceTabRef.current,
     }
     const targetEl = cursorScene.targetTool ? toolMap[cursorScene.targetTool] : null
     if (screenEl && targetEl) {
@@ -324,7 +349,15 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       }
     }
     setCursorPos({ left: cursorScene.cursorX, top: cursorScene.cursorY })
-  }, [cursorScene.id, cursorScene.targetTool, cursorScene.cursorX, cursorScene.cursorY, scene.device, scene.showColorPopover])
+  }, [
+    cursorScene.id,
+    cursorScene.targetTool,
+    cursorScene.cursorX,
+    cursorScene.cursorY,
+    scene.device,
+    scene.showColorPopover,
+    scene.a11yTab,
+  ])
 
   useEffect(() => {
     if (!isAnimating) return
@@ -477,7 +510,12 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
               <div className="mac-mockup" aria-hidden="true">
                 <div className="mac-mockup__lid">
                   <div className="mac-mockup__camera" />
-                  <div ref={screenRef} className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}`}>
+                  <div
+                    ref={screenRef}
+                    className={`mac-screen login-preview${scene.dark ? ' mac-screen--dark' : ''}${
+                      scene.a11yTab === 'vision' ? ' mac-screen--daltonism' : ''
+                    }${scene.showGuide ? ' mac-screen--guide-focus' : ''}`}
+                  >
                     {/* Sidebar miniatura del ERP */}
                     <div className="mac-erp__sidebar">
                       <span className="mac-erp__brand-dot" />
@@ -502,12 +540,6 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                               ref={guideBtnRef}
                               className={`mac-mini-pill mac-mini-pill--guide${scene.showGuide ? ' mac-mini-pill--on' : ''}`}
                             />
-                            <div
-                              className={`mac-mini-hint-popover${scene.showGuide ? ' mac-mini-hint-popover--open' : ''}`}
-                              aria-hidden="true"
-                            >
-                              Guía por voz
-                            </div>
                           </span>
                           <span
                             ref={darkBtnRef}
@@ -540,20 +572,47 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                           <span className="mac-mini-color-wrap">
                             <span
                               ref={a11yBtnRef}
-                              className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`}
+                              className={`mac-mini-a11y${scene.a11yTab !== 'none' ? ' mac-mini-a11y--on' : ''}`}
                             />
                             <div
-                              className={`mac-mini-hint-popover${scene.showA11y ? ' mac-mini-hint-popover--open' : ''}`}
+                              className={`mac-mini-a11y-popover${scene.a11yTab !== 'none' ? ' mac-mini-a11y-popover--open' : ''}`}
                               aria-hidden="true"
                             >
-                              Visión · Voz
+                              <div className="mac-mini-a11y-tabs">
+                                <span
+                                  className={`mac-mini-a11y-tab${scene.a11yTab === 'vision' ? ' mac-mini-a11y-tab--active' : ''}`}
+                                >
+                                  Visión
+                                </span>
+                                <span
+                                  ref={a11yVoiceTabRef}
+                                  className={`mac-mini-a11y-tab${scene.a11yTab === 'voice' ? ' mac-mini-a11y-tab--active' : ''}`}
+                                >
+                                  Voz
+                                </span>
+                              </div>
+                              {scene.a11yTab === 'voice' ? (
+                                <div className="mac-mini-a11y-body">
+                                  <span className="mac-mini-voice-eq">
+                                    <i />
+                                    <i />
+                                    <i />
+                                  </span>
+                                  <span>Lectura por voz activa</span>
+                                </div>
+                              ) : (
+                                <div className="mac-mini-a11y-body">
+                                  <span className="mac-mini-a11y-badge">Daltonismo</span>
+                                  <span>Alto contraste ON</span>
+                                </div>
+                              )}
                             </div>
                           </span>
                         </div>
                       </div>
 
-                      <div className="mac-erp__kpis">
-                        <div className="mac-erp__kpi">
+                      <div className={`mac-erp__kpis${scene.showGuide ? ' mac-erp__kpis--spotlight' : ''}`}>
+                        <div className={`mac-erp__kpi${scene.a11yTab === 'voice' ? ' mac-erp__kpi--voice-read' : ''}`}>
                           <span className="mac-erp__kpi-lbl">Ingresos mes</span>
                           <strong className="mac-erp__kpi-val">$148,250</strong>
                           <span className="mac-erp__kpi-chip mac-erp__kpi-chip--up">+14.2%</span>
@@ -643,6 +702,15 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                         </div>
                       </div>
                     </div>
+
+                    {/* Modal miniatura de Guía seccionando el KPI activo */}
+                    {scene.showGuide ? (
+                      <div className="mac-mini-guide-card" aria-hidden="true">
+                        <span className="mac-mini-guide-card__tag">Guía · Concepto</span>
+                        <strong>Indicadores clave del mes</strong>
+                        <p>Muestra ingresos, clientes y cartera en tiempo real.</p>
+                      </div>
+                    ) : null}
 
                     {/* Onda circular al activar dark mode o cambiar color */}
                     {isAnimating && themeWave ? (

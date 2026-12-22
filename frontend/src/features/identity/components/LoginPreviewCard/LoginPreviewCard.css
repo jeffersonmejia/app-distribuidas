@@ -1604,21 +1604,19 @@
   box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--preview-accent, #007aff);
 }
 
-/* Mini popovers de Guía y Accesibilidad al hacer clic en sus controles */
-.mac-mini-hint-popover {
+/* Mini popover de Accesibilidad (Visión para daltonismo + Voz) */
+.mac-mini-a11y-popover {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 30;
-  white-space: nowrap;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+  z-index: 32;
+  width: 132px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
   color: #1d1d1f;
-  font-size: 0.54rem;
-  font-weight: 700;
   opacity: 0;
   transform: translateY(-4px) scale(0.92);
   transform-origin: top right;
@@ -1626,15 +1624,153 @@
   transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mac-screen--dark .mac-mini-hint-popover {
-  background: rgba(34, 34, 38, 0.96);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #f5f5f7;
-}
-
-.mac-mini-hint-popover--open {
+.mac-mini-a11y-popover--open {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.mac-mini-a11y-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #f2f2f7;
+  margin-bottom: 5px;
+}
+
+.mac-mini-a11y-tab {
+  text-align: center;
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 5px;
+  color: #6e6e73;
+}
+
+.mac-mini-a11y-tab--active {
+  background: #ffffff;
+  color: var(--preview-accent, #7c3aed);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mac-mini-a11y-body {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.5rem;
+  font-weight: 600;
+  color: #3a3a3c;
+}
+
+.mac-mini-a11y-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 0.46rem;
+  font-weight: 700;
+}
+
+.mac-mini-voice-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+}
+
+.mac-mini-voice-eq i {
+  display: block;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--preview-accent, #7c3aed);
+  animation: mac-voice-bar 620ms ease-in-out infinite alternate;
+}
+
+.mac-mini-voice-eq i:nth-child(1) {
+  height: 5px;
+}
+
+.mac-mini-voice-eq i:nth-child(2) {
+  height: 10px;
+  animation-delay: 140ms;
+}
+
+.mac-mini-voice-eq i:nth-child(3) {
+  height: 7px;
+  animation-delay: 280ms;
+}
+
+@keyframes mac-voice-bar {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Simulación visual de daltonismo + alto contraste en la miniatura */
+.mac-screen--daltonism .mac-erp__kpis,
+.mac-screen--daltonism .mac-erp__charts {
+  filter: contrast(1.18) saturate(0.82) hue-rotate(-14deg);
+}
+
+/* Foco de lectura por voz sobre tarjeta */
+.mac-erp__kpi--voice-read {
+  box-shadow: 0 0 0 2px var(--preview-accent, #7c3aed), 0 6px 14px rgba(124, 58, 237, 0.2) !important;
+}
+
+/* Guía seccionando KPIs con tarjeta explicativa flotante */
+.mac-screen--guide-focus .mac-erp__charts {
+  opacity: 0.32;
+  transition: opacity 280ms ease;
+}
+
+.mac-erp__kpis--spotlight {
+  position: relative;
+  z-index: 22;
+  border-radius: 0.78rem;
+  box-shadow: 0 0 0 2px var(--preview-accent, #7c3aed), 0 10px 24px rgba(15, 23, 42, 0.16);
+}
+
+.mac-mini-guide-card {
+  position: absolute;
+  left: 16%;
+  bottom: 10px;
+  z-index: 28;
+  width: 196px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+  color: #1d1d1f;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: apple-text-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-mini-guide-card__tag {
+  font-size: 0.46rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--preview-accent, #7c3aed);
+}
+
+.mac-mini-guide-card strong {
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mac-mini-guide-card p {
+  margin: 0;
+  font-size: 0.5rem;
+  line-height: 1.3;
+  color: #4b5563;
 }
 
 /* Efecto onda circular rápido y fluido (GPU) al cambiar tema o color */
