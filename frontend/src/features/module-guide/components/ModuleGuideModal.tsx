@@ -1,7 +1,6 @@
-// SOLID: SRP — RENDERIZA LA GUÍA INTERACTIVA Y REPETIBLE DEL MÓDULO ACTUAL (CONCEPTO → USO → EJEMPLO).
+// SOLID: SRP — REPRODUCE AUTOMÁTICAMENTE LA GUÍA DEL MÓDULO ACTUAL EN ESTILO LIQUID GLASS IGUAL AL TOUR.
 
-import { useEffect, useState } from 'react'
-import { Button } from '../../../components/ui'
+import { useCallback, useEffect, useState } from 'react'
 import { getGuideForPath } from '../data/moduleGuides'
 import './ModuleGuideModal.css'
 
@@ -10,116 +9,202 @@ export interface ModuleGuideModalProps {
   onClose: () => void
 }
 
+interface RectBox {
+  top: number
+  left: number
+  width: number
+  height: number
+}
+
+const STEP_DURATION_MS = 6500
+const POPOVER_WIDTH = 390
+const POPOVER_HEIGHT = 210
+
+function findTarget(selectorList: string): HTMLElement | null {
+  const parts = selectorList.split(',').map((s) => s.trim()).filter(Boolean)
+  for (const sel of parts) {
+    const el = document.querySelector<HTMLElement>(sel)
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 12 && rect.height > 12) return el
+    }
+  }
+  return null
+}
+
+function clampRect(raw: DOMRect): RectBox {
+  const top = Math.max(8, raw.top - 6)
+  const left = Math.max(8, raw.left - 6)
+  return {
+    top,
+    left,
+    width: Math.min(raw.width + 12, Math.max(120, window.innerWidth - left - 16)),
+    height: Math.min(raw.height + 12, Math.max(64, window.innerHeight - top - 20)),
+  }
+}
+
+function computePopoverPos(spot: RectBox | null): { top: number; left: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  if (!spot) {
+    return {
+      top: Math.max(76, vh - POPOVER_HEIGHT - 28),
+      left: Math.max(16, (vw - POPOVER_WIDTH) / 2),
+    }
+  }
+  const bottomSpace = vh - (spot.top + spot.height) - 18
+  if (bottomSpace >= POPOVER_HEIGHT) {
+    return {
+      top: spot.top + spot.height + 14,
+      left: Math.max(16, Math.min(spot.left, vw - POPOVER_WIDTH - 16)),
+    }
+  }
+  return {
+    top: Math.max(76, vh - POPOVER_HEIGHT - 24),
+    left: Math.max(16, vw - POPOVER_WIDTH - 24),
+  }
+}
+
 export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
   const guide = getGuideForPath(pathname)
   const [stepIndex, setStepIndex] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
+  const [spotlight, setSpotlight] = useState<RectBox | null>(null)
+
+  const step = guide.steps[stepIndex] ?? guide.steps[0]
+  const totalSteps = guide.steps.length
+  const progressPct = Math.round(((stepIndex + 1) / totalSteps) * 100)
+
+  const measure = useCallback(() => {
+    const el = findTarget(step.targetSelector)
+    setSpotlight(el ? clampRect(el.getBoundingClientRect()) : null)
+  }, [step.targetSelector])
+
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, true)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure, true)
+    }
+  }, [measure])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
+      if (event.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const step = guide.steps[stepIndex] ?? guide.steps[0]
-  const isFirst = stepIndex === 0
-  const isLast = stepIndex >= guide.steps.length - 1
+  useEffect(() => {
+    if (isPaused) return
+    const timer = window.setTimeout(() => {
+      setStepIndex((current) => {
+        if (current < totalSteps - 1) return current + 1
+        setIsPaused(true)
+        return current
+      })
+    }, STEP_DURATION_MS)
+    return () => window.clearTimeout(timer)
+  }, [isPaused, stepIndex, totalSteps])
+
+  const pos = computePopoverPos(spotlight)
 
   return (
-    <div className="module-guide-backdrop" role="presentation" onClick={onClose}>
-      <section
-        className="module-guide-modal"
+    <>
+      {spotlight ? (
+        <div
+          className="module-guide-spotlight"
+          style={{
+            top: `${spotlight.top}px`,
+            left: `${spotlight.left}px`,
+            width: `${spotlight.width}px`,
+            height: `${spotlight.height}px`,
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <aside
+        className="module-guide-popover"
+        style={{ top: `${pos.top}px`, left: `${pos.left}px` }}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="module-guide-title"
-        onClick={(e) => e.stopPropagation()}
+        aria-label={`Guía de ${guide.moduleName}: ${step.title}`}
       >
-        <header className="module-guide-modal__header">
-          <div>
-            <span className="module-guide-modal__eyebrow">
-              Guía interactiva · {guide.moduleName}
-            </span>
-            <h2 id="module-guide-title" className="module-guide-modal__title">
-              {step.title}
-            </h2>
-            <p className="module-guide-modal__tagline">{guide.tagline}</p>
-          </div>
-          <button
-            type="button"
-            className="module-guide-modal__close"
-            aria-label="Cerrar guía"
-            onClick={onClose}
-          >
-            ✕
-          </button>
+        <header className="module-guide-popover__head">
+          <span className="module-guide-popover__phase">
+            {guide.moduleName} · {step.phase}
+          </span>
+          <h3 className="module-guide-popover__title">{step.title}</h3>
         </header>
 
-        <nav className="module-guide-steps" aria-label="Pasos de la guía">
-          {guide.steps.map((candidate, index) => (
-            <button
-              key={candidate.badge}
-              type="button"
-              className={`module-guide-steps__pill${index === stepIndex ? ' is-active' : ''}${index < stepIndex ? ' is-done' : ''}`}
-              aria-current={index === stepIndex ? 'step' : undefined}
-              onClick={() => setStepIndex(index)}
-            >
-              {candidate.badge}
-            </button>
-          ))}
-        </nav>
+        <p className="module-guide-popover__summary">{step.summary}</p>
 
-        <div className="module-guide-modal__body">
-          <p className="module-guide-modal__text">{step.body}</p>
-          <ul className="module-guide-modal__bullets">
-            {step.bullets.map((bullet) => (
-              <li key={bullet}>{bullet}</li>
-            ))}
-          </ul>
-          {step.exampleBox ? (
-            <div className="module-guide-modal__example">
-              <span className="module-guide-modal__example-label">{step.exampleBox.label}</span>
-              <p className="module-guide-modal__example-text">{step.exampleBox.content}</p>
-            </div>
-          ) : null}
+        <div className="module-guide-popover__progress" aria-hidden="true">
+          <div className="module-guide-popover__progress-bar" style={{ width: `${progressPct}%` }} />
         </div>
 
-        <footer className="module-guide-modal__footer">
-          <span className="module-guide-modal__counter">
-            Paso {stepIndex + 1} de {guide.steps.length}
+        <footer className="module-guide-popover__footer">
+          <span className="module-guide-popover__stage">
+            Paso {stepIndex + 1}/{totalSteps}
           </span>
-          <div className="module-guide-modal__actions">
-            {stepIndex > 0 ? (
-              <Button variant="ghost" size="sm" onClick={() => setStepIndex(0)}>
-                Repetir guía
-              </Button>
-            ) : null}
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={isFirst}
+
+          <div className="module-guide-popover__controls">
+            <button
+              type="button"
+              className="module-guide-ctrl"
+              aria-label="Anterior"
+              title="Anterior"
+              disabled={stepIndex === 0}
               onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
             >
-              Anterior
-            </Button>
-            {isLast ? (
-              <Button variant="primary" size="sm" onClick={onClose}>
-                Entendido
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setStepIndex((i) => Math.min(guide.steps.length - 1, i + 1))}
-              >
-                Siguiente
-              </Button>
-            )}
+              ‹
+            </button>
+            <button
+              type="button"
+              className="module-guide-ctrl module-guide-ctrl--primary"
+              aria-label={isPaused ? 'Reanudar' : 'Pausar'}
+              title={isPaused ? 'Reanudar' : 'Pausar'}
+              onClick={() => setIsPaused((p) => !p)}
+            >
+              {isPaused ? '▶' : '❚❚'}
+            </button>
+            <button
+              type="button"
+              className="module-guide-ctrl"
+              aria-label="Siguiente"
+              title="Siguiente"
+              disabled={stepIndex >= totalSteps - 1}
+              onClick={() => setStepIndex((i) => Math.min(totalSteps - 1, i + 1))}
+            >
+              ›
+            </button>
+            <button
+              type="button"
+              className="module-guide-ctrl"
+              aria-label="Repetir guía"
+              title="Repetir guía"
+              onClick={() => {
+                setStepIndex(0)
+                setIsPaused(false)
+              }}
+            >
+              ↻
+            </button>
+            <button
+              type="button"
+              className="module-guide-ctrl module-guide-ctrl--close"
+              aria-label="Cerrar guía"
+              title="Cerrar guía"
+              onClick={onClose}
+            >
+              ✕
+            </button>
           </div>
         </footer>
-      </section>
-    </div>
+      </aside>
+    </>
   )
 }

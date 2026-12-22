@@ -1,22 +1,15 @@
-// SOLID: ISP — CONTRATOS PARA LAS GUÍAS INTERACTIVAS POR MÓDULO (CONCEPTO → USO → EJEMPLO).
-
-export type GuideStepKind = 'concept' | 'howto' | 'example'
+// SOLID: ISP — CONTRATOS DE LA GUÍA INTERACTIVA ESTILO TOUR POR MÓDULO.
 
 export interface ModuleGuideStep {
-  kind: GuideStepKind
-  badge: string
+  id: string
+  phase: 'Concepto' | 'Cómo usarlo' | 'Ejemplo'
   title: string
-  body: string
-  bullets: string[]
-  exampleBox?: {
-    label: string
-    content: string
-  }
+  summary: string
+  targetSelector: string
 }
 
 export interface ModuleGuideDefinition {
   path: string
   moduleName: string
-  tagline: string
   steps: ModuleGuideStep[]
 }
