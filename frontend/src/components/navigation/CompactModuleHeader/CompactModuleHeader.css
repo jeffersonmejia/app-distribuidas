@@ -19,7 +19,7 @@
   align-items: center;
 }
 
-/* Círculos geométricos translúcidos dentro del encabezado */
+/* Círculos geométricos estáticos y sólidos dentro del encabezado */
 .compact-module-header__bubbles {
   position: absolute;
   inset: 0;
@@ -30,47 +30,56 @@
 .compact-module-header__bubble {
   position: absolute;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
   border: none;
   box-shadow: none;
-  animation: ios-header-bubble-float 10s ease-in-out infinite;
 }
 
-.compact-module-header__bubble--lg {
-  width: 7.5rem;
-  height: 7.5rem;
-  top: -2.4rem;
-  right: 2rem;
-  background: color-mix(in srgb, var(--brand) 11%, transparent);
+.compact-module-header__bubble--1 {
+  width: 9rem;
+  height: 9rem;
+  top: -3.2rem;
+  right: -1.5rem;
+  background: color-mix(in srgb, var(--brand) 28%, transparent);
 }
 
-.compact-module-header__bubble--md {
-  width: 4.5rem;
-  height: 4.5rem;
-  bottom: -1.4rem;
-  right: 7.5rem;
-  background: color-mix(in srgb, var(--brand) 8%, transparent);
-  animation-duration: 12s;
-  animation-direction: reverse;
+.compact-module-header__bubble--2 {
+  width: 6.2rem;
+  height: 6.2rem;
+  bottom: -2.4rem;
+  right: 4.5rem;
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
-.compact-module-header__bubble--sm {
-  width: 2.25rem;
-  height: 2.25rem;
-  top: 1.1rem;
-  right: 11rem;
-  background: color-mix(in srgb, var(--brand) 15%, transparent);
-  animation-duration: 8s;
+.compact-module-header__bubble--3 {
+  width: 4rem;
+  height: 4rem;
+  top: 0.7rem;
+  right: 9.2rem;
+  background: color-mix(in srgb, var(--brand-gradient-via) 26%, transparent);
 }
 
-@keyframes ios-header-bubble-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(5px, -5px, 0) scale(1.06);
-  }
+.compact-module-header__bubble--4 {
+  width: 2.6rem;
+  height: 2.6rem;
+  bottom: 0.9rem;
+  right: 12.6rem;
+  background: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+.compact-module-header__bubble--5 {
+  width: 1.75rem;
+  height: 1.75rem;
+  top: 1.4rem;
+  right: 14.8rem;
+  background: color-mix(in srgb, var(--brand-gradient-to) 34%, transparent);
+}
+
+.compact-module-header__bubble--6 {
+  width: 5.2rem;
+  height: 5.2rem;
+  top: -2.6rem;
+  right: 13.5rem;
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 .compact-module-header__inner {
