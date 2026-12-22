@@ -120,9 +120,29 @@ interface LoginPreviewCardProps {
 export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [clicking, setClicking] = useState(false)
+  const [tourRunning, setTourRunning] = useState<boolean>(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.tourRunning === 'true',
+  )
   const stageRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
+    const syncTourFlag = () => {
+      const active = document.documentElement.dataset.tourRunning === 'true'
+      setTourRunning(active)
+      if (active) {
+        setSceneIndex(0)
+        setClicking(false)
+      }
+    }
+    syncTourFlag()
+    const observer = new MutationObserver(syncTourFlag)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tour-running'] })
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (tourRunning) return
     let clickTimer: number | null = null
     const id = window.setInterval(() => {
       setSceneIndex((prev) => (prev + 1) % PREVIEW_SCENES.length)
@@ -133,20 +153,25 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       window.clearInterval(id)
       if (clickTimer !== null) window.clearTimeout(clickTimer)
     }
-  }, [])
+  }, [tourRunning])
 
-  const scene = PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]
+  const scene = tourRunning ? PREVIEW_SCENES[0] : (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0])
 
   useEffect(() => {
     const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
     if (!loginRoot) return
+    if (tourRunning) {
+      delete loginRoot.dataset.loginDark
+      loginRoot.style.removeProperty('--brand')
+      return
+    }
     loginRoot.dataset.loginDark = scene.dark ? 'true' : 'false'
     loginRoot.style.setProperty('--brand', scene.accent)
     return () => {
       delete loginRoot.dataset.loginDark
       loginRoot.style.removeProperty('--brand')
     }
-  }, [scene.dark, scene.accent])
+  }, [tourRunning, scene.dark, scene.accent])
 
   const stageStyle = {
     '--preview-accent': scene.accent,
@@ -319,22 +344,24 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                       </div>
                     </div>
 
-                    {/* Puntero clásico estilo Apple macOS (con tallo fino) */}
-                    <div
-                      className={`mac-cursor${clicking ? ' mac-cursor--click' : ''}`}
-                      style={{ left: scene.cursorX, top: scene.cursorY }}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M6 3v15.5l3.6-3.4 2.4 5.2 2.2-1-2.4-5.2 4.7-.1L6 3Z"
-                          fill="#000000"
-                          stroke="#ffffff"
-                          strokeWidth="1.5"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span className="mac-cursor__pulse" />
-                    </div>
+                    {/* Puntero clásico estilo Apple macOS (oculto si el Tour tomó el control) */}
+                    {!tourRunning ? (
+                      <div
+                        className={`mac-cursor${clicking ? ' mac-cursor--click' : ''}`}
+                        style={{ left: scene.cursorX, top: scene.cursorY }}
+                      >
+                        <svg viewBox="0 0 24 24" fill="none">
+                          <path
+                            d="M6 3v15.5l3.6-3.4 2.4 5.2 2.2-1-2.4-5.2 4.7-.1L6 3Z"
+                            fill="#000000"
+                            stroke="#ffffff"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="mac-cursor__pulse" />
+                      </div>
+                    ) : null}
                   </div>
                 </div>
 

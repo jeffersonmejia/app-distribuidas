@@ -278,6 +278,18 @@ export function DemoTourOverlay() {
     stepTimerDoneRef.current = false
   }
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    if (isRunning) {
+      document.documentElement.dataset.tourRunning = 'true'
+    } else {
+      delete document.documentElement.dataset.tourRunning
+    }
+    return () => {
+      delete document.documentElement.dataset.tourRunning
+    }
+  }, [isRunning])
+
   useEffect(() => () => clearZoom(), [clearZoom])
 
   // Cuenta regresiva exacta de la etapa actual (100% sincronizada con el avance de etapa)
