@@ -1,7 +1,7 @@
 .app-layout {
   min-height: 100vh;
-  background: var(--surface-page);
-  color: var(--text-primary);
+  background: #f5f5f7;
+  color: #1d1d1f;
   display: flex;
   flex-direction: column;
 }
@@ -36,12 +36,24 @@
   min-height: 100vh;
   outline: none;
   overflow-x: clip;
-  background: var(--surface-page);
+  background: transparent;
   padding: var(--space-8);
   padding-left: calc(var(--sidebar-width) + var(--space-8));
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  animation: ios-content-fade 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ios-content-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Mobile responsive (< 1024px): remueve desplazamiento lateral y agrega padding inferior */

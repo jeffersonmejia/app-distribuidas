@@ -134,17 +134,39 @@ describe('LoginPage', () => {
     expect(window.location.pathname).toBe('/login')
   })
 
-  it('"¿Olvidaste tu contraseña?" muestra información de recuperación sin llamar a fetch', async () => {
+  it('"¿Olvidaste tu contraseña?" solicita correo si está vacío y envía recuperación real al backend', async () => {
     const user = userEvent.setup()
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          message:
+            'Si el correo pertenece a una cuenta activa, hemos enviado las instrucciones de recuperación a tu bandeja de entrada.',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
     renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
 
     const forgotBtn = screen.getByRole('button', { name: /olvidaste tu contraseña/i })
     expect(forgotBtn).toBeEnabled()
     await user.click(forgotBtn)
 
-    expect(screen.getByText(/Recuperación simulada/i)).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(/ingresa tu correo electrónico/i)
     expect(fetchSpy).not.toHaveBeenCalled()
+
+    await user.type(screen.getByLabelText(/correo electrónico/i), 'usuario@outlook.com')
+    await user.click(forgotBtn)
+
+    expect(await screen.findByText(/hemos enviado las instrucciones de recuperación/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Recuperación simulada/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Se mostró la información de recuperación/i)).not.toBeInTheDocument()
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/api/v1/identity/password-recovery'),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ email: 'usuario@outlook.com' }),
+      }),
+    )
     fetchSpy.mockRestore()
   })
 

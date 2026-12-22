@@ -190,17 +190,17 @@ describe('DashboardPage', () => {
     cleanupSessionTestState()
   })
 
-  it('muestra por defecto la pestaña Indicadores con encabezado compacto, 4 KPIs y accesos rápidos', async () => {
+  it('muestra por defecto la pestaña Analítica con encabezado compacto y permite cambiar a Indicadores con 4 KPIs y accesos rápidos', async () => {
+    const user = userEvent.setup()
     renderWithProviders(<DashboardPage repositories={createMockRepos()} />, { initialPath: '/' })
 
     const tablist = screen.getByRole('tablist', { name: 'Vistas del panel general' })
     expect(tablist).toBeInTheDocument()
 
-    const indicadoresTab = screen.getByRole('tab', { name: 'Indicadores' })
-    expect(indicadoresTab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Analítica' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Indicadores' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tab', { name: 'Operaciones' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tab', { name: 'Gestión y Finanzas' })).toHaveAttribute('aria-selected', 'false')
-    expect(screen.getByRole('tab', { name: 'Vista completa' })).toHaveAttribute('aria-selected', 'false')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument()
     expect(screen.getByText('Panel Ejecutivo · Resumen General')).toBeInTheDocument()
@@ -209,6 +209,12 @@ describe('DashboardPage', () => {
       expect(screen.getAllByText(/Andina Importaciones S\.A\./i).length).toBeGreaterThan(0)
     })
 
+    expect(screen.getByRole('region', { name: 'Analítica para toma de decisiones' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Diagrama de línea/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Diagrama de barras verticales/i })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Gráfico circular/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
     const kpis = screen.getByRole('region', { name: 'Indicadores clave del negocio' })
     await waitFor(() => {
       expect(within(kpis).getByText(formatMoney(452000))).toBeInTheDocument()
@@ -282,50 +288,33 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('link', { name: 'Ver libro diario' })).toHaveAttribute('href', '/accounting')
   })
 
-  it('cambia a la pestaña Vista completa y renderiza todos los bloques juntos', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<DashboardPage repositories={createMockRepos()} />, { initialPath: '/' })
-
-    await user.click(screen.getByRole('tab', { name: 'Vista completa' }))
-
-    expect(screen.getByRole('tab', { name: 'Vista completa' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('heading', { level: 1, name: 'Panel general' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Indicadores clave del negocio' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Últimas operaciones' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Stock crítico' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Proyectos en curso' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Marketing' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Contabilidad' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Accesos rápidos' })).toBeInTheDocument()
-  })
-
   it('permite navegar entre pestañas con teclado (flechas, Home y End)', async () => {
     const user = userEvent.setup()
     renderWithProviders(<DashboardPage repositories={createMockRepos()} />, { initialPath: '/' })
 
+    const tabAnalitica = screen.getByRole('tab', { name: 'Analítica' })
     const tabIndicadores = screen.getByRole('tab', { name: 'Indicadores' })
     const tabOperaciones = screen.getByRole('tab', { name: 'Operaciones' })
     const tabGestion = screen.getByRole('tab', { name: 'Gestión y Finanzas' })
-    const tabCompleta = screen.getByRole('tab', { name: 'Vista completa' })
 
-    tabIndicadores.focus()
+    tabAnalitica.focus()
+    await user.keyboard('{ArrowRight}')
+    expect(tabIndicadores).toHaveFocus()
+    expect(tabIndicadores).toHaveAttribute('aria-selected', 'true')
+
     await user.keyboard('{ArrowRight}')
     expect(tabOperaciones).toHaveFocus()
     expect(tabOperaciones).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('heading', { name: 'Últimas operaciones' })).toBeInTheDocument()
 
     await user.keyboard('{End}')
-    expect(tabCompleta).toHaveFocus()
-    expect(tabCompleta).toHaveAttribute('aria-selected', 'true')
-
-    await user.keyboard('{ArrowLeft}')
     expect(tabGestion).toHaveFocus()
     expect(tabGestion).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('heading', { name: 'Contabilidad' })).toBeInTheDocument()
 
     await user.keyboard('{Home}')
-    expect(tabIndicadores).toHaveFocus()
-    expect(tabIndicadores).toHaveAttribute('aria-selected', 'true')
+    expect(tabAnalitica).toHaveFocus()
+    expect(tabAnalitica).toHaveAttribute('aria-selected', 'true')
   })
 
   it('muestra estados de carga y vacío por tarjeta', async () => {
@@ -404,7 +393,7 @@ describe('DashboardPage', () => {
       },
     }
 
-    renderWithProviders(<DashboardPage repositories={emptyRepos} />, { initialPath: '/' })
+    renderWithProviders(<DashboardPage repositories={emptyRepos} initialTab="indicadores" />, { initialPath: '/' })
 
     expect(screen.getAllByText('...')).toHaveLength(4)
 
@@ -463,7 +452,7 @@ describe('DashboardPage', () => {
     }
 
     renderWithProviders(<DashboardPage repositories={repos} />, { initialPath: '/' })
-
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
     await waitFor(() => {
       expect(screen.getAllByText('No disponible')).toHaveLength(2)
       expect(screen.getAllByText('Servicio de ventas en backend no disponible todavía.')).toHaveLength(2)

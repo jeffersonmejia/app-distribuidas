@@ -10,12 +10,14 @@ export class SessionApiRepository implements SessionRepository {
   private currentTenant: Tenant | null = null
 
   async getCurrentUser(): Promise<SessionUser | null> {
-    if (this.currentUser) {
-      return this.currentUser
-    }
     const session = getAuthSession()
     if (!session.accessToken) {
+      this.currentUser = null
+      this.currentTenant = null
       return null
+    }
+    if (this.currentUser && this.currentUser.id === session.actorId) {
+      return this.currentUser
     }
     try {
       const profile = await fetchIdentityProfile(session.accessToken)

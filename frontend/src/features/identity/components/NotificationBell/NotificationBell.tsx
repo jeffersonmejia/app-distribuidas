@@ -88,6 +88,11 @@ export function NotificationBell({ notifications = [] }: NotificationBellProps) 
           />
         </svg>
         {hasUnread ? <span className="notification-bell__dot" aria-hidden="true" /> : null}
+        {!isOpen ? (
+          <span className="app-sidebar__tooltip" aria-hidden="true">
+            Notificaciones
+          </span>
+        ) : null}
       </button>
 
       {isOpen ? (

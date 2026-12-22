@@ -155,6 +155,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
     tenantId: tenant?.id ?? '',
     tenantName: tenant?.name ?? 'Sin organización asignada',
     tenant: tenant ?? undefined,
+    permissions,
   }
 
   return { user, tenant, permissions }
