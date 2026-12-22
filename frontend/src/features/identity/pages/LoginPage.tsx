@@ -5,7 +5,7 @@ import { Alert } from '../../../components/feedback'
 import { useSession } from '../hooks'
 import { useRouter } from '../../../app/router'
 import { LoginPreviewCard } from '../components/LoginPreviewCard'
-import { isOidcConfigured, SessionApiError, type AuthProvider } from '../services'
+import { SessionApiError, type AuthProvider } from '../services'
 import './LoginPage.css'
 
 const REMEMBER_PREF_KEY = 'app_remember_me_pref'
@@ -75,7 +75,6 @@ function LoginPage() {
   const { navigate } = useRouter()
 
   const isBusy = submittingTarget !== null
-  const isFederatedOnly = isOidcConfigured()
 
   useEffect(() => {
     const resetSubmitting = () => setSubmittingTarget(null)
@@ -127,7 +126,7 @@ function LoginPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (isBusy || isFederatedOnly) return
+    if (isBusy) return
     setErrorMessage(null)
     setRecoveryNotice(null)
     setSubmittingTarget('credentials')
@@ -286,16 +285,11 @@ function LoginPage() {
               type="submit"
               variant="primary"
               style={{ width: '100%' }}
-              disabled={isBusy || isFederatedOnly}
+              disabled={isBusy}
               isLoading={submittingTarget === 'credentials'}
             >
               {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
-            {isFederatedOnly ? (
-              <p className="login-federated-note">
-                Ingresa o regístrate, solo se permite acceso con Google o Microsoft
-              </p>
-            ) : null}
 
             {/* Separador */}
             <div className="login-divider" aria-hidden="true">
