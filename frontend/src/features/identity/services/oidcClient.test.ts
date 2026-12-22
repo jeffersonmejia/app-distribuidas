@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthSession, getAuthSession } from '../../../lib/sessionStore'
-import { completeOidcCallback, deriveCodeChallenge, fetchIdentityProfile } from './oidcClient'
+import { completeOidcCallback, deriveCodeChallenge, fetchIdentityProfile, startOidcLogin, startOidcLogout } from './oidcClient'
 import { SessionApiRepository } from './sessionApi'
 
 function fakeJwt(payload: Record<string, unknown>): string {
@@ -130,5 +130,48 @@ describe('OIDC PKCE client and SessionApiRepository', () => {
       'Validación de estado OIDC fallida.',
     )
     expect(sessionStorage.getItem('erp_oidc_pkce_pending')).toBeNull()
+  })
+
+  it('sends prompt=login on standard login and prompt=select_account with federated IdP hint', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'http://localhost:8090/realms/erp-local')
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'erp-frontend')
+
+    const assignMock = vi.fn()
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...window.location, origin: 'http://localhost:5173', assign: assignMock },
+    })
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async () =>
+        new Response(
+          JSON.stringify({
+            authorization_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/auth',
+            token_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/token',
+            end_session_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/logout',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    )
+
+    await startOidcLogin()
+    const standardUrl = new URL(assignMock.mock.calls[0][0] as string)
+    expect(standardUrl.searchParams.get('prompt')).toBe('login')
+    expect(standardUrl.searchParams.get('kc_idp_hint')).toBeNull()
+
+    await startOidcLogin('microsoft')
+    const federatedUrl = new URL(assignMock.mock.calls[1][0] as string)
+    expect(federatedUrl.searchParams.get('prompt')).toBe('select_account')
+    expect(federatedUrl.searchParams.get('kc_idp_hint')).toBe('microsoft')
+
+    const loggedOut = await startOidcLogout('id-token-xyz')
+    expect(loggedOut).toBe(true)
+    const logoutUrl = new URL(assignMock.mock.calls[2][0] as string)
+    expect(logoutUrl.pathname).toContain('/protocol/openid-connect/logout')
+    expect(logoutUrl.searchParams.get('client_id')).toBe('erp-frontend')
+    expect(logoutUrl.searchParams.get('id_token_hint')).toBe('id-token-xyz')
+    expect(logoutUrl.searchParams.get('post_logout_redirect_uri')).toBe('http://localhost:5173/login')
   })
 })

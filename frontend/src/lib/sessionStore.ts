@@ -2,6 +2,7 @@
 
 export interface AuthSessionState {
   accessToken: string | null
+  idToken?: string | null
   tenantId: string | null
   actorId: string | null
   permissions: string[]
@@ -14,15 +15,16 @@ type UnauthorizedListener = () => void
 function readPersistedSession(): AuthSessionState {
   try {
     if (typeof window === 'undefined' || !window.sessionStorage) {
-      return { accessToken: null, tenantId: null, actorId: null, permissions: [] }
+      return { accessToken: null, idToken: null, tenantId: null, actorId: null, permissions: [] }
     }
     const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY)
     if (!raw) {
-      return { accessToken: null, tenantId: null, actorId: null, permissions: [] }
+      return { accessToken: null, idToken: null, tenantId: null, actorId: null, permissions: [] }
     }
     const parsed = JSON.parse(raw) as Partial<AuthSessionState>
     return {
       accessToken: typeof parsed.accessToken === 'string' && parsed.accessToken.trim() !== '' ? parsed.accessToken : null,
+      idToken: typeof parsed.idToken === 'string' && parsed.idToken.trim() !== '' ? parsed.idToken : null,
       tenantId: typeof parsed.tenantId === 'string' && parsed.tenantId.trim() !== '' ? parsed.tenantId : null,
       actorId: typeof parsed.actorId === 'string' && parsed.actorId.trim() !== '' ? parsed.actorId : null,
       permissions: Array.isArray(parsed.permissions)
@@ -30,7 +32,7 @@ function readPersistedSession(): AuthSessionState {
         : [],
     }
   } catch {
-    return { accessToken: null, tenantId: null, actorId: null, permissions: [] }
+    return { accessToken: null, idToken: null, tenantId: null, actorId: null, permissions: [] }
   }
 }
 
@@ -74,6 +76,7 @@ export function getAuthSession(): AuthSessionState {
   const dev = readDevFallback()
   return {
     accessToken: dev.accessToken,
+    idToken: state.idToken ?? null,
     tenantId: state.tenantId ?? dev.tenantId,
     actorId: state.actorId,
     permissions: [...state.permissions],
@@ -83,6 +86,7 @@ export function getAuthSession(): AuthSessionState {
 export function setAuthSession(next: Partial<AuthSessionState>): void {
   state = {
     accessToken: next.accessToken !== undefined ? next.accessToken : state.accessToken,
+    idToken: next.idToken !== undefined ? next.idToken : (state.idToken ?? null),
     tenantId: next.tenantId !== undefined ? next.tenantId : state.tenantId,
     actorId: next.actorId !== undefined ? next.actorId : state.actorId,
     permissions: next.permissions !== undefined ? [...next.permissions] : state.permissions,
@@ -93,6 +97,7 @@ export function setAuthSession(next: Partial<AuthSessionState>): void {
 export function clearAuthSession(): void {
   state = {
     accessToken: null,
+    idToken: null,
     tenantId: null,
     actorId: null,
     permissions: [],
