@@ -352,6 +352,17 @@
   backdrop-filter: blur(12px);
 }
 
+.login-federated-note {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+}
+
 .login-divider {
   display: flex;
   align-items: center;

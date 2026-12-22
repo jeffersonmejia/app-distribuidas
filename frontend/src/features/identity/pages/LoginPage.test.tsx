@@ -250,7 +250,7 @@ describe('LoginPage', () => {
 
       const submitBtn = screen.getByRole('button', { name: /iniciar sesi\u00f3n/i })
       expect(submitBtn).toBeDisabled()
-      expect(screen.getByText(/solo está habilitada la autenticación federada/i)).toBeInTheDocument()
+      expect(screen.getByText(/ingresa o regístrate, solo se permite acceso con google o microsoft/i)).toBeInTheDocument()
 
       const googleBtn = screen.getByRole('button', { name: /google/i })
       await user.click(googleBtn)

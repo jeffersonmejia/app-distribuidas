@@ -292,8 +292,8 @@ function LoginPage() {
               {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
             {isFederatedOnly ? (
-              <p className="login-recovery-info">
-                Por el momento solo está habilitada la autenticación federada con Google o Microsoft.
+              <p className="login-federated-note">
+                Ingresa o regístrate, solo se permite acceso con Google o Microsoft
               </p>
             ) : null}
 
