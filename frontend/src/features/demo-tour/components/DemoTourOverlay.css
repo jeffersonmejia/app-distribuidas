@@ -470,3 +470,77 @@
   background: rgba(255, 59, 48, 0.14);
   color: #d70015;
 }
+
+
+.demo-tour-popover__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.demo-tour-popover__step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.72rem;
+  background: rgba(0, 122, 255, 0.12);
+  color: #007aff;
+  flex-shrink: 0;
+}
+
+.demo-tour-popover__step-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.demo-tour-tech__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+
+.demo-tour-tech__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.06);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.demo-tour-tech__chip-icon {
+  display: inline-flex;
+  width: 0.88rem;
+  height: 0.88rem;
+  flex-shrink: 0;
+}
+
+.demo-tour-tech__chip-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.demo-tour-tech__chip-ver {
+  opacity: 0.72;
+  font-weight: 500;
+}
+
+.demo-tour-tech__chip--react { background: rgba(14, 165, 233, 0.12); color: #0369a1; border-color: rgba(14, 165, 233, 0.24); }
+.demo-tour-tech__chip--keycloak,
+.demo-tour-tech__chip--shield { background: rgba(99, 102, 241, 0.12); color: #4338ca; border-color: rgba(99, 102, 241, 0.24); }
+.demo-tour-tech__chip--spring { background: rgba(34, 197, 94, 0.12); color: #15803d; border-color: rgba(34, 197, 94, 0.24); }
+.demo-tour-tech__chip--postgres { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; border-color: rgba(37, 99, 235, 0.24); }
+.demo-tour-tech__chip--azure,
+.demo-tour-tech__chip--docker { background: rgba(0, 120, 212, 0.12); color: #005a9e; border-color: rgba(0, 120, 212, 0.24); }
+.demo-tour-tech__chip--java { background: rgba(234, 88, 12, 0.12); color: #c2410c; border-color: rgba(234, 88, 12, 0.24); }
+.demo-tour-tech__chip--ts { background: rgba(49, 120, 198, 0.12); color: #1e40af; border-color: rgba(49, 120, 198, 0.24); }
+.demo-tour-tech__chip--vite { background: rgba(139, 92, 246, 0.12); color: #6d28d9; border-color: rgba(139, 92, 246, 0.24); }
+.demo-tour-tech__chip--paypal { background: rgba(0, 48, 135, 0.12); color: #003087; border-color: rgba(0, 48, 135, 0.22); }
+.demo-tour-tech__chip--chart { background: rgba(20, 184, 166, 0.12); color: #0f766e; border-color: rgba(20, 184, 166, 0.24); }

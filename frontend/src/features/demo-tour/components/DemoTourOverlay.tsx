@@ -11,6 +11,7 @@ import {
   saveTourTogglePreference,
 } from '../services/tourAuth'
 import { isTourCrudAction, runTourCrudAction } from '../services/tourCrudRunner'
+import { TechMiniIcon, TourStepIcon } from './TourIcons'
 import type { TourDurationMinutes, TourRoleFilter, TourStep } from '../types/tour'
 import './DemoTourOverlay.css'
 
@@ -460,7 +461,6 @@ export function DemoTourOverlay() {
     ? clampPopoverToViewport(manualPos.top, manualPos.left, POPOVER_WIDTH, POPOVER_HEIGHT)
     : autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
-  const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
 
   const handlePopoverPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0) return
@@ -609,7 +609,12 @@ export function DemoTourOverlay() {
             title="Arrastra para mover este panel"
           >
             <div className="demo-tour-popover__grabber" aria-hidden="true" />
-            <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
+            <div className="demo-tour-popover__title-row">
+              <span className="demo-tour-popover__step-icon" aria-hidden="true">
+                <TourStepIcon name={currentStep.icon} />
+              </span>
+              <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
+            </div>
             {crudStatus ? (
               <p className="demo-tour-popover__crud-status" role="status" aria-live="polite">
                 <span className="demo-tour-popover__crud-dot" aria-hidden="true" />
@@ -622,7 +627,20 @@ export function DemoTourOverlay() {
 
           {showTechnical ? (
             <div className="demo-tour-tech">
-              <p className="demo-tour-tech__meta">{techMetaText}</p>
+              <div className="demo-tour-tech__chips" aria-label="Tecnologías de esta etapa">
+                {currentStep.techStack.map((tech) => (
+                  <span
+                    key={`${tech.name}-${tech.version}`}
+                    className={`demo-tour-tech__chip demo-tour-tech__chip--${tech.icon}`}
+                  >
+                    <span className="demo-tour-tech__chip-icon" aria-hidden="true">
+                      <TechMiniIcon icon={tech.icon} />
+                    </span>
+                    <span className="demo-tour-tech__chip-name">{tech.name}</span>
+                    <span className="demo-tour-tech__chip-ver">{tech.version}</span>
+                  </span>
+                ))}
+              </div>
               <p className="demo-tour-tech__justification">{currentStep.techJustification}</p>
             </div>
           ) : null}
