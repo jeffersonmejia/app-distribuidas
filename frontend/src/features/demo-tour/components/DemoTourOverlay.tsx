@@ -127,7 +127,10 @@ export function DemoTourOverlay() {
   const [stepIndex, setStepIndex] = useState<number>(0)
   const [selectedRole, setSelectedRole] = useState<TourRoleFilter>('todos')
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
-  const [stepRemainingSec, setStepRemainingSec] = useState<number>(0)
+  const [stepCountdown, setStepCountdown] = useState<{ key: string; remaining: number }>({
+    key: '0:0',
+    remaining: 0,
+  })
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
   const [restartNonce, setRestartNonce] = useState<number>(0)
   const [crudStatus, setCrudStatus] = useState<string | null>(null)
@@ -167,15 +170,17 @@ export function DemoTourOverlay() {
   const totalDurationSeconds = durationMinutes * 60
   const stepDurationMs = useMemo(() => {
     const share = currentStep.weight / totalWeight
-    return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
+    return Math.max(8000, Math.round(totalDurationSeconds * share * 1000))
   }, [currentStep.weight, totalDurationSeconds, totalWeight])
 
-  const stepTotalSeconds = Math.max(5, Math.round(stepDurationMs / 1000))
+  const stepTotalSeconds = Math.max(8, Math.round(stepDurationMs / 1000))
+  const currentStepKey = `${stepIndex}:${restartNonce}:${selectedRole}:${durationMinutes}`
+  const stepRemainingSec =
+    stepCountdown.key === currentStepKey ? stepCountdown.remaining : stepTotalSeconds
 
   useEffect(() => {
     stepDurationMsRef.current = stepDurationMs
-    setStepRemainingSec(stepTotalSeconds)
-  }, [stepDurationMs, stepIndex, restartNonce, stepTotalSeconds])
+  }, [stepDurationMs])
 
   const tryAdvanceStep = useCallback((expectedToken: number) => {
     if (runTokenRef.current !== expectedToken) return
@@ -189,23 +194,60 @@ export function DemoTourOverlay() {
     })
   }, [activeSteps.length])
 
+  const zoomSettleTimerRef = useRef<number | null>(null)
+
   const clearZoom = useCallback(() => {
+    if (zoomSettleTimerRef.current !== null) {
+      window.clearTimeout(zoomSettleTimerRef.current)
+      zoomSettleTimerRef.current = null
+    }
     if (zoomedElRef.current) {
       zoomedElRef.current.classList.remove('demo-tour-zoomed')
       zoomedElRef.current = null
     }
   }, [])
 
-  const applyZoomTo = useCallback((el: HTMLElement | null) => {
-    clearZoom()
-    if (!el) return
-    const tag = el.tagName.toLowerCase()
-    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('module-tabs__list')) {
-      return
-    }
-    el.classList.add('demo-tour-zoomed')
-    zoomedElRef.current = el
-  }, [clearZoom])
+  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA, APLICA ZOOM-IN Y AJUSTA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL.
+  const highlightAndZoom = useCallback(
+    (el: HTMLElement | null) => {
+      clearZoom()
+      if (!el) {
+        setSpotlight(null)
+        return
+      }
+
+      const rawRect = el.getBoundingClientRect()
+      if (rawRect.height > 0 && (rawRect.top < 72 || rawRect.bottom > window.innerHeight - 24)) {
+        el.scrollIntoView?.({ behavior: 'auto', block: 'center', inline: 'nearest' })
+      }
+
+      const tag = el.tagName.toLowerCase()
+      const canZoom =
+        tag !== 'main' &&
+        tag !== 'body' &&
+        tag !== 'html' &&
+        tag !== 'header' &&
+        tag !== 'aside' &&
+        !el.classList.contains('module-tabs__list') &&
+        rawRect.width < window.innerWidth * 0.92 &&
+        rawRect.height < window.innerHeight * 0.85
+
+      if (canZoom) {
+        el.classList.add('demo-tour-zoomed')
+        zoomedElRef.current = el
+      }
+
+      const syncRect = () => {
+        if (!el.isConnected) return
+        setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
+      }
+
+      syncRect()
+      window.requestAnimationFrame(syncRect)
+      zoomSettleTimerRef.current = window.setTimeout(syncRect, 430)
+    },
+    [clearZoom],
+  )
 
   const measureTargets = useCallback(() => {
     if (!isRunning) {
@@ -216,9 +258,8 @@ export function DemoTourOverlay() {
     const focusEl =
       findElementBySelectors(currentStep.innerSelector) ??
       findElementBySelectors(currentStep.targetSelector)
-    setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
-    applyZoomTo(focusEl)
-  }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
+    highlightAndZoom(focusEl)
+  }, [clearZoom, currentStep.innerSelector, currentStep.targetSelector, highlightAndZoom, isRunning])
 
   const restartFromCleanLogout = useCallback(() => {
     runTokenRef.current += 1
@@ -300,21 +341,26 @@ export function DemoTourOverlay() {
 
   useEffect(() => () => clearZoom(), [clearZoom])
 
-  // Cuenta regresiva exacta de la etapa actual (100% sincronizada con el avance de etapa)
+  // Cuenta regresiva exacta de la etapa actual (vinculada por clave de etapa para evitar saltos dobles)
   useEffect(() => {
     if (!isRunning || isPaused) return
     stepTimerDoneRef.current = false
     const timer = window.setInterval(() => {
-      setStepRemainingSec((prev) => (prev <= 1 ? 0 : prev - 1))
+      setStepCountdown((prev) => {
+        const base = prev.key === currentStepKey ? prev.remaining : stepTotalSeconds
+        const next = base <= 1 ? 0 : base - 1
+        return { key: currentStepKey, remaining: next }
+      })
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce])
+  }, [isRunning, isPaused, currentStepKey, stepTotalSeconds])
 
   useEffect(() => {
-    if (!isRunning || isPaused || stepRemainingSec > 0) return
+    if (!isRunning || isPaused) return
+    if (stepCountdown.key !== currentStepKey || stepCountdown.remaining > 0) return
     stepTimerDoneRef.current = true
     tryAdvanceStep(runTokenRef.current)
-  }, [isRunning, isPaused, stepRemainingSec, tryAdvanceStep])
+  }, [isRunning, isPaused, stepCountdown.key, stepCountdown.remaining, currentStepKey, tryAdvanceStep])
 
   // Recalcular spotlight en resize/scroll/ruta
   useEffect(() => {
@@ -340,15 +386,15 @@ export function DemoTourOverlay() {
 
     const focusElement = async (el: HTMLElement | null) => {
       if (!el || !isActive()) return
-      setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
-      await sleep(340)
+      highlightAndZoom(el)
+      await sleep(360)
     }
 
     const syncBoxes = () => {
       const focusEl =
         findElementBySelectors(step.innerSelector) ??
         findElementBySelectors(step.targetSelector)
-      setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
+      highlightAndZoom(focusEl)
     }
 
     async function executeStep() {
@@ -459,14 +505,19 @@ export function DemoTourOverlay() {
         }
       } finally {
         if (isActive()) {
-          stepActionDoneRef.current = true
-          tryAdvanceStep(token)
+          if (stepTimerDoneRef.current) {
+            await sleep(2200)
+          }
+          if (isActive()) {
+            stepActionDoneRef.current = true
+            tryAdvanceStep(token)
+          }
         }
       }
     }
 
     void executeStep()
-  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep])
+  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep, highlightAndZoom])
 
   // El avance temporal de etapa ahora lo controla exactamente el contador circular de la etapa.
 
