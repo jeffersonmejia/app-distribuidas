@@ -7,6 +7,7 @@ import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
+import { readCurrentScreen, stopSpeaking } from '../../../features/identity/services/talkbackService'
 import { searchGlobalEntries } from './globalSearchIndex'
 import {
   applyAccessibility,
@@ -47,6 +48,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [a11yOpen, setA11yOpen] = useState(false)
+  const [a11yTab, setA11yTab] = useState<'vision' | 'voice'>('vision')
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; right: number }>({ top: 68, right: 16 })
@@ -156,7 +158,8 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
     a11yState.colorVision !== 'none' ||
     a11yState.underlineLinks ||
     a11yState.reduceMotion ||
-    a11yState.largeText
+    a11yState.largeText ||
+    a11yState.talkback
 
   useEffect(() => {
     function handleOnline() {
@@ -413,59 +416,135 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
                 role="menu"
                 aria-label="Opciones de accesibilidad"
               >
-                <div className="ios-a11y-popover__title">Accesibilidad</div>
-                <div className="ios-a11y-popover__section">
-                  <span className="ios-a11y-popover__label">Visión del color</span>
-                  {COLOR_VISION_OPTIONS.map((option) => {
-                    const checked = a11yState.colorVision === option.id
-                    return (
+                <div className="ios-a11y-popover__header">
+                  <span className="ios-a11y-popover__title">Accesibilidad</span>
+                  <div className="ios-a11y-segments" role="tablist" aria-label="Categorías de accesibilidad">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={a11yTab === 'vision'}
+                      className={`ios-a11y-segment${a11yTab === 'vision' ? ' ios-a11y-segment--active' : ''}`}
+                      onClick={() => setA11yTab('vision')}
+                    >
+                      Visión
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={a11yTab === 'voice'}
+                      className={`ios-a11y-segment${a11yTab === 'voice' ? ' ios-a11y-segment--active' : ''}`}
+                      onClick={() => setA11yTab('voice')}
+                    >
+                      Voz
+                    </button>
+                  </div>
+                </div>
+
+                {a11yTab === 'vision' ? (
+                  <>
+                    <div className="ios-a11y-popover__section">
+                      <span className="ios-a11y-popover__label">Daltonismo y contraste</span>
+                      {COLOR_VISION_OPTIONS.map((option) => {
+                        const checked = a11yState.colorVision === option.id
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={checked}
+                            className={`ios-a11y-option${checked ? ' ios-a11y-option--active' : ''}`}
+                            onClick={() => applyAccessibility({ colorVision: option.id })}
+                          >
+                            <span className="ios-a11y-option__name">{option.label}</span>
+                            <span className="ios-a11y-option__desc">{option.description}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div className="ios-a11y-popover__section">
+                      <span className="ios-a11y-popover__label">Lectura y movimiento</span>
                       <button
-                        key={option.id}
                         type="button"
-                        role="menuitemradio"
-                        aria-checked={checked}
-                        className={`ios-a11y-option${checked ? ' ios-a11y-option--active' : ''}`}
-                        onClick={() => applyAccessibility({ colorVision: option.id })}
+                        role="menuitemcheckbox"
+                        aria-checked={a11yState.underlineLinks}
+                        className={`ios-a11y-toggle${a11yState.underlineLinks ? ' ios-a11y-toggle--on' : ''}`}
+                        onClick={() => applyAccessibility({ underlineLinks: !a11yState.underlineLinks })}
                       >
-                        <span className="ios-a11y-option__name">{option.label}</span>
-                        <span className="ios-a11y-option__desc">{option.description}</span>
+                        <span>Subrayar enlaces</span>
+                        <span className="ios-a11y-pill" aria-hidden="true" />
                       </button>
-                    )
-                  })}
-                </div>
-                <div className="ios-a11y-popover__section">
-                  <span className="ios-a11y-popover__label">Lectura y movimiento</span>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={a11yState.underlineLinks}
-                    className={`ios-a11y-toggle${a11yState.underlineLinks ? ' ios-a11y-toggle--on' : ''}`}
-                    onClick={() => applyAccessibility({ underlineLinks: !a11yState.underlineLinks })}
-                  >
-                    <span>Subrayar enlaces</span>
-                    <span className="ios-a11y-pill" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={a11yState.largeText}
-                    className={`ios-a11y-toggle${a11yState.largeText ? ' ios-a11y-toggle--on' : ''}`}
-                    onClick={() => applyAccessibility({ largeText: !a11yState.largeText })}
-                  >
-                    <span>Texto más grande</span>
-                    <span className="ios-a11y-pill" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={a11yState.reduceMotion}
-                    className={`ios-a11y-toggle${a11yState.reduceMotion ? ' ios-a11y-toggle--on' : ''}`}
-                    onClick={() => applyAccessibility({ reduceMotion: !a11yState.reduceMotion })}
-                  >
-                    <span>Reducir animaciones</span>
-                    <span className="ios-a11y-pill" aria-hidden="true" />
-                  </button>
-                </div>
+                      <button
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={a11yState.largeText}
+                        className={`ios-a11y-toggle${a11yState.largeText ? ' ios-a11y-toggle--on' : ''}`}
+                        onClick={() => applyAccessibility({ largeText: !a11yState.largeText })}
+                      >
+                        <span>Texto más grande</span>
+                        <span className="ios-a11y-pill" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={a11yState.reduceMotion}
+                        className={`ios-a11y-toggle${a11yState.reduceMotion ? ' ios-a11y-toggle--on' : ''}`}
+                        onClick={() => applyAccessibility({ reduceMotion: !a11yState.reduceMotion })}
+                      >
+                        <span>Reducir animaciones</span>
+                        <span className="ios-a11y-pill" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="ios-a11y-popover__section">
+                    <span className="ios-a11y-popover__label">Lector por voz (TalkBack)</span>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={a11yState.talkback}
+                      className={`ios-a11y-toggle${a11yState.talkback ? ' ios-a11y-toggle--on' : ''}`}
+                      onClick={() => applyAccessibility({ talkback: !a11yState.talkback })}
+                    >
+                      <span>Activar voz al tocar o enfocar</span>
+                      <span className="ios-a11y-pill" aria-hidden="true" />
+                    </button>
+
+                    <span className="ios-a11y-popover__label">Velocidad de voz</span>
+                    <div className="ios-a11y-rates" role="group" aria-label="Velocidad de voz">
+                      {[
+                        { label: 'Lenta', value: 0.85 },
+                        { label: 'Normal', value: 1 },
+                        { label: 'Rápida', value: 1.25 },
+                      ].map((speed) => (
+                        <button
+                          key={speed.label}
+                          type="button"
+                          className={`ios-a11y-rate-btn${a11yState.speechRate === speed.value ? ' ios-a11y-rate-btn--active' : ''}`}
+                          onClick={() => applyAccessibility({ speechRate: speed.value })}
+                        >
+                          {speed.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="ios-a11y-voice-actions">
+                      <button
+                        type="button"
+                        className="ios-a11y-voice-btn ios-a11y-voice-btn--primary"
+                        onClick={readCurrentScreen}
+                      >
+                        Leer pantalla
+                      </button>
+                      <button
+                        type="button"
+                        className="ios-a11y-voice-btn"
+                        onClick={stopSpeaking}
+                      >
+                        Detener
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>,
               document.body,
             )

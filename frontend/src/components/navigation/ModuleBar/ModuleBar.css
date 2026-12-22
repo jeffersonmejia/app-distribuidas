@@ -787,3 +787,86 @@
     right: 1rem;
   }
 }
+
+
+/* Pestañas Visión / Voz (TalkBack) en el popover de accesibilidad */
+.ios-a11y-popover__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ios-a11y-segments {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.25rem;
+  padding: 0.22rem;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-subtle);
+}
+
+.ios-a11y-segment {
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ios-a11y-segment--active {
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.ios-a11y-rates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.ios-a11y-rate-btn {
+  padding: 0.38rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios-a11y-rate-btn--active {
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: var(--text-brand);
+}
+
+.ios-a11y-voice-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.ios-a11y-voice-btn {
+  padding: 0.48rem 0.75rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios-a11y-voice-btn--primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}

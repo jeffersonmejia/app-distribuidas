@@ -2,6 +2,7 @@
 
 import { apiFetch } from '../../../lib/http'
 import { getAuthSession } from '../../../lib/sessionStore'
+import { configureTalkback } from './talkbackService'
 
 export type AppTheme = 'light' | 'dark'
 export type AppAccent =
@@ -28,6 +29,8 @@ export interface AccessibilityState {
   underlineLinks: boolean
   reduceMotion: boolean
   largeText: boolean
+  talkback: boolean
+  speechRate: number
 }
 
 export interface AccentOption {
@@ -91,6 +94,8 @@ function readCachedA11y(): AccessibilityState {
     underlineLinks: false,
     reduceMotion: false,
     largeText: false,
+    talkback: false,
+    speechRate: 1,
   }
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -105,6 +110,8 @@ function readCachedA11y(): AccessibilityState {
         underlineLinks: Boolean(parsed.underlineLinks),
         reduceMotion: Boolean(parsed.reduceMotion),
         largeText: Boolean(parsed.largeText),
+        talkback: Boolean(parsed.talkback),
+        speechRate: typeof parsed.speechRate === 'number' ? parsed.speechRate : 1,
       }
     }
   } catch {
@@ -173,6 +180,7 @@ export function applyAccessibility(next: Partial<AccessibilityState>): Accessibi
     if (currentA11y.largeText) ds.a11yText = 'large'
     else delete ds.a11yText
   }
+  configureTalkback(currentA11y.talkback, currentA11y.speechRate)
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(currentA11y))

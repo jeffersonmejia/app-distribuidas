@@ -81,5 +81,11 @@ describe('ModuleBar', () => {
 
     fireEvent.click(screen.getByRole('menuitemcheckbox', { name: /Subrayar enlaces/i }))
     expect(document.documentElement.dataset.a11yUnderline).toBe('true')
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Voz' }))
+    const talkbackToggle = screen.getByRole('menuitemcheckbox', { name: /Activar voz al tocar o enfocar/i })
+    fireEvent.click(talkbackToggle)
+    expect(talkbackToggle).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('button', { name: 'Leer pantalla' })).toBeInTheDocument()
   })
 })
