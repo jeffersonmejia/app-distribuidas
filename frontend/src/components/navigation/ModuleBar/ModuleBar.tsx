@@ -7,6 +7,7 @@ import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
+import { searchGlobalEntries } from './globalSearchIndex'
 import {
   applyAccessibility,
   COLOR_VISION_OPTIONS,
@@ -46,6 +47,8 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [a11yOpen, setA11yOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; right: number }>({ top: 68, right: 16 })
   const [bubblingId, setBubblingId] = useState<string | null>(null)
   const [ripple, setRipple] = useState<{ x: number; y: number; color: string; key: number } | null>(null)
@@ -53,6 +56,9 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const a11yTriggerRef = useRef<HTMLButtonElement | null>(null)
   const paletteMenuRef = useRef<HTMLDivElement | null>(null)
   const a11yMenuRef = useRef<HTMLDivElement | null>(null)
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const searchPanelRef = useRef<HTMLDivElement | null>(null)
+  const headerRef = useRef<HTMLElement | null>(null)
   const currentPath = router?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
 
   useEffect(() => subscribeTheme(setThemeState), [])
@@ -173,11 +179,117 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const resolvedRuc = organizationRuc !== undefined ? organizationRuc : (settings?.ruc ?? null)
   const statusLabel = isOnline ? 'Online' : 'Sin conexión'
 
-  return (
-    <header className="module-bar" aria-label="Barra del módulo">
-      <div className="module-bar__tabs">{tabs}</div>
+  useEffect(() => {
+    if (!searchOpen) return
+    searchInputRef.current?.focus()
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSearchOpen(false)
+        setSearchQuery('')
+      }
+    }
+    const handleOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (!headerRef.current?.contains(target) && !searchPanelRef.current?.contains(target)) {
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener('keydown', handleEsc)
+    document.addEventListener('mousedown', handleOutside)
+    return () => {
+      document.removeEventListener('keydown', handleEsc)
+      document.removeEventListener('mousedown', handleOutside)
+    }
+  }, [searchOpen])
 
-      <div className="module-bar__meta">
+  const searchResults = searchOpen ? searchGlobalEntries(searchQuery) : []
+
+  const handleSelectSearchResult = (path: string) => {
+    setSearchOpen(false)
+    setSearchQuery('')
+    if (router?.navigate) {
+      router.navigate(path)
+    } else if (typeof window !== 'undefined') {
+      window.location.assign(path)
+    }
+  }
+
+  return (
+    <header ref={headerRef} className={`module-bar${searchOpen ? ' module-bar--searching' : ''}`} aria-label="Barra del módulo">
+      {searchOpen ? (
+        <div className="module-bar__ig-search" role="search" aria-label="Búsqueda global">
+          <svg className="module-bar__ig-search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M11 19a8 8 0 1 1 5.29-14l.01.01A8 8 0 0 1 11 19Zm10 2-4.35-4.35"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+          </svg>
+          <input
+            ref={searchInputRef}
+            type="search"
+            className="module-bar__ig-search-input"
+            placeholder="Buscar módulos, submódulos o configuraciones..."
+            aria-label="Buscar módulos, submódulos o configuraciones"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchResults[0]) {
+                handleSelectSearchResult(searchResults[0].path)
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="module-bar__ig-cancel"
+            onClick={() => {
+              setSearchOpen(false)
+              setSearchQuery('')
+            }}
+          >
+            Cancelar
+          </button>
+          {typeof document !== 'undefined'
+            ? createPortal(
+                <div
+                  ref={searchPanelRef}
+                  className="module-bar__ig-results"
+                  role="listbox"
+                  aria-label="Resultados de búsqueda"
+                >
+                  {searchResults.length > 0 ? (
+                    searchResults.map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        className="module-bar__ig-result-item"
+                        onClick={() => handleSelectSearchResult(entry.path)}
+                      >
+                        <div className="module-bar__ig-result-head">
+                          <span className="module-bar__ig-result-title">{entry.title}</span>
+                          <span className="module-bar__ig-result-badge">{entry.category}</span>
+                        </div>
+                        <span className="module-bar__ig-result-desc">{entry.description}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="module-bar__ig-empty">
+                      No encontramos coincidencias para “{searchQuery}”.
+                    </div>
+                  )}
+                </div>,
+                document.body,
+              )
+            : null}
+        </div>
+      ) : (
+        <>
+          <div className="module-bar__tabs">{tabs}</div>
+
+          <div className="module-bar__meta">
         <button
           type="button"
           className="module-bar__guide-btn"
@@ -375,9 +487,12 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <button
             type="button"
             className="module-bar__search-btn"
-            disabled
-            aria-disabled="true"
-            title="Próximamente"
+            onClick={() => {
+              setPaletteOpen(false)
+              setA11yOpen(false)
+              setSearchOpen(true)
+            }}
+            title="Buscar módulos, submódulos o configuraciones"
             aria-label="Buscar en el sistema"
           >
             <svg className="module-bar__search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -414,7 +529,9 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
             <span className="module-bar__sr-only">{statusLabel}</span>
           </span>
         </div>
-      </div>
+          </div>
+        </>
+      )}
       {guideOpen ? <ModuleGuideModal pathname={currentPath} onClose={() => setGuideOpen(false)} /> : null}
     </header>
   )

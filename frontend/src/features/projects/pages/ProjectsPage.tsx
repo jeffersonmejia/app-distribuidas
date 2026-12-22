@@ -327,6 +327,7 @@ export function ProjectsPage({ repository }: ProjectsPageProps) {
 
   return (
     <ModuleLayout
+      showGlobalSearch
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
       bodyClassName="projects-page__layout-body"

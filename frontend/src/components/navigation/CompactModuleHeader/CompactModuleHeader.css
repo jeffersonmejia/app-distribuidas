@@ -1,44 +1,77 @@
-/* SOLID: SRP — ESTILOS DEL ENCABEZADO COMPACTO DE MÓDULO CON DEGRADADO DE MARCA. */
+/* SOLID: SRP — ENCABEZADO DE MÓDULO LIQUID GLASS iOS 27 CON BURBUJAS AMBIENTALES SUAVES. */
 
 .compact-module-header {
   position: relative;
   width: 100%;
-  min-height: 6.35rem;
-  border-radius: 1.75rem;
-  background: var(--brand-gradient);
-  padding: 1.45rem 1.85rem;
-  box-shadow: var(--shadow-md);
+  min-height: 6.5rem;
+  border-radius: 1.85rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  padding: 1.5rem 1.9rem;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-md);
   overflow: hidden;
-  color: var(--text-on-brand);
+  color: var(--text-primary);
   display: flex;
   align-items: center;
 }
 
+.compact-module-header::before {
+  content: '';
+  position: absolute;
+  top: -1.6rem;
+  left: 38%;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-gradient-to) 24%, transparent);
+  filter: blur(22px);
+  pointer-events: none;
+  animation: ios-header-bubble-float 9s ease-in-out infinite;
+}
+
 .compact-module-header__glow {
   position: absolute;
-  border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
-  filter: blur(36px);
+  border-radius: 999px;
   pointer-events: none;
 }
 
 .compact-module-header__glow--top-right {
-  top: -3rem;
-  right: -2rem;
-  width: 12rem;
-  height: 12rem;
+  top: -2.4rem;
+  right: 2.5rem;
+  width: 9.5rem;
+  height: 9.5rem;
+  background: color-mix(in srgb, var(--brand) 26%, transparent);
+  filter: blur(26px);
+  animation: ios-header-bubble-float 8s ease-in-out infinite reverse;
 }
 
 .compact-module-header__glow--bottom-left {
-  bottom: -3rem;
-  left: -1.5rem;
-  width: 10rem;
-  height: 10rem;
+  bottom: -2.8rem;
+  left: -1rem;
+  width: 8.5rem;
+  height: 8.5rem;
+  background: color-mix(in srgb, var(--brand-gradient-via) 22%, transparent);
+  filter: blur(24px);
+  animation: ios-header-bubble-float 11s ease-in-out infinite;
+}
+
+@keyframes ios-header-bubble-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8px, -6px, 0) scale(1.08);
+  }
 }
 
 .compact-module-header__inner {
   position: relative;
-  z-index: var(--z-base);
+  z-index: 1;
   width: 100%;
   display: flex;
   flex-direction: row;
@@ -51,7 +84,7 @@
 .compact-module-header__info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 0.3rem;
   min-width: 0;
 }
 
@@ -66,35 +99,35 @@
 .compact-module-header__badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.125rem var(--space-2);
+  padding: 0.18rem 0.6rem;
   border-radius: var(--radius-pill);
-  background: var(--surface-on-brand-soft);
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
   font-family: var(--font-sans);
   font-size: 0.6875rem;
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--text-on-brand);
+  color: var(--text-brand);
   white-space: nowrap;
 }
 
 .compact-module-header__title {
   margin: 0;
-  color: var(--text-on-brand);
+  color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
+  font-size: 1.45rem;
+  font-weight: var(--font-weight-bold);
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .compact-module-header__description {
   margin: 0;
-  color: var(--text-on-brand);
-  opacity: 0.92;
+  color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-xs);
-  line-height: 1.35;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

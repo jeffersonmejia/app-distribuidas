@@ -297,6 +297,7 @@ export function MarketingPage({ repository }: MarketingPageProps) {
 
   return (
     <ModuleLayout
+      showGlobalSearch
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
       bodyClassName="marketing-page__layout-body"

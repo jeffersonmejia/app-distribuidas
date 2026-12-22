@@ -29,13 +29,22 @@ describe('ModuleBar', () => {
     expect(status).toHaveTextContent('Online')
   })
 
-  it('muestra la lupa global deshabilitada solo con showGlobalSearch', () => {
+  it('abre búsqueda global tipo Instagram al pulsar la lupa y filtra módulos y configuraciones', () => {
     const { unmount } = renderWithProviders(<ModuleBar showGlobalSearch />, { initialPath: '/' })
 
     const searchBtn = screen.getByRole('button', { name: /Buscar en el sistema/i })
-    expect(searchBtn).toBeDisabled()
-    expect(searchBtn).toHaveAttribute('aria-disabled', 'true')
-    expect(searchBtn).toHaveAttribute('title', 'Próximamente')
+    expect(searchBtn).toBeEnabled()
+
+    fireEvent.click(searchBtn)
+    const searchInput = screen.getByRole('searchbox', { name: /Buscar módulos, submódulos o configuraciones/i })
+    expect(searchInput).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Organización actual/i)).not.toBeInTheDocument()
+
+    fireEvent.change(searchInput, { target: { value: 'logo' } })
+    expect(screen.getByRole('option', { name: /Datos de la organización y Logo/i })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByLabelText(/Organización actual/i)).toBeInTheDocument()
 
     unmount()
 

@@ -358,6 +358,7 @@ export function CustomersPage({ repository }: CustomersPageProps) {
 
   return (
     <ModuleLayout
+      showGlobalSearch
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
       bodyClassName="customers-page__layout-body"

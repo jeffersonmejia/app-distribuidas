@@ -324,6 +324,7 @@ export function InventoryPage({ repository, initialTab = 'productos' }: Inventor
 
   return (
     <ModuleLayout
+      showGlobalSearch
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
       bodyClassName="inventory-page__layout-body"
