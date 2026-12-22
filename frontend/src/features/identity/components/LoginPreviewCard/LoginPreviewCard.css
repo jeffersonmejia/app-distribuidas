@@ -1214,3 +1214,16 @@
   background: linear-gradient(180deg, #636366 0%, #3a3a3c 100%);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
 }
+
+
+.mac-mockup--qr {
+  width: 100%;
+  max-width: 420px;
+}
+
+.mac-screen--qr {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #ffffff !important;
+}

@@ -228,14 +228,16 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
               </div>
             ) : scene.device === 'desktop-qr' ? (
               <div className="device-qr-showcase" key="desktop-qr">
-                <div className="imac-frame">
-                  <div className="imac-frame__bezel">
-                    <div className="imac-frame__screen">
-                      <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={144} height={144} />
+                <div className="mac-mockup mac-mockup--qr">
+                  <div className="mac-mockup__lid">
+                    <div className="mac-mockup__camera" />
+                    <div className="mac-screen mac-screen--qr">
+                      <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={148} height={148} />
                     </div>
                   </div>
-                  <div className="imac-frame__stand" />
-                  <div className="imac-frame__foot" />
+                  <div className="mac-mockup__base">
+                    <div className="mac-mockup__lip" />
+                  </div>
                 </div>
                 <div className="qr-scan-progress">
                   <div className="qr-scan-progress__bar" key="bar-desktop" />
