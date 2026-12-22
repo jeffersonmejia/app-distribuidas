@@ -117,7 +117,7 @@ export function DashboardAnalytics({ data }: DashboardAnalyticsProps) {
           <div className="dashboard-analytics__head">
             <h2 className="dashboard-analytics__title">Tendencia de ingresos</h2>
             <span className="dashboard-analytics__meta">
-              {formatMoney(pos?.totalSalesThisMonthCents ?? 0)}
+              {pos?.totalSalesThisMonthCents == null ? 'No disponible' : formatMoney(pos.totalSalesThisMonthCents)}
             </span>
           </div>
           <p className="dashboard-analytics__subtitle">

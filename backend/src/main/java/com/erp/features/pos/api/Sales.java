@@ -27,7 +27,10 @@ public interface Sales {
     record Page(List<Sale> items, int page, int size, boolean hasNext) {
         public Page { items = List.copyOf(items); }
     }
+    //SOLID: SRP — EXPONE EL CONTEO Y TOTAL CON IVA DE LAS VENTAS DEL MES DEL TENANT.
+    record Metrics(long salesCountThisMonth, BigDecimal totalAmountThisMonth) {}
     Sale register(TenantId tenant, Command command);
     Page list(TenantId tenant, String search, int page, int size);
     Sale get(TenantId tenant, UUID saleId);
+    Metrics metrics(TenantId tenant);
 }
