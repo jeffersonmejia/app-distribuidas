@@ -12,51 +12,57 @@
   padding: 1.5rem 1.9rem;
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
-    var(--shadow-md);
+    var(--shadow-sm);
   overflow: hidden;
   color: var(--text-primary);
   display: flex;
   align-items: center;
 }
 
-.compact-module-header::before {
-  content: '';
+/* Burbujitas Liquid Glass decorativas dentro del encabezado */
+.compact-module-header__bubbles {
   position: absolute;
-  top: -1.6rem;
-  left: 38%;
-  width: 7.5rem;
-  height: 7.5rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-gradient-to) 24%, transparent);
-  filter: blur(22px);
+  inset: 0;
   pointer-events: none;
-  animation: ios-header-bubble-float 9s ease-in-out infinite;
+  overflow: hidden;
 }
 
-.compact-module-header__glow {
+.compact-module-header__bubble {
   position: absolute;
   border-radius: 999px;
-  pointer-events: none;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.72) 0%,
+    color-mix(in srgb, var(--brand) 22%, transparent) 55%,
+    color-mix(in srgb, var(--brand) 8%, transparent) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, rgba(255, 255, 255, 0.55));
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.5);
+  animation: ios-header-bubble-float 8s ease-in-out infinite;
 }
 
-.compact-module-header__glow--top-right {
-  top: -2.4rem;
-  right: 2.5rem;
-  width: 9.5rem;
-  height: 9.5rem;
-  background: color-mix(in srgb, var(--brand) 26%, transparent);
-  filter: blur(26px);
-  animation: ios-header-bubble-float 8s ease-in-out infinite reverse;
+.compact-module-header__bubble--lg {
+  width: 4.25rem;
+  height: 4.25rem;
+  top: -1rem;
+  right: 3.5rem;
 }
 
-.compact-module-header__glow--bottom-left {
-  bottom: -2.8rem;
-  left: -1rem;
-  width: 8.5rem;
-  height: 8.5rem;
-  background: color-mix(in srgb, var(--brand-gradient-via) 22%, transparent);
-  filter: blur(24px);
-  animation: ios-header-bubble-float 11s ease-in-out infinite;
+.compact-module-header__bubble--md {
+  width: 2.35rem;
+  height: 2.35rem;
+  bottom: 0.75rem;
+  right: 8.5rem;
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+
+.compact-module-header__bubble--sm {
+  width: 1.35rem;
+  height: 1.35rem;
+  top: 1.15rem;
+  right: 11.2rem;
+  animation-duration: 7s;
 }
 
 @keyframes ios-header-bubble-float {
@@ -65,7 +71,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(8px, -6px, 0) scale(1.08);
+    transform: translate3d(5px, -5px, 0) scale(1.06);
   }
 }
 
@@ -84,7 +90,7 @@
 .compact-module-header__info {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.25rem;
   min-width: 0;
 }
 
@@ -96,30 +102,20 @@
   min-width: 0;
 }
 
+/* Oculto visualmente para evitar redundancia y bordes sobre el título */
 .compact-module-header__badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.18rem 0.6rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--brand) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-brand);
-  white-space: nowrap;
+  display: none;
 }
 
 .compact-module-header__title {
   margin: 0;
+  border: none;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 1.45rem;
+  font-size: 1.55rem;
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
 }
 
 .compact-module-header__description {
