@@ -508,14 +508,14 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
             type="button"
             role="switch"
             aria-checked={autoExplain}
-            aria-label="Autoexplicación"
+            aria-label="Autoayuda"
             className={`login-autoexplain-toggle${autoExplain ? ' login-autoexplain-toggle--on' : ''}`}
             onClick={handleToggleAutoExplain}
           >
             <span className="login-autoexplain-toggle__track" aria-hidden="true">
               <span className="login-autoexplain-toggle__thumb" />
             </span>
-            <span className="login-autoexplain-toggle__label">Autoexplicación</span>
+            <span className="login-autoexplain-toggle__label">Autoayuda</span>
           </button>
         </div>
       </div>

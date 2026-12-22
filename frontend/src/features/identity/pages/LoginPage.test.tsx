@@ -307,11 +307,11 @@ describe('LoginPage', () => {
     }
   })
 
-  it('el toggle de autoexplicación inicia activo, persiste en localStorage y detiene la animación al desactivarlo', async () => {
+  it('el toggle de autoayuda inicia activo, persiste en localStorage y detiene la animación al desactivarlo', async () => {
     const user = userEvent.setup()
     const { unmount } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
 
-    const toggle = screen.getByRole('switch', { name: /autoexplicación/i })
+    const toggle = screen.getByRole('switch', { name: /autoayuda/i })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
 
     await user.click(toggle)
@@ -321,6 +321,6 @@ describe('LoginPage', () => {
     // Al volver a montar respeta el valor persistido en localStorage
     unmount()
     renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
-    expect(screen.getByRole('switch', { name: /autoexplicación/i })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('switch', { name: /autoayuda/i })).toHaveAttribute('aria-checked', 'false')
   })
 })

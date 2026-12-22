@@ -1488,29 +1488,27 @@
   animation: qr-scan-fill 4200ms linear forwards;
 }
 
-/* Toggle estilo iOS bajo el personaje 3D para activar/desactivar la autoexplicación */
+/* Toggle estilo iOS minimalista sin fondo bajo el personaje 3D */
 .login-autoexplain-toggle {
-  margin-top: 0.35rem;
+  margin-top: 0.45rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.28rem 0.7rem 0.28rem 0.34rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: rgba(255, 255, 255, 0.94);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 220ms ease, border-color 220ms ease, transform 180ms ease;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
 .login-autoexplain-toggle:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.38);
+  opacity: 0.9;
 }
 
 .login-autoexplain-toggle:active {
