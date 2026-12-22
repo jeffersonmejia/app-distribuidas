@@ -207,7 +207,7 @@ export function DemoTourOverlay() {
     }
   }, [])
 
-  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA, APLICA ZOOM-IN Y AJUSTA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL.
+  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA Y AJUSTA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL SIN ZOOM.
   const highlightAndZoom = useCallback(
     (el: HTMLElement | null) => {
       clearZoom()
@@ -221,22 +221,6 @@ export function DemoTourOverlay() {
         el.scrollIntoView?.({ behavior: 'auto', block: 'center', inline: 'nearest' })
       }
 
-      const tag = el.tagName.toLowerCase()
-      const canZoom =
-        tag !== 'main' &&
-        tag !== 'body' &&
-        tag !== 'html' &&
-        tag !== 'header' &&
-        tag !== 'aside' &&
-        !el.classList.contains('module-tabs__list') &&
-        rawRect.width < window.innerWidth * 0.92 &&
-        rawRect.height < window.innerHeight * 0.85
-
-      if (canZoom) {
-        el.classList.add('demo-tour-zoomed')
-        zoomedElRef.current = el
-      }
-
       const syncRect = () => {
         if (!el.isConnected) return
         setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
@@ -244,7 +228,7 @@ export function DemoTourOverlay() {
 
       syncRect()
       window.requestAnimationFrame(syncRect)
-      zoomSettleTimerRef.current = window.setTimeout(syncRect, 430)
+      zoomSettleTimerRef.current = window.setTimeout(syncRect, 240)
     },
     [clearZoom],
   )
