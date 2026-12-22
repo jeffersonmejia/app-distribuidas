@@ -1,6 +1,9 @@
 name: Deploy develop to Azure
 
 on:
+  push:
+    branches:
+      - develop
   workflow_dispatch:
     inputs:
       operation:
@@ -30,7 +33,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: ${{ inputs.operation }}
+    name: ${{ github.event_name == 'push' && 'deploy_aca' || inputs.operation }}
     runs-on: ubuntu-latest
     environment: develop
     timeout-minutes: 60
@@ -51,7 +54,7 @@ jobs:
       TF_VAR_paypal_environment: ${{ vars.PAYPAL_ENVIRONMENT || 'sandbox' }}
       TF_VAR_paypal_client_id: ${{ vars.PAYPAL_CLIENT_ID }}
       TF_VAR_paypal_client_secret: ${{ secrets.PAYPAL_CLIENT_SECRET }}
-      TF_VAR_enable_backend: ${{ github.event_name == 'push' && 'false' || inputs.enable_backend }}
+      TF_VAR_enable_backend: ${{ github.event_name == 'push' && 'true' || inputs.enable_backend }}
       TF_VAR_allow_azure_services_postgres: ${{ github.event_name == 'push' && 'false' || inputs.allow_azure_services_postgres }}
       TF_VAR_auth_issuer_uri: ${{ vars.AUTH_ISSUER_URI }}
       TF_VAR_auth_audience: ${{ vars.AUTH_AUDIENCE }}
@@ -86,10 +89,10 @@ jobs:
           done
 
       - name: Check backend prerequisites
-        if: inputs.enable_backend
+        if: github.event_name == 'push' || inputs.enable_backend
         shell: bash
         env:
-          ALLOW_AZURE_SERVICES: ${{ inputs.allow_azure_services_postgres }}
+          ALLOW_AZURE_SERVICES: ${{ github.event_name == 'push' && 'false' || inputs.allow_azure_services_postgres }}
           AUTH_ISSUER_URI: ${{ vars.AUTH_ISSUER_URI }}
           AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
           DB_RUNTIME_PASSWORD: ${{ secrets.DB_RUNTIME_PASSWORD }}
@@ -167,7 +170,7 @@ jobs:
             -backend-config="subscription_id=$AZURE_SUBSCRIPTION_ID"
 
       - name: Sign in to Azure Container Registry
-        if: inputs.operation == 'deploy_aca'
+        if: github.event_name == 'push' || inputs.operation == 'deploy_aca'
         shell: bash
         env:
           REGISTRY_NAME: appdist${{ vars.AZURE_RESOURCE_SUFFIX }}
@@ -179,7 +182,7 @@ jobs:
           done
 
       - name: Build, push, and update Azure Container Apps (HTTPS)
-        if: inputs.operation == 'deploy_aca'
+        if: github.event_name == 'push' || inputs.operation == 'deploy_aca'
         shell: bash
         env:
           RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
@@ -198,12 +201,12 @@ jobs:
             --tag "${registry}/frontend:${IMAGE_TAG}" .
           docker push "${registry}/frontend:${IMAGE_TAG}"
           az containerapp update -g "$RESOURCE_GROUP" -n ca-frontend-develop --image "${registry}/frontend:${IMAGE_TAG}" --output none
-          if [[ "${{ inputs.enable_backend }}" == "true" ]]; then
+          if [[ "${{ github.event_name == 'push' && 'true' || inputs.enable_backend }}" == "true" ]]; then
             docker build --file infra/docker/backend.Dockerfile --tag "${registry}/backend:${IMAGE_TAG}" .
             docker push "${registry}/backend:${IMAGE_TAG}"
             az containerapp update -g "$RESOURCE_GROUP" -n ca-backend-develop --image "${registry}/backend:${IMAGE_TAG}" --output none
           fi
 
       - name: Create a Terraform plan
-        if: inputs.operation == 'plan'
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'plan'
         run: terraform -chdir=infra plan -input=false -out="$RUNNER_TEMP/develop.tfplan"
