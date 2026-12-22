@@ -1,4 +1,4 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react'
+import { screen, fireEvent, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import LoginPage from './LoginPage'
@@ -13,6 +13,7 @@ describe('LoginPage', () => {
   beforeEach(() => {
     cleanupSessionTestState()
     localStorage.removeItem('app_remember_me_pref')
+    localStorage.removeItem('erp_login_autoexplain_enabled')
     setSessionRepository(null)
     window.history.replaceState({}, '', '/login')
   })
@@ -20,6 +21,7 @@ describe('LoginPage', () => {
   afterEach(() => {
     cleanupSessionTestState()
     localStorage.removeItem('app_remember_me_pref')
+    localStorage.removeItem('erp_login_autoexplain_enabled')
     setSessionRepository(null)
     window.history.replaceState({}, '', '/')
   })
@@ -233,5 +235,93 @@ describe('LoginPage', () => {
     expect(preview?.closest('[aria-hidden="true"]')).not.toBeNull()
     expect(preview?.querySelectorAll('button, a[href], input, select, textarea')).toHaveLength(0)
     expect(screen.getAllByRole('button', { name: /iniciar sesi\u00f3n/i })).toHaveLength(1)
+  })
+
+  it('bloquea el botón de login con correo en modo OIDC federado y resetea estado en pageshow', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'https://kc.example.test/realms/erp-local')
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'erp-frontend')
+    try {
+      const user = userEvent.setup()
+      const repo: SessionRepository = {
+        getCurrentUser: vi.fn().mockResolvedValue(null),
+        getCurrentTenant: vi.fn().mockResolvedValue(null),
+        signInWithProvider: vi.fn(() => new Promise<never>(() => { /* redirect */ })),
+        signOut: vi.fn(),
+      }
+      renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false, repository: repo })
+
+      const submitBtn = screen.getByRole('button', { name: /iniciar sesi\u00f3n/i })
+      expect(submitBtn).toBeDisabled()
+      expect(screen.getByText(/ingresa o regístrate, solo se permite acceso con google o microsoft/i)).toBeInTheDocument()
+
+      const googleBtn = screen.getByRole('button', { name: /google/i })
+      await user.click(googleBtn)
+      expect(googleBtn).toBeDisabled()
+
+      fireEvent(window, new Event('pageshow'))
+      expect(googleBtn).toBeEnabled()
+      expect(submitBtn).toBeDisabled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('recorre móvil, tablet y escritorio en el showcase QR con ritmo pausado sin desmontar el QR', () => {
+    vi.useFakeTimers()
+    try {
+      const { container } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+
+      // Avanzar las 11 escenas de MacBook (incluyendo Guía en 2 secciones + Daltonismo + Voz)
+      for (const ms of [2200, 2200, 1100, 2200, 2200, 1800, 2700, 2700, 1400, 2700, 2600]) {
+        act(() => {
+          vi.advanceTimersByTime(ms)
+        })
+      }
+
+      const qrShowcase = container.querySelector('.device-qr-showcase')
+      expect(qrShowcase).toHaveAttribute('data-qr-device', 'mobile')
+      const qrImg = container.querySelector('.device-qr-img')
+      expect(qrImg).toBeInTheDocument()
+
+      // Después de 2600ms sigue en móvil (cada dispositivo QR dura 4200ms)
+      act(() => {
+        vi.advanceTimersByTime(2600)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'mobile')
+
+      // Completa los 4200ms y pasa a tablet manteniendo el mismo nodo QR
+      act(() => {
+        vi.advanceTimersByTime(1600)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'tablet')
+      expect(container.querySelector('.device-qr-img')).toBe(qrImg)
+
+      // Completa los 4200ms en tablet y pasa a escritorio manteniendo el mismo nodo QR y sin activar dark mode
+      act(() => {
+        vi.advanceTimersByTime(4200)
+      })
+      expect(container.querySelector('.device-qr-showcase')).toHaveAttribute('data-qr-device', 'desktop')
+      expect(container.querySelector('.device-qr-img')).toBe(qrImg)
+      expect(container.querySelector('.login-screen')).toHaveAttribute('data-login-dark', 'false')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('el toggle de autoayuda inicia activo, persiste en localStorage y detiene la animación al desactivarlo', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+
+    const toggle = screen.getByRole('switch', { name: /autoayuda/i })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    expect(localStorage.getItem('erp_login_autoexplain_enabled')).toBe('false')
+
+    // Al volver a montar respeta el valor persistido en localStorage
+    unmount()
+    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+    expect(screen.getByRole('switch', { name: /autoayuda/i })).toHaveAttribute('aria-checked', 'false')
   })
 })

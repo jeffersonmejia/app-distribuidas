@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Input } from '../../../components/forms'
 import { Button } from '../../../components/ui'
 import { Alert } from '../../../components/feedback'
 import { useSession } from '../hooks'
 import { useRouter } from '../../../app/router'
 import { LoginPreviewCard } from '../components/LoginPreviewCard'
-import { SessionApiError, type AuthProvider } from '../services'
+import { isOidcConfigured, SessionApiError, type AuthProvider } from '../services'
 import './LoginPage.css'
 
 const REMEMBER_PREF_KEY = 'app_remember_me_pref'
@@ -75,6 +75,13 @@ function LoginPage() {
   const { navigate } = useRouter()
 
   const isBusy = submittingTarget !== null
+  const isFederatedOnly = isOidcConfigured()
+
+  useEffect(() => {
+    const resetSubmitting = () => setSubmittingTarget(null)
+    window.addEventListener('pageshow', resetSubmitting)
+    return () => window.removeEventListener('pageshow', resetSubmitting)
+  }, [])
 
   function handleRememberChange(checked: boolean) {
     setRememberMe(checked)
@@ -120,7 +127,7 @@ function LoginPage() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (isBusy) return
+    if (isBusy || isFederatedOnly) return
     setErrorMessage(null)
     setRecoveryNotice(null)
     setSubmittingTarget('credentials')
@@ -279,16 +286,19 @@ function LoginPage() {
               type="submit"
               variant="primary"
               style={{ width: '100%' }}
-              disabled={isBusy}
+              disabled={isBusy || isFederatedOnly}
               isLoading={submittingTarget === 'credentials'}
             >
               {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
+            {isFederatedOnly ? (
+              <p className="login-federated-note">
+                Ingresa o regístrate, solo se permite acceso con Google o Microsoft
+              </p>
+            ) : null}
 
             {/* Separador */}
             <div className="login-divider" aria-hidden="true">
-              <span className="login-divider__line" />
-              <span className="login-divider__text">o continúa con</span>
               <span className="login-divider__line" />
             </div>
 

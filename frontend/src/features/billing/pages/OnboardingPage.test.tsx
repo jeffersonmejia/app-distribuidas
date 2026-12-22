@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { OnboardingPage } from './OnboardingPage'
@@ -10,18 +10,25 @@ import type { OnboardingStatus } from '../types/billing'
 
 async function fillCompany(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Nombre de la empresa'), 'Andina Importaciones S.A.')
-  await user.type(screen.getByLabelText('RUC / Identificación tributaria'), '1790012345001')
+  await user.type(screen.getByLabelText('RUC (13 dígitos)'), '1790012345001999')
   await user.type(screen.getByLabelText('Nombre del responsable'), 'Ana Pérez')
-  await user.type(screen.getByLabelText('Teléfono'), '0991234567')
-  await user.type(screen.getByLabelText('Ciudad'), 'Quito')
+  await user.type(screen.getByLabelText('Teléfono (máx. 10 dígitos)'), '099123456789')
+  await user.selectOptions(screen.getByLabelText('Provincia'), 'Pichincha')
+  await user.selectOptions(screen.getByLabelText('Ciudad'), 'Quito')
   await user.type(screen.getByLabelText('Dirección'), 'Av. Amazonas N24-03')
+  await user.click(screen.getByLabelText('He leído y acepto los Términos y Condiciones de uso de Nexo ERP.'))
 }
 
 describe('OnboardingPage', () => {
-  it('muestra los tres planes y no permite continuar sin elegir uno', async () => {
+  afterEach(() => {
+    window.sessionStorage.clear()
+  })
+
+  it('muestra los tres planes con promo navideña y no permite continuar sin elegir uno', async () => {
     render(<OnboardingPage repository={new BillingMockRepository()} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
 
     expect(await screen.findByRole('radio', { name: 'Básico' })).toBeInTheDocument()
+    expect(screen.getByText(/Especial de Navidad/)).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(3)
     expect(screen.getByRole('button', { name: 'Continuar al pago' })).toBeDisabled()
   })
@@ -58,7 +65,15 @@ describe('OnboardingPage', () => {
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1))
     expect(registerSpy).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ companyName: 'Andina Importaciones S.A.', country: 'EC' }),
+      expect.objectContaining({
+        companyName: 'Andina Importaciones S.A.',
+        taxId: '1790012345001',
+        contactPhone: '0991234567',
+        province: 'Pichincha',
+        city: 'Quito',
+        country: 'EC',
+        acceptedTerms: true,
+      }),
     )
   })
 
@@ -126,5 +141,16 @@ describe('OnboardingPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
 
     expect(onSignOut).toHaveBeenCalled()
+  })
+
+  it('persiste el pago confirmado en el backend/repositorio al recargar y bloquea volver a pagar', async () => {
+    const repo = new BillingMockRepository()
+    const checkout = await repo.startCheckout('PROFESIONAL')
+    await repo.captureCheckout(checkout.id)
+
+    render(<OnboardingPage repository={repo} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
+
+    expect(await screen.findByText('Datos de tu empresa')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Simular pago aprobado' })).not.toBeInTheDocument()
   })
 })

@@ -277,7 +277,7 @@ export function PosPage({ repository }: PosPageProps) {
   }
 
   return (
-    <ModuleLayout bodyClassName="pos-page__layout-body">
+    <ModuleLayout showGlobalSearch bodyClassName="pos-page__layout-body">
       <div className="pos-page">
         <CompactModuleHeader
           title="Ventas"

@@ -7,7 +7,7 @@
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
-  background: var(--surface-page);
+  background: transparent;
 }
 
 .module-layout__body {

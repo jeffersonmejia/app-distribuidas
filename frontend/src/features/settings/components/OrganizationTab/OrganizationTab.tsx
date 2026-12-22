@@ -1,7 +1,6 @@
 // SOLID: SRP — FORMULARIO DE DATOS DE LA ORGANIZACIÓN Y VISTA PREVIA DE LOGOTIPO EN CONFIGURACIÓN.
 
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -12,11 +11,20 @@ import {
 import { Button } from '../../../../components/ui/Button'
 import { Alert, ConfirmDialog } from '../../../../components/feedback'
 import { SettingsApiError } from '../../services'
+import { readOrgLogo, saveOrgLogo } from '../../services/orgLogoStore'
 import type { OrganizationSettings, OrganizationSettingsInput } from '../../types'
 import './OrganizationTab.css'
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
-const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/svg+xml'])
+const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'])
+
+function readPersistedLogo(orgCode: string): string | null {
+  return readOrgLogo(orgCode)
+}
+
+function writePersistedLogo(orgCode: string, dataUrl: string | null): void {
+  saveOrgLogo(orgCode, dataUrl)
+}
 
 interface FormState {
   legalName: string
@@ -28,11 +36,16 @@ interface FormState {
 
 type FieldErrors = Partial<Record<keyof FormState, string>>
 
+function normalizePhoneDigits(raw: string): string {
+  const withoutCountry = raw.trim().replace(/^\+593\s*/, '0')
+  return withoutCountry.replace(/\D/g, '').slice(0, 10)
+}
+
 function toFormState(settings: OrganizationSettings): FormState {
   return {
     legalName: settings.legalName,
-    ruc: settings.ruc,
-    phone: settings.phone,
+    ruc: settings.ruc.replace(/\D/g, '').slice(0, 13),
+    phone: normalizePhoneDigits(settings.phone),
     fiscalAddress: settings.fiscalAddress,
     taxEmail: settings.taxEmail,
   }
@@ -53,8 +66,8 @@ function validateForm(form: FormState): FieldErrors {
     errors.ruc = 'El RUC debe tener exactamente 13 dígitos numéricos.'
   }
   const digits = phone.replace(/\D/g, '')
-  if (!/^[+\d][\d\s()-]{6,22}$/.test(phone) || digits.length < 7) {
-    errors.phone = 'Ingresa un teléfono corporativo válido (al menos 7 dígitos).'
+  if (!/^\d{7,10}$/.test(digits)) {
+    errors.phone = 'Ingresa un teléfono corporativo válido (entre 7 y 10 dígitos).'
   }
   if (!fiscalAddress) {
     errors.fiscalAddress = 'La dirección fiscal principal es obligatoria.'
@@ -69,34 +82,13 @@ function validateForm(form: FormState): FieldErrors {
 function isValidLogoFile(file: File): boolean {
   if (ALLOWED_LOGO_TYPES.has(file.type)) return true
   const lower = file.name.toLowerCase()
-  return lower.endsWith('.png') || lower.endsWith('.svg')
-}
-
-const SAFE_BLOB_PATH_SEGMENT = /^[A-Za-z0-9._~:-]+$/
-
-function toSafeBlobPreviewUrl(file: File): string | null {
-  if (typeof URL.createObjectURL !== 'function') {
-    return null
-  }
-  const objectUrl = URL.createObjectURL(file)
-  try {
-    const parsed = new URL(objectUrl)
-    if (parsed.protocol !== 'blob:') {
-      URL.revokeObjectURL(objectUrl)
-      return null
-    }
-    const safeSegments = parsed.pathname.split('/').map((segment) => {
-      if (segment === '') return ''
-      if (!SAFE_BLOB_PATH_SEGMENT.test(segment)) {
-        throw new Error('Unsafe blob URL segment')
-      }
-      return encodeURIComponent(segment).replace(/%3A/gi, ':')
-    })
-    return `blob:${safeSegments.join('/')}`
-  } catch {
-    URL.revokeObjectURL(objectUrl)
-    return null
-  }
+  return (
+    lower.endsWith('.png') ||
+    lower.endsWith('.svg') ||
+    lower.endsWith('.jpg') ||
+    lower.endsWith('.jpeg') ||
+    lower.endsWith('.webp')
+  )
 }
 
 interface IconFieldProps {
@@ -184,27 +176,21 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
 
-  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null)
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(() =>
+    readPersistedLogo(settings.organizationCode),
+  )
   const [logoFileName, setLogoFileName] = useState<string | null>(null)
   const [logoError, setLogoError] = useState<string | null>(null)
   const logoInputRef = useRef<HTMLInputElement>(null)
   const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Revoca cualquier Object URL previo al cambiar de imagen o al desmontar.
-  useEffect(() => {
-    return () => {
-      if (logoPreviewUrl && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(logoPreviewUrl)
-      }
-    }
-  }, [logoPreviewUrl])
-
+  const initialForm = toFormState(settings)
   const isDirty =
-    form.legalName !== settings.legalName ||
-    form.ruc !== settings.ruc ||
-    form.phone !== settings.phone ||
-    form.fiscalAddress !== settings.fiscalAddress ||
-    form.taxEmail !== settings.taxEmail
+    form.legalName !== initialForm.legalName ||
+    form.ruc !== initialForm.ruc ||
+    form.phone !== initialForm.phone ||
+    form.fiscalAddress !== initialForm.fiscalAddress ||
+    form.taxEmail !== initialForm.taxEmail
 
   function handleFieldChange<K extends keyof FormState>(field: K, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -223,21 +209,30 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
     setLogoError(null)
 
     if (!isValidLogoFile(file)) {
-      setLogoError('Formato no permitido. Selecciona una imagen PNG o SVG.')
+      setLogoError('Formato no permitido. Selecciona una imagen PNG, JPG, WEBP o SVG.')
       return
     }
     if (file.size > MAX_LOGO_BYTES) {
       setLogoError('El archivo supera el tamaño máximo permitido de 2 MB.')
       return
     }
-    const nextUrl = toSafeBlobPreviewUrl(file)
-    if (!nextUrl) {
-      setLogoError('No se pudo generar la vista previa local en este navegador.')
-      return
-    }
 
-    setLogoPreviewUrl(nextUrl)
-    setLogoFileName(file.name)
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : null
+      if (!result || !result.startsWith('data:image/')) {
+        setLogoError('No se pudo leer la imagen seleccionada.')
+        return
+      }
+      writePersistedLogo(settings.organizationCode, result)
+      setLogoPreviewUrl(result)
+      setLogoFileName(file.name)
+      setSuccessMessage('Logotipo actualizado correctamente.')
+    }
+    reader.onerror = () => {
+      setLogoError('No se pudo cargar la vista previa del logotipo.')
+    }
+    reader.readAsDataURL(file)
   }
 
   function restoreValues() {
@@ -384,7 +379,7 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                     </span>
                   </p>
                   <p className="org-tab__logo-spec">
-                    Especificación: PNG o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
+                    Especificación: PNG, JPG, WEBP o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
                     {logoFileName ? ` · Archivo seleccionado: ${logoFileName}` : ''}
                   </p>
                   {logoError ? (
@@ -400,10 +395,10 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                   ref={logoInputRef}
                   id={`${baseId}-logo-input`}
                   type="file"
-                  accept="image/png,image/svg+xml,.png,.svg"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
                   className="org-tab__file-input"
                   onChange={handleLogoChange}
-                  aria-label="Seleccionar archivo de logotipo PNG o SVG"
+                  aria-label="Seleccionar archivo de logotipo PNG, JPG, WEBP o SVG"
                 />
                 <Button
                   type="button"
@@ -464,7 +459,7 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                     inputMode="numeric"
                     maxLength={13}
                     value={form.ruc}
-                    onChange={(e) => handleFieldChange('ruc', e.target.value)}
+                    onChange={(e) => handleFieldChange('ruc', e.target.value.replace(/\D/g, '').slice(0, 13))}
                   />
                 )}
               </IconField>
@@ -532,8 +527,10 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                   <input
                     {...props}
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={form.phone}
-                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    onChange={(e) => handleFieldChange('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
                   />
                 )}
               </IconField>

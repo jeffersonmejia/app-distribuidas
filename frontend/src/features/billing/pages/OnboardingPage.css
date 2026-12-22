@@ -143,6 +143,120 @@
   gap: var(--space-5);
 }
 
+.christmas-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 auto var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  max-width: 760px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #b91c1c 0%, #991b1b 50%, #15803d 100%);
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.christmas-banner__icon,
+.christmas-banner__flakes {
+  font-size: var(--font-size-base);
+}
+
+.plan-card--festive {
+  border-top: 4px solid #b91c1c;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.plan-card--festive:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.11);
+}
+
+.plan-card.is-featured {
+  border-color: var(--brand);
+  border-top: 4px solid #15803d;
+  box-shadow: 0 18px 42px rgba(0, 122, 255, 0.14);
+  transform: translateY(-4px);
+}
+
+.plan-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.plan-card__promo {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.plan-card__savings {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: #15803d;
+}
+
+.plan-card__price-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-card__original-price {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.plan-card__feature--highlight {
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 122, 255, 0.08);
+  color: var(--brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+.plan-card__cta {
+  margin-top: auto;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  background: var(--surface-subtle, #f1f5f9);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.plan-card__cta.is-selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.plans-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
 .plan-card {
   position: relative;
   display: flex;
@@ -320,6 +434,65 @@
 
 .company-form__wide {
   grid-column: 1 / -1;
+}
+
+.terms-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-subtle, #f8fafc);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.terms-box__title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.terms-box__content {
+  max-height: 150px;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--surface-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.terms-box__content p {
+  margin: 0 0 var(--space-2);
+}
+
+.terms-box__content p:last-child {
+  margin-bottom: 0;
+}
+
+.terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.terms-checkbox input[type='checkbox'] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand);
+}
+
+.terms-checkbox__error {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-danger, #dc2626);
 }
 
 .company-form .onboarding-actions {

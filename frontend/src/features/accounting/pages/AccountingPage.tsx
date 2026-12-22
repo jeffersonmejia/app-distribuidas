@@ -268,6 +268,7 @@ export function AccountingPage({ repository }: AccountingPageProps) {
 
   return (
     <ModuleLayout
+      showGlobalSearch
       idPrefix={tabsIdPrefix}
       activeTabId={activeTab}
       bodyClassName="accounting-page__layout-body"

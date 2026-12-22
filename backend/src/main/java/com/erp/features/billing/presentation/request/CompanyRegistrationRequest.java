@@ -8,5 +8,7 @@ public record CompanyRegistrationRequest(
         String contactEmail,
         String contactPhone,
         String address,
+        String province,
         String city,
-        String country) { }
+        String country,
+        Boolean acceptedTerms) { }

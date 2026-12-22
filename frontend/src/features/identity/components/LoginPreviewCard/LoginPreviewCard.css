@@ -357,6 +357,8 @@
 }
 
 .mac-erp__topbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -389,8 +391,9 @@
 
 .mac-erp__tab--active {
   background: #ffffff;
-  color: #007aff;
+  color: var(--preview-accent, #2563eb);
   font-weight: 700;
+  transition: color 360ms ease, background 360ms ease;
 }
 
 .mac-erp__org-pill {
@@ -413,6 +416,8 @@
 }
 
 .mac-erp__kpis {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
@@ -667,5 +672,1247 @@
   .mac-stage__caption {
     animation: none !important;
     stroke-dashoffset: 0;
+  }
+}
+
+
+/* === Presentación Apple + Minicursor + Dark Mode / Colores en vivo === */
+.mac-stage__backdrop {
+  display: none;
+}
+
+.mac-apple-reveal {
+  animation: mac-apple-burst 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-apple-reveal--1 { animation-delay: 40ms; }
+.mac-apple-reveal--2 { animation-delay: 160ms; }
+.mac-apple-reveal--3 { animation-delay: 280ms; }
+
+@keyframes mac-apple-burst {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mac-screen {
+  position: relative;
+  transition: background 480ms ease, color 480ms ease;
+}
+
+.mac-screen--dark {
+  background: #141416 !important;
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__sidebar {
+  background: rgba(28, 28, 30, 0.9) !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__topbar,
+.mac-screen--dark .mac-erp__kpi,
+.mac-screen--dark .mac-erp__chart-box {
+  background: rgba(28, 28, 30, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-val,
+.mac-screen--dark .mac-erp__tab--active {
+  color: #f5f5f7 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-lbl,
+.mac-screen--dark .mac-erp__tab,
+.mac-screen--dark .mac-erp__donut-lbl {
+  color: #98989d !important;
+}
+
+.mac-erp__brand-dot,
+.mac-erp__nav-dot--active {
+  background: var(--preview-accent, #2563eb) !important;
+  border-color: var(--preview-accent, #2563eb) !important;
+  transition: background 420ms ease, border-color 420ms ease;
+}
+
+.mac-erp__kpi-chip--accent {
+  background: var(--preview-accent-soft, rgba(37, 99, 235, 0.14));
+  color: var(--preview-accent, #2563eb);
+}
+
+/* Mini controles en la topbar de la MacBook */
+.mac-erp__mini-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mac-mini-pill--guide {
+  width: 18px;
+  height: 11px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: background 300ms ease;
+}
+
+.mac-mini-pill--on {
+  background: var(--preview-accent, #007aff);
+  border-color: transparent;
+}
+
+.mac-mini-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 22px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  padding: 1.5px;
+  transition: background 300ms ease;
+}
+
+.mac-mini-switch i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mac-mini-switch--on {
+  background: #3a3a3c;
+}
+
+.mac-mini-switch--on i {
+  transform: translateX(10px);
+}
+
+.mac-mini-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+  transition: background 360ms ease, transform 240ms ease;
+}
+
+.mac-mini-a11y {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.6);
+  transition: border-color 300ms ease, background 300ms ease;
+}
+
+.mac-mini-a11y--on {
+  border-color: var(--preview-accent, #ff9f0a);
+  background: var(--preview-accent, #ff9f0a);
+}
+
+/* Mini callout Liquid Glass para Guía y Accesibilidad */
+.mac-mini-callout {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  max-width: 182px;
+  padding: 0.45rem 0.62rem;
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+  color: #1d1d1f;
+  animation: mac-apple-burst 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-mini-callout--dark {
+  background: rgba(28, 28, 30, 0.9);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+}
+
+.mac-mini-callout__tag {
+  display: block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--preview-accent, #007aff);
+  margin-bottom: 2px;
+}
+
+.mac-mini-callout p {
+  margin: 0;
+  font-size: 0.62rem;
+  line-height: 1.3;
+}
+
+/* Minicursor estilo macOS */
+.mac-cursor {
+  position: absolute;
+  z-index: 40;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transition:
+    left 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms ease;
+}
+
+.mac-cursor svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.28));
+}
+
+.mac-cursor--click {
+  transform: scale(0.84);
+}
+
+.mac-cursor__pulse {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--preview-accent, #007aff);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.mac-cursor--click .mac-cursor__pulse {
+  animation: mac-cursor-ring 380ms ease-out;
+}
+
+@keyframes mac-cursor-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+
+/* MacBook Space Black automática cuando la escena entra en Modo Oscuro mate */
+.mac-mockup__lid,
+.mac-mockup__base,
+.mac-mockup__lip {
+  transition: background 520ms cubic-bezier(0.22, 1, 0.36, 1), border-color 420ms ease, box-shadow 420ms ease;
+}
+
+.mac-stage--dark .mac-mockup__lid {
+  background: linear-gradient(180deg, #2b2b2e 0%, #1c1c1e 100%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 48px rgba(0, 0, 0, 0.55) !important;
+}
+
+.mac-stage--dark .mac-mockup__base {
+  background: linear-gradient(180deg, #3a3a3d 0%, #1f1f22 65%, #121214 100%) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.52) !important;
+}
+
+.mac-stage--dark .mac-mockup__lip {
+  background: #48484c !important;
+}
+
+
+/* Refuerzo de contraste oscuro dentro de la MacBook para evitar paneles claros colapsados */
+.mac-screen--dark .mac-erp__main {
+  background: #141416 !important;
+}
+
+.mac-screen--dark .mac-erp__bar-track {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__chart-top span,
+.mac-screen--dark .mac-erp__bar-col span {
+  color: #a1a1a6 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-chip--up {
+  background: rgba(48, 209, 88, 0.2) !important;
+  color: #5ce082 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-chip--amber {
+  background: rgba(255, 159, 10, 0.2) !important;
+  color: #ffd166 !important;
+}
+
+/* Showcase final: iPhone con QR (Móvil) y Escritorio con QR + progress line de escaneo */
+.iphone-qr-showcase,
+.desktop-qr-showcase {
+  width: 100%;
+  min-height: 295px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  animation: mac-apple-burst 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.iphone-frame {
+  position: relative;
+  width: 196px;
+  padding: 10px;
+  border-radius: 2.25rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+}
+
+.iphone-frame__island {
+  width: 54px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0a0a0c;
+  margin: 2px auto 8px;
+}
+
+.iphone-frame__screen {
+  border-radius: 1.65rem;
+  background: #ffffff;
+  padding: 0.9rem 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  color: #1d1d1f;
+}
+
+.iphone-frame__badge,
+.desktop-qr-card__badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--preview-accent, #2563eb);
+}
+
+.iphone-frame__qr,
+.desktop-qr-card__qr {
+  border-radius: 0.85rem;
+  background: #ffffff;
+  padding: 4px;
+}
+
+.iphone-frame__title,
+.desktop-qr-card__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.iphone-frame__sub,
+.desktop-qr-card__sub {
+  font-size: 0.68rem;
+  color: #6e6e73;
+}
+
+.desktop-qr-card {
+  width: 290px;
+  padding: 1.25rem 1.4rem;
+  border-radius: 1.75rem;
+  background: rgba(28, 28, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f5f5f7;
+}
+
+.desktop-qr-card__sub {
+  color: #a1a1a6;
+}
+
+.qr-scan-progress {
+  width: 210px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.qr-scan-progress__bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  animation: qr-scan-fill 3.8s linear forwards;
+}
+
+@keyframes qr-scan-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* Corrige pestañas Analítica/Indicadores/Operaciones en dark mode dentro de la MacBook */
+.mac-screen--dark .mac-erp__tabs {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__tab--active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: var(--preview-accent, #0a84ff) !important;
+  box-shadow: none !important;
+}
+
+.mac-screen--dark .mac-erp__org-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f5f5f7 !important;
+}
+
+/* Showcase suave Móvil (iPhone alto) → Tablet (iPad) → Escritorio (iMac), solo QR adentro */
+.device-qr-showcase {
+  width: 100%;
+  min-height: 332px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.95rem;
+  animation: device-morph-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes device-morph-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.device-qr-img {
+  display: block;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  padding: 6px;
+}
+
+/* iPhone más alto y estilizado */
+.device-qr-showcase .iphone-frame {
+  width: 162px;
+  height: 298px;
+  padding: 9px;
+  border-radius: 2.35rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+}
+
+.device-qr-showcase .iphone-frame__screen {
+  flex: 1;
+  border-radius: 1.75rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+/* Tablet (iPad) */
+.ipad-frame {
+  width: 248px;
+  height: 214px;
+  padding: 11px;
+  border-radius: 1.65rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ipad-frame__camera {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3a3a3c;
+  margin-bottom: 6px;
+}
+
+.ipad-frame__screen {
+  width: 100%;
+  flex: 1;
+  border-radius: 1.1rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Escritorio (iMac) */
+.imac-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imac-frame__bezel {
+  width: 296px;
+  height: 196px;
+  padding: 10px 10px 14px;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #18181a 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.42);
+  display: flex;
+}
+
+.imac-frame__screen {
+  flex: 1;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imac-frame__stand {
+  width: 44px;
+  height: 28px;
+  background: linear-gradient(180deg, #3a3a3d 0%, #525256 100%);
+}
+
+.imac-frame__foot {
+  width: 112px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #636366 0%, #3a3a3c 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+
+.mac-mockup--qr {
+  width: 100%;
+  max-width: 410px;
+}
+
+.mac-mockup--qr .mac-mockup__lid {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.mac-screen--qr {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 224px !important;
+  min-height: 224px !important;
+  padding: 1rem !important;
+  background: #ffffff !important;
+}
+
+
+/* Elimina bordes y brillos blancos internos de la pantalla y tarjetas de la MacBook en modo oscuro */
+.mac-stage--dark .mac-screen,
+.mac-screen--dark {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.mac-screen--dark .mac-erp__topbar,
+.mac-screen--dark .mac-erp__kpi,
+.mac-screen--dark .mac-erp__chart-box {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.mac-stage--dark .mac-mockup__lid,
+.mac-stage--dark .mac-mockup__base {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+
+/* Morphing continuo iPhone → Tablet → MacBook alrededor de un QR 100% estable */
+.morph-device {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-device__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.36);
+  transition:
+    width 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device__notch {
+  background: #0a0a0c;
+  border-radius: 999px;
+  transition: width 560ms ease, height 560ms ease, margin 560ms ease, opacity 440ms ease;
+}
+
+.morph-device__screen {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-radius 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device .device-qr-img {
+  transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device__home-bar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transition: opacity 420ms ease, width 520ms ease;
+}
+
+.morph-device__mac-base {
+  width: 0;
+  max-width: 100%;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-radius: 0.15rem 0.15rem 0.85rem 0.85rem;
+  background: linear-gradient(180deg, #4b4b50 0%, #242428 60%, #121214 100%);
+  display: flex;
+  justify-content: center;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.34);
+  transition: width 720ms cubic-bezier(0.22, 1, 0.36, 1), height 460ms ease, opacity 460ms ease;
+}
+
+.morph-device__mac-lip {
+  width: 58px;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  background: #6b6b72;
+}
+
+/* Estado 1: iPhone alto y estilizado */
+.morph-device--mobile .morph-device__body {
+  width: 158px;
+  height: 292px;
+  padding: 9px;
+  border-radius: 2.35rem;
+}
+
+.morph-device--mobile .morph-device__notch {
+  width: 52px;
+  height: 13px;
+  margin: 2px 0 8px;
+  opacity: 1;
+}
+
+.morph-device--mobile .morph-device__screen {
+  border-radius: 1.7rem;
+}
+
+.morph-device--mobile .device-qr-img {
+  transform: scale(0.92);
+}
+
+.morph-device--mobile .morph-device__home-bar {
+  opacity: 1;
+  width: 44px;
+}
+
+/* Estado 2: Tablet (iPad) horizontal */
+.morph-device--tablet .morph-device__body {
+  width: 288px;
+  height: 210px;
+  padding: 11px;
+  border-radius: 1.6rem;
+}
+
+.morph-device--tablet .morph-device__notch {
+  width: 7px;
+  height: 7px;
+  margin: 0 0 6px;
+  opacity: 0.85;
+}
+
+.morph-device--tablet .morph-device__screen {
+  border-radius: 1rem;
+}
+
+.morph-device--tablet .device-qr-img {
+  transform: scale(1);
+}
+
+.morph-device--tablet .morph-device__home-bar {
+  opacity: 0.7;
+  width: 64px;
+}
+
+/* Estado 3: Escritorio (MacBook panorámica con base) */
+.morph-device--desktop .morph-device__body {
+  width: 360px;
+  height: 214px;
+  padding: 12px 12px 10px;
+  border-radius: 1.15rem 1.15rem 0.25rem 0.25rem;
+}
+
+.morph-device--desktop .morph-device__notch {
+  width: 5px;
+  height: 5px;
+  margin: 0 0 5px;
+  opacity: 0.7;
+}
+
+.morph-device--desktop .morph-device__screen {
+  border-radius: 0.55rem;
+}
+
+.morph-device--desktop .device-qr-img {
+  transform: scale(1.06);
+}
+
+.morph-device--desktop .morph-device__mac-base {
+  width: 412px;
+  height: 16px;
+  opacity: 1;
+}
+
+.qr-device-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.qr-device-step {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 240ms ease, color 240ms ease, transform 240ms ease;
+}
+
+.qr-device-step:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.qr-device-step--active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.qr-scan-segments {
+  width: 240px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.qr-scan-segment {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.qr-scan-segment__fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.qr-scan-segment__fill--done {
+  transform: scaleX(1);
+}
+
+.qr-scan-segment__fill--active {
+  animation: qr-scan-fill 4200ms linear forwards;
+}
+
+/* Toggle estilo iOS minimalista sin fondo bajo el personaje 3D */
+.login-autoexplain-toggle {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.login-autoexplain-toggle:hover {
+  opacity: 0.9;
+}
+
+.login-autoexplain-toggle:active {
+  transform: scale(0.97);
+}
+
+.login-autoexplain-toggle__track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.36);
+  transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.login-autoexplain-toggle--on .login-autoexplain-toggle__track {
+  background: #34c759;
+}
+
+.login-autoexplain-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.login-autoexplain-toggle--on .login-autoexplain-toggle__thumb {
+  transform: translateX(14px);
+}
+
+.login-autoexplain-toggle__label {
+  line-height: 1;
+}
+
+/* Cuadro desplegable hacia abajo del selector de color en la miniatura de la MacBook */
+.mac-mini-color-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mac-mini-color-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: -6px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, 10px);
+  gap: 5px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.92);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mac-screen--dark .mac-mini-color-popover {
+  background: rgba(34, 34, 38, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.48);
+}
+
+.mac-mini-color-popover--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mac-mini-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: transform 180ms ease;
+}
+
+.mac-mini-color-dot--active {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--preview-accent, #007aff);
+}
+
+/* Mini popover de Accesibilidad (Visión para daltonismo + Voz) */
+.mac-mini-a11y-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 32;
+  width: 158px;
+  padding: 7px 8px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
+  color: #1d1d1f;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.92);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mac-mini-a11y-popover--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mac-mini-a11y-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #f2f2f7;
+  margin-bottom: 6px;
+}
+
+.mac-mini-a11y-tab {
+  text-align: center;
+  font-size: 0.5rem;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 5px;
+  color: #6e6e73;
+}
+
+.mac-mini-a11y-tab--active {
+  background: #ffffff;
+  color: var(--preview-accent, #7c3aed);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.mac-mini-a11y-vision-box,
+.mac-mini-a11y-voice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mac-mini-a11y-sub {
+  font-size: 0.45rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6e6e73;
+}
+
+.mac-mini-a11y-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.mac-mini-a11y-pill {
+  text-align: center;
+  padding: 2.5px 2px;
+  border-radius: 6px;
+  background: #f2f2f7;
+  color: #3a3a3c;
+  font-size: 0.43rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mac-mini-a11y-pill--active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+}
+
+.mac-mini-a11y-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 0.48rem;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.mac-mini-a11y-on {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.42rem;
+  font-weight: 800;
+}
+
+.mac-mini-a11y-on--off {
+  background: #d1d5db;
+  color: #4b5563;
+}
+
+.mac-mini-a11y-caption {
+  margin: 0;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: rgba(124, 58, 237, 0.09);
+  color: #4c1d95;
+  font-size: 0.45rem;
+  font-weight: 600;
+}
+
+.mac-mini-voice-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 9px;
+}
+
+.mac-mini-voice-eq i {
+  display: block;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--preview-accent, #7c3aed);
+  animation: mac-voice-bar 620ms ease-in-out infinite alternate;
+}
+
+.mac-mini-voice-eq i:nth-child(1) {
+  height: 4px;
+}
+
+.mac-mini-voice-eq i:nth-child(2) {
+  height: 9px;
+  animation-delay: 140ms;
+}
+
+.mac-mini-voice-eq i:nth-child(3) {
+  height: 6px;
+  animation-delay: 280ms;
+}
+
+@keyframes mac-voice-bar {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Simulación visual nítida de daltonismo Rojo-Verde + alto contraste en la miniatura */
+.mac-screen--daltonism .mac-erp__kpis,
+.mac-screen--daltonism .mac-erp__charts {
+  filter: contrast(1.22) saturate(0.88) hue-rotate(-18deg);
+}
+
+.mac-screen--daltonism .mac-erp__kpi,
+.mac-screen--daltonism .mac-erp__chart-box {
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.28) !important;
+}
+
+.mac-screen--daltonism .mac-erp__tab--active {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Foco de lectura por voz sobre tarjeta */
+.mac-erp__kpi--voice-read {
+  box-shadow: 0 0 0 2px var(--preview-accent, #7c3aed), 0 6px 14px rgba(124, 58, 237, 0.22) !important;
+}
+
+/* Guía seccionando primero KPIs y luego Flujo de ventas */
+.mac-screen--guide-kpis .mac-erp__charts,
+.mac-screen--guide-chart .mac-erp__kpis {
+  opacity: 0.28;
+  transition: opacity 280ms ease;
+}
+
+.mac-erp__kpis--spotlight,
+.mac-erp__chart-box--spotlight {
+  position: relative;
+  z-index: 22;
+  border-radius: 0.78rem;
+  box-shadow: 0 0 0 2px var(--preview-accent, #7c3aed), 0 10px 24px rgba(15, 23, 42, 0.18) !important;
+}
+
+.mac-mini-guide-card {
+  position: absolute;
+  left: 16%;
+  bottom: 10px;
+  z-index: 28;
+  width: 214px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.24);
+  color: #1d1d1f;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: apple-text-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mac-mini-guide-card--top-right {
+  left: auto;
+  right: 12px;
+  bottom: auto;
+  top: 46px;
+}
+
+.mac-mini-guide-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mac-mini-guide-card__tag {
+  font-size: 0.45rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--preview-accent, #7c3aed);
+}
+
+.mac-mini-guide-card__voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.1);
+  color: var(--preview-accent, #7c3aed);
+  font-size: 0.44rem;
+  font-weight: 700;
+}
+
+.mac-mini-guide-card strong {
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mac-mini-guide-card p {
+  margin: 0;
+  font-size: 0.49rem;
+  line-height: 1.32;
+  color: #4b5563;
+}
+
+.mac-mini-guide-card__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.mac-mini-guide-card__dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.18);
+}
+
+.mac-mini-guide-card__dots span.is-active {
+  width: 14px;
+  background: var(--preview-accent, #7c3aed);
+}
+
+/* Efecto onda circular rápido y fluido (GPU) al cambiar tema o color */
+.mac-theme-wave {
+  position: absolute;
+  z-index: 15;
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  margin-top: -210px;
+  border-radius: 9999px;
+  background: var(--wave-color, #007aff);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transform: translateZ(0) scale(0);
+  animation: mac-theme-circle-wave 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mac-theme-circle-wave {
+  0% {
+    opacity: 0.48;
+    transform: translateZ(0) scale(0.03);
+  }
+  60% {
+    opacity: 0.24;
+    transform: translateZ(0) scale(0.82);
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(0) scale(1.12);
   }
 }

@@ -26,6 +26,7 @@ import com.erp.features.billing.domain.model.Plan;
 import com.erp.features.tenancy.api.ActorTenants;
 import com.erp.features.tenancy.api.ActorTransactions;
 import com.erp.features.tenancy.api.CompanyProfile;
+import com.erp.features.tenancy.api.DuplicateCompanyException;
 import com.erp.features.tenancy.api.TenantId;
 import com.erp.features.tenancy.api.TenantProvisioning;
 import org.slf4j.Logger;
@@ -195,7 +196,12 @@ public class OnboardingService {
             Plan plan = plans.find(checkout.planCode()).orElseThrow(() -> new BillingException("PLAN_NOT_FOUND"));
             Instant start = clock.instant();
             Instant periodEnd = start.atZone(ZoneOffset.UTC).plusMonths(plan.billingPeriodMonths()).toInstant();
-            provisioning.provisionOwnedTenant(new TenantId(checkout.tenantId()), actor, profile, plan.permissions());
+            try {
+                provisioning.provisionOwnedTenant(new TenantId(checkout.tenantId()), actor, profile, plan.permissions());
+            } catch (DuplicateCompanyException exception) {
+                String code = "taxId".equals(exception.field()) ? "DUPLICATE_TAX_ID" : "DUPLICATE_COMPANY_NAME";
+                throw new BillingException(code, exception);
+            }
             subscriptions.insertActive(checkout.tenantId(), plan.code(), checkout.id(), actor.value(), start, periodEnd);
             if (!checkouts.markCompleted(checkout.id())) {
                 throw new BillingException("CHECKOUT_ALREADY_COMPLETED");

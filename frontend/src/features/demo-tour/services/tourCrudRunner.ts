@@ -156,9 +156,9 @@ function makeTourTag(): string {
 
 function getTiming(stepDurationMs: number): { charMs: number; pauseMs: number } {
   if (stepDurationMs <= 2000) return { charMs: 0, pauseMs: 10 }
-  if (stepDurationMs <= 9000) return { charMs: 12, pauseMs: 260 }
-  if (stepDurationMs <= 16000) return { charMs: 22, pauseMs: 420 }
-  return { charMs: 32, pauseMs: 560 }
+  if (stepDurationMs <= 12000) return { charMs: 28, pauseMs: 560 }
+  if (stepDurationMs <= 22000) return { charMs: 38, pauseMs: 760 }
+  return { charMs: 46, pauseMs: 920 }
 }
 
 function findRowTriggerByText(rowText: string, triggerSelector: string): HTMLButtonElement | null {
