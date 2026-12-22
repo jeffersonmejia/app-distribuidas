@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from '../../../app/router'
 import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
-import { DEMO_TOUR_STEPS } from '../data/tourSteps'
+import { getTourStepsForRole, TOUR_ROLE_OPTIONS } from '../data/tourSteps'
 import {
   isTourFeatureAvailable,
   performLocalTourLogin,
@@ -11,7 +11,7 @@ import {
   saveTourTogglePreference,
 } from '../services/tourAuth'
 import { isTourCrudAction, runTourCrudAction } from '../services/tourCrudRunner'
-import type { TourDurationMinutes, TourStep } from '../types/tour'
+import type { TourDurationMinutes, TourRoleFilter, TourStep } from '../types/tour'
 import './DemoTourOverlay.css'
 
 interface RectBox {
@@ -21,7 +21,6 @@ interface RectBox {
   height: number
 }
 
-const TOTAL_WEIGHT = DEMO_TOUR_STEPS.reduce((sum, s) => sum + s.weight, 0)
 const POPOVER_WIDTH = 408
 const POPOVER_HEIGHT = 285
 
@@ -115,6 +114,7 @@ export function DemoTourOverlay() {
   const [isRunning, setIsRunning] = useState<boolean>(false)
   const [isPaused, setIsPaused] = useState<boolean>(false)
   const [stepIndex, setStepIndex] = useState<number>(0)
+  const [selectedRole, setSelectedRole] = useState<TourRoleFilter>('todos')
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0)
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
@@ -138,12 +138,17 @@ export function DemoTourOverlay() {
     isPausedRef.current = isPaused
   }, [isPaused])
 
-  const currentStep: TourStep = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
+  const activeSteps = useMemo(() => getTourStepsForRole(selectedRole), [selectedRole])
+  const totalWeight = useMemo(
+    () => activeSteps.reduce((sum, step) => sum + step.weight, 0),
+    [activeSteps],
+  )
+  const currentStep: TourStep = activeSteps[stepIndex] ?? activeSteps[0]
   const totalDurationSeconds = durationMinutes * 60
   const stepDurationMs = useMemo(() => {
-    const share = currentStep.weight / TOTAL_WEIGHT
+    const share = currentStep.weight / totalWeight
     return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
-  }, [currentStep.weight, totalDurationSeconds])
+  }, [currentStep.weight, totalDurationSeconds, totalWeight])
 
   useEffect(() => {
     stepDurationMsRef.current = stepDurationMs
@@ -153,13 +158,13 @@ export function DemoTourOverlay() {
     if (runTokenRef.current !== expectedToken) return
     if (isPausedRef.current || !stepActionDoneRef.current || !stepTimerDoneRef.current) return
     setStepIndex((current) => {
-      if (current < DEMO_TOUR_STEPS.length - 1) {
+      if (current < activeSteps.length - 1) {
         return current + 1
       }
       setIsPaused(true)
       return current
     })
-  }, [])
+  }, [activeSteps.length])
 
   const clearZoom = useCallback(() => {
     if (zoomedElRef.current) {
@@ -240,6 +245,15 @@ export function DemoTourOverlay() {
     }
   }
 
+  const handleRoleChange = (nextRole: TourRoleFilter) => {
+    setSelectedRole(nextRole)
+    setStepIndex(0)
+    setElapsedSeconds(0)
+    if (isRunning) {
+      restartFromCleanLogout()
+    }
+  }
+
   const handleStopTour = () => {
     runTokenRef.current += 1
     clearZoom()
@@ -278,7 +292,7 @@ export function DemoTourOverlay() {
   // Ejecución animada de cada etapa (se dispara EXACTAMENTE UNA VEZ por paso/reinicio)
   useEffect(() => {
     if (!isRunning) return
-    const step = DEMO_TOUR_STEPS[stepIndex] ?? DEMO_TOUR_STEPS[0]
+    const step = activeSteps[stepIndex] ?? activeSteps[0]
     const token = ++runTokenRef.current
     const isActive = () => runTokenRef.current === token
 
@@ -411,7 +425,7 @@ export function DemoTourOverlay() {
     }
 
     void executeStep()
-  }, [isRunning, stepIndex, restartNonce, tryAdvanceStep])
+  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep])
 
   // Temporizador mínimo por etapa: avanza cuando terminan el tiempo y el flujo CRUD en vivo
   useEffect(() => {
@@ -430,7 +444,7 @@ export function DemoTourOverlay() {
   }
 
   const popoverPos = computePopoverPosition(spotlight)
-  const progressPct = Math.round(((stepIndex + 1) / DEMO_TOUR_STEPS.length) * 100)
+  const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
   const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
 
   return (
@@ -476,6 +490,19 @@ export function DemoTourOverlay() {
                   </span>
                 </button>
               </div>
+
+              <select
+                aria-label="Rol del tour"
+                className="demo-tour-launcher__select"
+                value={selectedRole}
+                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+              >
+                {TOUR_ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
 
               <select
                 aria-label="Duración inicial del tour"
@@ -550,7 +577,7 @@ export function DemoTourOverlay() {
           <footer className="demo-tour-popover__footer">
             <div className="demo-tour-popover__meta">
               <span className="demo-tour-popover__stage">
-                Etapa {stepIndex + 1}/{DEMO_TOUR_STEPS.length}
+                Etapa {stepIndex + 1}/{activeSteps.length}
               </span>
               <span className="demo-tour-popover__timer">
                 {formatTime(elapsedSeconds)} / {formatTime(totalDurationSeconds)}
@@ -558,6 +585,18 @@ export function DemoTourOverlay() {
             </div>
 
             <div className="demo-tour-popover__controls">
+              <select
+                aria-label="Rol activo del tour"
+                className="demo-tour-popover__select"
+                value={selectedRole}
+                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+              >
+                {TOUR_ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="Duración del tour"
                 className="demo-tour-popover__select"
@@ -593,8 +632,8 @@ export function DemoTourOverlay() {
                 className="demo-tour-ctrl"
                 aria-label="Siguiente"
                 title="Siguiente"
-                disabled={stepIndex >= DEMO_TOUR_STEPS.length - 1}
-                onClick={() => setStepIndex((i) => Math.min(DEMO_TOUR_STEPS.length - 1, i + 1))}
+                disabled={stepIndex >= activeSteps.length - 1}
+                onClick={() => setStepIndex((i) => Math.min(activeSteps.length - 1, i + 1))}
               >
                 ›
               </button>

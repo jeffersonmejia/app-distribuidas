@@ -1,6 +1,58 @@
 // SOLID: SRP — GUION DEL TOUR DEL ERP CON ENFOQUE EJECUTIVO Y TÉCNICO, VERSIONES Y FOCO INTERNO.
 
-import type { TourStep } from '../types/tour'
+import type { TourRoleFilter, TourRoleOption, TourStep } from '../types/tour'
+
+export const TOUR_ROLE_OPTIONS: TourRoleOption[] = [
+  { value: 'todos', label: 'Todos los roles' },
+  { value: 'admin', label: 'Admin Global' },
+  { value: 'gerente', label: 'Gerente General' },
+  { value: 'ventas', label: 'Vendedor (POS + CRM)' },
+  { value: 'contabilidad', label: 'Contador (Finanzas)' },
+  { value: 'inventario', label: 'Jefe de Inventario' },
+  { value: 'operaciones', label: 'Proyectos y Marketing' },
+]
+
+const ROLE_STEP_IDS: Record<Exclude<TourRoleFilter, 'todos'>, readonly string[]> = {
+  admin: [
+    'welcome-auth',
+    'auto-login-admin',
+    'sidebar-rbac',
+    'dashboard-subnav',
+    'dashboard-operations',
+    'dashboard-management',
+    'admin-approvals',
+    'settings-module',
+    'defense-summary',
+  ],
+  gerente: [
+    'welcome-auth',
+    'auto-login-admin',
+    'dashboard-subnav',
+    'dashboard-operations',
+    'dashboard-management',
+    'crm-module',
+    'inventory-module',
+    'pos-module',
+    'accounting-module',
+    'projects-module',
+    'marketing-module',
+    'settings-module',
+    'defense-summary',
+  ],
+  ventas: ['welcome-auth', 'role-vendedor', 'crm-module', 'pos-module', 'defense-summary'],
+  contabilidad: ['welcome-auth', 'role-contador', 'accounting-module', 'defense-summary'],
+  inventario: ['welcome-auth', 'auto-login-admin', 'inventory-module', 'defense-summary'],
+  operaciones: ['welcome-auth', 'auto-login-admin', 'projects-module', 'marketing-module', 'defense-summary'],
+}
+
+// SOLID: OCP — FILTRA EL GUION DEL TOUR POR ROL SIN DUPLICAR DEFINICIONES DE PASOS.
+export function getTourStepsForRole(role: TourRoleFilter): TourStep[] {
+  if (role === 'todos') {
+    return DEMO_TOUR_STEPS
+  }
+  const allowed = new Set(ROLE_STEP_IDS[role])
+  return DEMO_TOUR_STEPS.filter((step) => allowed.has(step.id))
+}
 
 export const DEMO_TOUR_STEPS: TourStep[] = [
   {
