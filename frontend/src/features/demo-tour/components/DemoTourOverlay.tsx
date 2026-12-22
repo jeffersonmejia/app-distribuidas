@@ -75,15 +75,16 @@ function findElementBySelectors(selectorList?: string): HTMLElement | null {
 }
 
 function clampHighlightRect(raw: DOMRect): RectBox {
-  const top = Math.max(8, raw.top - 6)
-  const left = Math.max(8, raw.left - 6)
-  const maxWidth = Math.max(120, window.innerWidth - left - 16)
-  const maxHeight = Math.max(70, Math.min(raw.height + 12, window.innerHeight - top - 20))
+  const pad = 5
+  const top = Math.max(6, raw.top - pad)
+  const left = Math.max(6, raw.left - pad)
+  const maxWidth = Math.max(24, window.innerWidth - left - 12)
+  const maxHeight = Math.max(24, window.innerHeight - top - 12)
   return {
-    top,
-    left,
-    width: Math.min(raw.width + 12, maxWidth),
-    height: maxHeight,
+    top: Math.round(top),
+    left: Math.round(left),
+    width: Math.round(Math.min(Math.max(24, raw.width + pad * 2), maxWidth)),
+    height: Math.round(Math.min(Math.max(24, raw.height + pad * 2), maxHeight)),
   }
 }
 
@@ -195,19 +196,24 @@ export function DemoTourOverlay() {
   }, [activeSteps.length])
 
   const zoomSettleTimerRef = useRef<number | null>(null)
+  const focusedElRef = useRef<HTMLElement | null>(null)
+  const focusObserverRef = useRef<ResizeObserver | null>(null)
 
   const clearZoom = useCallback(() => {
     if (zoomSettleTimerRef.current !== null) {
       window.clearTimeout(zoomSettleTimerRef.current)
       zoomSettleTimerRef.current = null
     }
+    focusObserverRef.current?.disconnect()
+    focusObserverRef.current = null
+    focusedElRef.current = null
     if (zoomedElRef.current) {
       zoomedElRef.current.classList.remove('demo-tour-zoomed')
       zoomedElRef.current = null
     }
   }, [])
 
-  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA Y AJUSTA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL SIN ZOOM.
+  // SOLID: SRP — ENFOCA, CENTRA EN PANTALLA Y RASTREA EL RECUADRO SPOTLIGHT AL TAMAÑO REAL SIN DESFASES.
   const highlightAndZoom = useCallback(
     (el: HTMLElement | null) => {
       clearZoom()
@@ -216,6 +222,7 @@ export function DemoTourOverlay() {
         return
       }
 
+      focusedElRef.current = el
       const rawRect = el.getBoundingClientRect()
       if (rawRect.height > 0 && (rawRect.top < 72 || rawRect.bottom > window.innerHeight - 24)) {
         el.scrollIntoView?.({ behavior: 'auto', block: 'center', inline: 'nearest' })
@@ -223,12 +230,20 @@ export function DemoTourOverlay() {
 
       const syncRect = () => {
         if (!el.isConnected) return
-        setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
+        const rect = el.getBoundingClientRect()
+        if (rect.width <= 0 || rect.height <= 0) return
+        setSpotlight(clampHighlightRect(rect))
       }
 
       syncRect()
       window.requestAnimationFrame(syncRect)
-      zoomSettleTimerRef.current = window.setTimeout(syncRect, 240)
+      zoomSettleTimerRef.current = window.setTimeout(syncRect, 360)
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(syncRect)
+        ro.observe(el)
+        focusObserverRef.current = ro
+      }
     },
     [clearZoom],
   )
@@ -368,10 +383,24 @@ export function DemoTourOverlay() {
 
     const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
+    const waitForSelector = async (selectors: string, timeoutMs = 1800): Promise<HTMLElement | null> => {
+      const deadline = Date.now() + timeoutMs
+      while (Date.now() < deadline) {
+        if (!isActive()) return null
+        const found = findElementBySelectors(selectors)
+        if (found) {
+          const rect = found.getBoundingClientRect()
+          if (rect.width > 4 && rect.height > 4) return found
+        }
+        await sleep(90)
+      }
+      return findElementBySelectors(selectors)
+    }
+
     const focusElement = async (el: HTMLElement | null) => {
       if (!el || !isActive()) return
       highlightAndZoom(el)
-      await sleep(360)
+      await sleep(620)
     }
 
     const syncBoxes = () => {
@@ -402,21 +431,23 @@ export function DemoTourOverlay() {
           const kind = step.action === 'login-admin' ? 'admin' : 'role'
 
           if (pathnameRef.current !== '/login') {
+            setCrudStatus('Cerrando sesión actual para cambiar de rol…')
             clearAuthSession()
             notifySessionChanged()
             navigateRef.current('/login', { replace: true })
-            await sleep(450)
+            await waitForSelector('#email', 2200)
             if (!isActive()) return
           }
           syncBoxes()
-          await sleep(1400)
+          await sleep(900)
           if (!isActive()) return
 
-          const emailInput = document.querySelector<HTMLInputElement>('#email')
+          const emailInput = (await waitForSelector('#email', 1500)) as HTMLInputElement | null
           const passInput = document.querySelector<HTMLInputElement>('#password')
           const submitBtn = document.querySelector<HTMLElement>('.login-form button[type="submit"]')
 
           if (emailInput) {
+            setCrudStatus(`Ingresando como ${email}…`)
             await focusElement(emailInput)
             if (!isActive()) return
             emailInput.focus()
@@ -424,7 +455,7 @@ export function DemoTourOverlay() {
             for (let i = 1; i <= email.length; i += 1) {
               if (!isActive()) return
               setNativeInputValue(emailInput, email.slice(0, i))
-              await sleep(70)
+              await sleep(65)
             }
           }
 
@@ -436,11 +467,11 @@ export function DemoTourOverlay() {
             for (let i = 1; i <= 14; i += 1) {
               if (!isActive()) return
               setNativeInputValue(passInput, '*'.repeat(i))
-              await sleep(55)
+              await sleep(50)
             }
           }
 
-          await sleep(900)
+          await sleep(700)
           if (!isActive()) return
 
           if (submitBtn) {
@@ -451,26 +482,33 @@ export function DemoTourOverlay() {
           const ok = await performLocalTourLogin(email, kind)
           if (!isActive()) return
           if (ok) {
-            await sleep(800)
+            setCrudStatus(`Sesión iniciada como ${email}`)
+            await sleep(900)
             if (!isActive()) return
             navigateRef.current(step.route === '/login' ? '/' : step.route, { replace: true })
+            await waitForSelector('.app-sidebar__nav, main', 2000)
+          } else {
+            setCrudStatus(`Modo demo: navegando a ${step.route}`)
           }
         } else if (pathnameRef.current !== step.route) {
           navigateRef.current(step.route)
+          await waitForSelector(step.innerSelector ?? step.targetSelector, 1800)
+          if (!isActive()) return
         }
 
         if (step.clickSelector) {
-          await sleep(340)
+          await sleep(420)
           if (!isActive()) return
-          const innerEl = document.querySelector<HTMLElement>(step.clickSelector)
+          const innerEl = await waitForSelector(step.clickSelector, 1200)
           if (innerEl) {
             await focusElement(innerEl)
             if (!isActive()) return
             innerEl.click()
+            await sleep(420)
           }
         }
 
-        await sleep(360)
+        await sleep(320)
         if (!isActive()) return
         syncBoxes()
 

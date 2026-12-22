@@ -316,7 +316,7 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     route: '/settings',
     navSelector: 'a[href="/settings"]',
     targetSelector: 'main',
-    innerSelector: '.page-header, .compact-module-header',
+    innerSelector: '.compact-module-header, .page-header',
     innerLabel: 'Actualización fiscal en vivo',
     title: 'Configuración fiscal de empresa (CRUD)',
     icon: 'settings',
@@ -332,51 +332,11 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     weight: 1.3,
   },
   {
-    id: 'role-vendedor',
-    route: '/pos',
-    targetSelector: '.login-form-card, .app-sidebar__nav',
-    innerSelector: '.login-form, .app-sidebar__nav',
-    innerLabel: 'Perfil comercial limitado',
-    title: 'Cambio en vivo al rol Vendedor',
-    icon: 'role',
-    action: 'login-vendedor',
-    demoEmail: 'vendedor@ventas.com',
-    summary:
-      'Cambiamos en vivo a vendedor@ventas.com con cinco permisos comerciales. Desaparece Administración y el sistema restringe el acceso solo a su rol.',
-    techStack: [
-      { name: 'Keycloak', version: '26', icon: 'keycloak' },
-      { name: 'PostgreSQL', version: 'RLS', icon: 'postgres' },
-    ],
-    techJustification:
-      'Cada sesión emite un JWT propio del usuario y el backend rechaza con 403 cualquier operación fuera de sus permisos asignados, validado doblemente por las políticas RLS en base de datos.',
-    weight: 1.1,
-  },
-  {
-    id: 'role-contador',
-    route: '/accounting',
-    targetSelector: '.login-form-card, .app-sidebar__nav',
-    innerSelector: '.login-form, .app-sidebar__nav',
-    innerLabel: 'Perfil financiero limitado',
-    title: 'Cambio en vivo al rol Contador',
-    icon: 'role',
-    action: 'login-contador',
-    demoEmail: 'contador@contabilidad.com',
-    summary:
-      'Cambiamos en vivo a contador@contabilidad.com con cuatro permisos financieros para operar contabilidad y consultar ventas sin privilegios administrativos.',
-    techStack: [
-      { name: 'Spring Security', version: '6.5', icon: 'shield' },
-      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
-    ],
-    techJustification:
-      'Spring Security 6.5 junto al contexto transaccional de tenant garantizan que el rol financiero acceda exclusivamente a los recursos contables de su propia organización.',
-    weight: 1.1,
-  },
-  {
     id: 'ui-personalization',
     route: '/settings',
     navSelector: 'a[href="/settings"]',
     clickSelector: '[role="tab"][id*="apariencia"], button[role="tab"]:last-of-type',
-    targetSelector: '.module-bar__theme-group, .appearance-tab, main',
+    targetSelector: '.appearance-tab, .module-bar__theme-group, main',
     innerSelector: '.appearance-tab, .module-bar__theme-group',
     innerLabel: 'Tema mate, colores y accesibilidad',
     title: 'Dark Mode mate, colores y accesibilidad inclusiva',
@@ -391,6 +351,46 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     techJustification:
       'Se implementó accesibilidad (paletas para protanopía/tritanopía, alto contraste y lectura por voz) y personalización persistente bajo RLS para reducir fatiga visual, incluir a usuarios con discapacidad visual o daltonismo y facilitar el ERP a personas no contadoras.',
     weight: 1.1,
+  },
+  {
+    id: 'role-vendedor',
+    route: '/pos',
+    targetSelector: '.login-form-card, .app-sidebar__nav',
+    innerSelector: '.login-form-wrapper, .app-sidebar__nav',
+    innerLabel: 'Logout y acceso como Vendedor',
+    title: 'Cambio en vivo al rol Vendedor',
+    icon: 'role',
+    action: 'login-vendedor',
+    demoEmail: 'vendedor@ventas.com',
+    summary:
+      'Cerramos la sesión administrativa e ingresamos en vivo como vendedor@ventas.com con cinco permisos comerciales. Desaparece Administración y el sistema restringe el acceso solo a su rol.',
+    techStack: [
+      { name: 'Keycloak', version: '26', icon: 'keycloak' },
+      { name: 'PostgreSQL', version: 'RLS', icon: 'postgres' },
+    ],
+    techJustification:
+      'Cada sesión emite un JWT propio del usuario y el backend rechaza con 403 cualquier operación fuera de sus permisos asignados, validado doblemente por las políticas RLS en base de datos.',
+    weight: 1.4,
+  },
+  {
+    id: 'role-contador',
+    route: '/accounting',
+    targetSelector: '.login-form-card, .app-sidebar__nav',
+    innerSelector: '.login-form-wrapper, .app-sidebar__nav',
+    innerLabel: 'Logout y acceso como Contador',
+    title: 'Cambio en vivo al rol Contador',
+    icon: 'role',
+    action: 'login-contador',
+    demoEmail: 'contador@contabilidad.com',
+    summary:
+      'Cerramos la sesión de Vendedor e ingresamos en vivo como contador@contabilidad.com con cuatro permisos financieros para operar contabilidad y consultar ventas sin privilegios administrativos.',
+    techStack: [
+      { name: 'Spring Security', version: '6.5', icon: 'shield' },
+      { name: 'PostgreSQL', version: '16', icon: 'postgres' },
+    ],
+    techJustification:
+      'Spring Security 6.5 junto al contexto transaccional de tenant garantizan que el rol financiero acceda exclusivamente a los recursos contables de su propia organización.',
+    weight: 1.4,
   },
   {
     id: 'defense-summary',
