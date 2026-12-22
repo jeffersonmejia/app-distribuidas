@@ -357,6 +357,8 @@
 }
 
 .mac-erp__topbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,6 +416,8 @@
 }
 
 .mac-erp__kpis {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
@@ -858,7 +862,7 @@
 /* Minicursor estilo macOS */
 .mac-cursor {
   position: absolute;
-  z-index: 10;
+  z-index: 40;
   width: 18px;
   height: 18px;
   pointer-events: none;
@@ -1560,7 +1564,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: -6px;
-  z-index: 8;
+  z-index: 30;
   display: grid;
   grid-template-columns: repeat(5, 10px);
   gap: 5px;
@@ -1598,4 +1602,35 @@
 .mac-mini-color-dot--active {
   transform: scale(1.22);
   box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--preview-accent, #007aff);
+}
+
+/* Efecto onda circular al cambiar a modo oscuro o elegir un color */
+.mac-theme-wave {
+  position: absolute;
+  z-index: 15;
+  width: 560px;
+  height: 560px;
+  margin-left: -280px;
+  margin-top: -280px;
+  border-radius: 9999px;
+  background: var(--wave-color, #007aff);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0);
+  animation: mac-theme-circle-wave 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes mac-theme-circle-wave {
+  0% {
+    opacity: 0.42;
+    transform: scale(0.02);
+  }
+  55% {
+    opacity: 0.28;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
 }

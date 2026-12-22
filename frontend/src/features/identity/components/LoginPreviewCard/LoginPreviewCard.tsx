@@ -219,10 +219,18 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [cursorSceneIndex, setCursorSceneIndex] = useState(0)
   const [clicking, setClicking] = useState(false)
+  const [themeWave, setThemeWave] = useState<{
+    id: number
+    x: string
+    y: string
+    color: string
+  } | null>(null)
   const [cursorPos, setCursorPos] = useState<{ left: string; top: string }>({
     left: PREVIEW_SCENES[0].cursorX,
     top: PREVIEW_SCENES[0].cursorY,
   })
+  const cursorPosRef = useRef(cursorPos)
+  cursorPosRef.current = cursorPos
   const [autoExplain, setAutoExplain] = useState<boolean>(readAutoExplainPreference)
   const [tourRunning, setTourRunning] = useState<boolean>(
     () => typeof document !== 'undefined' && document.documentElement.dataset.tourRunning === 'true',
@@ -325,6 +333,18 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       if (nextScene.device === 'mac' && nextScene.targetTool) {
         setClicking(true)
         clickTimer = window.setTimeout(() => setClicking(false), 320)
+        if (
+          nextScene.targetTool === 'dark' ||
+          nextScene.targetTool === 'color-emerald' ||
+          nextScene.targetTool === 'color-violet'
+        ) {
+          setThemeWave({
+            id: Date.now() + nextIndex,
+            x: cursorPosRef.current.left,
+            y: cursorPosRef.current.top,
+            color: nextScene.targetTool === 'dark' ? '#141416' : nextScene.accent,
+          })
+        }
       }
     }, scene.durationMs)
 
@@ -587,6 +607,22 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                         </div>
                       </div>
                     </div>
+
+                    {/* Onda circular al activar dark mode o cambiar color */}
+                    {isAnimating && themeWave ? (
+                      <span
+                        key={themeWave.id}
+                        className="mac-theme-wave"
+                        style={
+                          {
+                            left: themeWave.x,
+                            top: themeWave.y,
+                            '--wave-color': themeWave.color,
+                          } as CSSProperties
+                        }
+                        aria-hidden="true"
+                      />
+                    ) : null}
 
                     {/* Puntero clásico estilo Apple macOS (oculto si el Tour tomó el control o la autoexplicación está desactivada) */}
                     {isAnimating ? (
