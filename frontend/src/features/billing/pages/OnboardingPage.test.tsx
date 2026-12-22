@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { OnboardingPage } from './OnboardingPage'
@@ -20,10 +20,15 @@ async function fillCompany(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('OnboardingPage', () => {
-  it('muestra los tres planes y no permite continuar sin elegir uno', async () => {
+  afterEach(() => {
+    window.sessionStorage.clear()
+  })
+
+  it('muestra los tres planes con promo navideña y no permite continuar sin elegir uno', async () => {
     render(<OnboardingPage repository={new BillingMockRepository()} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
 
     expect(await screen.findByRole('radio', { name: 'Básico' })).toBeInTheDocument()
+    expect(screen.getByText(/Especial de Navidad/)).toBeInTheDocument()
     expect(screen.getAllByRole('radio')).toHaveLength(3)
     expect(screen.getByRole('button', { name: 'Continuar al pago' })).toBeDisabled()
   })
@@ -136,5 +141,24 @@ describe('OnboardingPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
 
     expect(onSignOut).toHaveBeenCalled()
+  })
+
+  it('persiste el pago confirmado al recargar y bloquea volver a pagar', async () => {
+    window.sessionStorage.setItem(
+      'erp.billing.paid_checkout',
+      JSON.stringify({
+        id: 'chk-persisted-1',
+        planCode: 'PROFESIONAL',
+        amount: 39,
+        currency: 'USD',
+        status: 'PAID',
+        providerOrderId: 'ORD-1',
+      }),
+    )
+
+    render(<OnboardingPage repository={new BillingMockRepository()} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
+
+    expect(await screen.findByText('Datos de tu empresa')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Simular pago aprobado' })).not.toBeInTheDocument()
   })
 })

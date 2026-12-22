@@ -71,6 +71,37 @@ function errorMessage(error: unknown): string {
   return error instanceof BillingApiError ? error.message : 'Ocurrió un error inesperado. Intenta nuevamente.'
 }
 
+const PAID_CHECKOUT_STORAGE_KEY = 'erp.billing.paid_checkout'
+const CHRISTMAS_DISCOUNT_PCT = 20
+
+function readPersistedPaidCheckout(): Checkout | null {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return null
+    const raw = window.sessionStorage.getItem(PAID_CHECKOUT_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<Checkout>
+    if (parsed && typeof parsed.id === 'string' && typeof parsed.planCode === 'string' && parsed.status === 'PAID') {
+      return parsed as Checkout
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function writePersistedPaidCheckout(checkout: Checkout | null): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return
+    if (!checkout) {
+      window.sessionStorage.removeItem(PAID_CHECKOUT_STORAGE_KEY)
+      return
+    }
+    window.sessionStorage.setItem(PAID_CHECKOUT_STORAGE_KEY, JSON.stringify(checkout))
+  } catch {
+    // Ignorar errores de almacenamiento privado
+  }
+}
+
 const STEPS: { key: Stage; label: string }[] = [
   { key: 'plan', label: 'Plan' },
   { key: 'payment', label: 'Pago' },
@@ -86,9 +117,9 @@ export function OnboardingPage({
 }: OnboardingPageProps) {
   const [repo] = useState<BillingRepository>(() => repository ?? getBillingRepository())
   const [status, setStatus] = useState<OnboardingStatus | null>(null)
-  const [stage, setStage] = useState<Stage>('plan')
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
-  const [paidCheckout, setPaidCheckout] = useState<Checkout | null>(null)
+  const [paidCheckout, setPaidCheckout] = useState<Checkout | null>(() => readPersistedPaidCheckout())
+  const [stage, setStage] = useState<Stage>(() => (readPersistedPaidCheckout() ? 'company' : 'plan'))
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(() => readPersistedPaidCheckout()?.planCode ?? null)
   const [company, setCompany] = useState<CompanyRegistration>(() => ({ ...EMPTY_COMPANY, contactEmail: userEmail ?? '' }))
   const [companyErrors, setCompanyErrors] = useState<CompanyErrors>({})
   const [error, setError] = useState<string | null>(null)
@@ -103,13 +134,22 @@ export function OnboardingPage({
       const next = await repo.getStatus()
       setStatus(next)
       if (next.step === 'COMPLETED') {
+        writePersistedPaidCheckout(null)
         await onCompleted()
         return
       }
       if (next.step === 'COMPANY_DETAILS' && next.checkout) {
+        writePersistedPaidCheckout(next.checkout)
         setPaidCheckout(next.checkout)
         setSelectedPlan(next.checkout.planCode)
         setStage('company')
+      } else {
+        const persisted = readPersistedPaidCheckout()
+        if (persisted) {
+          setPaidCheckout(persisted)
+          setSelectedPlan(persisted.planCode)
+          setStage('company')
+        }
       }
     } catch (loadError) {
       setError(errorMessage(loadError))
@@ -125,6 +165,7 @@ export function OnboardingPage({
   const plan: Plan | undefined = status?.plans.find((candidate) => candidate.code === selectedPlan)
 
   const handlePaid = useCallback((checkout: Checkout) => {
+    writePersistedPaidCheckout(checkout)
     setPaidCheckout(checkout)
     setError(null)
     setStage('company')
@@ -166,6 +207,7 @@ export function OnboardingPage({
     setError(null)
     try {
       await repo.registerCompany(paidCheckout.id, trimmed)
+      writePersistedPaidCheckout(null)
       setStage('done')
       await onCompleted()
     } catch (registerError) {
@@ -209,7 +251,15 @@ export function OnboardingPage({
         </div>
         <div className="onboarding-header__user">
           {userEmail && <span className="onboarding-header__email">{userEmail}</span>}
-          <Button variant="ghost" size="sm" onClick={() => void onSignOut()} disabled={isBusy}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              writePersistedPaidCheckout(null)
+              void onSignOut()
+            }}
+            disabled={isBusy}
+          >
             Cerrar sesión
           </Button>
         </div>
@@ -241,8 +291,15 @@ export function OnboardingPage({
           <div className="onboarding-center">
             <Button onClick={() => void load()}>Reintentar</Button>
           </div>
-        ) : stage === 'plan' ? (
+        ) : stage === 'plan' && !paidCheckout ? (
           <section aria-labelledby="onboarding-plan-title">
+            <div className="christmas-banner" role="note" aria-label="Promoción navideña">
+              <span className="christmas-banner__icon" aria-hidden="true">🎄</span>
+              <span>
+                <strong>Especial de Navidad:</strong> {CHRISTMAS_DISCOUNT_PCT}% de descuento aplicado en todos los planes empresariales.
+              </span>
+              <span className="christmas-banner__flakes" aria-hidden="true">❄ ✦ ❄</span>
+            </div>
             <h1 id="onboarding-plan-title" className="onboarding-title">Elige el plan para tu empresa</h1>
             <p className="onboarding-subtitle">
               Para usar el sistema necesitas un plan activo. Puedes cambiarlo más adelante.
@@ -250,6 +307,7 @@ export function OnboardingPage({
             <div className="plan-grid" role="radiogroup" aria-label="Planes disponibles">
               {status.plans.map((candidate, index) => {
                 const isSelected = candidate.code === selectedPlan
+                const originalPrice = Number((candidate.priceUsd / (1 - CHRISTMAS_DISCOUNT_PCT / 100)).toFixed(2))
                 return (
                   <button
                     type="button"
@@ -258,15 +316,19 @@ export function OnboardingPage({
                     aria-checked={isSelected}
                     aria-labelledby={`plan-${candidate.code}-name`}
                     aria-describedby={`plan-${candidate.code}-details`}
-                    className={`plan-card${isSelected ? ' is-selected' : ''}${index === 1 ? ' is-featured' : ''}`}
+                    className={`plan-card plan-card--festive${isSelected ? ' is-selected' : ''}${index === 1 ? ' is-featured' : ''}`}
                     onClick={() => setSelectedPlan(candidate.code)}
                   >
-                    {index === 1 && <span className="plan-card__badge">Más popular</span>}
+                    {index === 1 && <span className="plan-card__badge">🎄 Más popular</span>}
+                    <span className="plan-card__promo">🎁 -{CHRISTMAS_DISCOUNT_PCT}% Navidad</span>
                     <span className="plan-card__name" id={`plan-${candidate.code}-name`}>{candidate.name}</span>
                     <span className="plan-card__details" id={`plan-${candidate.code}-details`}>
-                    <span className="plan-card__price">
-                      {formatUsd(candidate.priceUsd)}
-                      <small>/{candidate.billingPeriodMonths === 1 ? 'mes' : `${candidate.billingPeriodMonths} meses`}</small>
+                    <span className="plan-card__price-group">
+                      <span className="plan-card__original-price">{formatUsd(originalPrice)}</span>
+                      <span className="plan-card__price">
+                        {formatUsd(candidate.priceUsd)}
+                        <small>/{candidate.billingPeriodMonths === 1 ? 'mes' : `${candidate.billingPeriodMonths} meses`}</small>
+                      </span>
                     </span>
                     <span className="plan-card__description">{candidate.description}</span>
                     <ul className="plan-card__features">
@@ -286,7 +348,7 @@ export function OnboardingPage({
               </Button>
             </div>
           </section>
-        ) : stage === 'payment' && plan ? (
+        ) : stage === 'payment' && plan && !paidCheckout ? (
           <section aria-labelledby="onboarding-payment-title" className="onboarding-panel">
             <h1 id="onboarding-payment-title" className="onboarding-title">Pago del plan {plan.name}</h1>
             <dl className="payment-summary">

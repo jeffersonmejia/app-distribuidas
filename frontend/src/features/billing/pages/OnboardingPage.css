@@ -143,6 +143,54 @@
   gap: var(--space-5);
 }
 
+.christmas-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 auto var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  max-width: 760px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #b91c1c 0%, #991b1b 50%, #15803d 100%);
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.christmas-banner__icon,
+.christmas-banner__flakes {
+  font-size: var(--font-size-base);
+}
+
+.plan-card--festive {
+  border-top: 4px solid #b91c1c;
+}
+
+.plan-card__promo {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.plan-card__price-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-card__original-price {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
 .plan-card {
   position: relative;
   display: flex;
