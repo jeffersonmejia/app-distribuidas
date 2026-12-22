@@ -234,4 +234,33 @@ describe('LoginPage', () => {
     expect(preview?.querySelectorAll('button, a[href], input, select, textarea')).toHaveLength(0)
     expect(screen.getAllByRole('button', { name: /iniciar sesi\u00f3n/i })).toHaveLength(1)
   })
+
+  it('bloquea el botón de login con correo en modo OIDC federado y resetea estado en pageshow', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'https://kc.example.test/realms/erp-local')
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'erp-frontend')
+    try {
+      const user = userEvent.setup()
+      const repo: SessionRepository = {
+        getCurrentUser: vi.fn().mockResolvedValue(null),
+        getCurrentTenant: vi.fn().mockResolvedValue(null),
+        signInWithProvider: vi.fn(() => new Promise<never>(() => { /* redirect */ })),
+        signOut: vi.fn(),
+      }
+      renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false, repository: repo })
+
+      const submitBtn = screen.getByRole('button', { name: /iniciar sesi\u00f3n/i })
+      expect(submitBtn).toBeDisabled()
+      expect(screen.getByText(/solo está habilitada la autenticación federada/i)).toBeInTheDocument()
+
+      const googleBtn = screen.getByRole('button', { name: /google/i })
+      await user.click(googleBtn)
+      expect(googleBtn).toBeDisabled()
+
+      fireEvent(window, new Event('pageshow'))
+      expect(googleBtn).toBeEnabled()
+      expect(submitBtn).toBeDisabled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
