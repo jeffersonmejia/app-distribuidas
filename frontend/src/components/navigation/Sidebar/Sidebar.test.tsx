@@ -117,4 +117,15 @@ describe('Sidebar Component', () => {
     const status = screen.getByRole('status', { name: 'Cargando secciones' })
     expect(status.querySelectorAll('.app-sidebar__skeleton')).toHaveLength(SIDEBAR_NAV_ITEMS.length)
   })
+
+  it('abre hoja flotante "Más secciones" con los ítems restantes cuando hay más de 5 módulos', async () => {
+    const user = userEvent.setup()
+    renderSidebar('/')
+    const moreBtn = screen.getByRole('button', { name: 'Más secciones' })
+    await user.click(moreBtn)
+    const menu = screen.getByRole('menu', { name: 'Más secciones del sistema' })
+    expect(menu).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Ventas' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Configuración' })).toBeInTheDocument()
+  })
 })
