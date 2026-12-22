@@ -479,30 +479,10 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
               </div>
             )}
           </div>
-
-          <div className="mac-stage__footer mac-apple-reveal mac-apple-reveal--3">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoExplain}
-              aria-label="Autoexplicación"
-              className={`login-autoexplain-toggle${autoExplain ? ' login-autoexplain-toggle--on' : ''}`}
-              onClick={handleToggleAutoExplain}
-            >
-              <span className="login-autoexplain-toggle__track" aria-hidden="true">
-                <span className="login-autoexplain-toggle__thumb" />
-              </span>
-              <span className="login-autoexplain-toggle__label">Autoexplicación</span>
-            </button>
-
-            <p className="mac-stage__caption" aria-hidden="true">
-              Personalización · Accesibilidad · Guía por voz · Móvil y escritorio.
-            </p>
-          </div>
         </div>
 
-        <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
-          <div className="mac-thought">
+        <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3">
+          <div className="mac-thought" aria-hidden="true">
             <span className="mac-thought__bubble" key={isQrMorph ? 'qr-unified' : scene.id}>
               <span className="mac-thought__dots" aria-hidden="true">
                 <i />
@@ -518,10 +498,25 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
           <img
             src="/assets/empresario-3d.png"
             alt=""
+            aria-hidden="true"
             className="mac-exec-3d"
             loading="eager"
             decoding="async"
           />
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoExplain}
+            aria-label="Autoexplicación"
+            className={`login-autoexplain-toggle${autoExplain ? ' login-autoexplain-toggle--on' : ''}`}
+            onClick={handleToggleAutoExplain}
+          >
+            <span className="login-autoexplain-toggle__track" aria-hidden="true">
+              <span className="login-autoexplain-toggle__thumb" />
+            </span>
+            <span className="login-autoexplain-toggle__label">Autoexplicación</span>
+          </button>
         </div>
       </div>
     </div>

@@ -1488,16 +1488,9 @@
   animation: qr-scan-fill 4200ms linear forwards;
 }
 
-/* Toggle estilo iOS para activar/desactivar la autoexplicación en el lado izquierdo del Login */
-.mac-stage__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  width: 100%;
-}
-
+/* Toggle estilo iOS bajo el personaje 3D para activar/desactivar la autoexplicación */
 .login-autoexplain-toggle {
+  margin-top: 0.35rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
