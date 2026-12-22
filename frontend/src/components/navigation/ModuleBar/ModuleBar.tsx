@@ -7,6 +7,7 @@ import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
+import { startGuideVoiceListener } from '../../../features/module-guide/services/guideVoiceTrigger'
 import { readCurrentScreen, stopSpeaking } from '../../../features/identity/services/talkbackService'
 import { playColorBubbleSound, playThemeToggleSound } from '../../../features/identity/services/uiSoundService'
 import { searchGlobalEntries } from './globalSearchIndex'
@@ -44,6 +45,13 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const { settings } = useOrganizationSettings()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [guideVoiceMode, setGuideVoiceMode] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem('erp.guide.voice') === 'true'
+    } catch {
+      return false
+    }
+  })
   const [themeState, setThemeState] = useState<ThemeState>(getCurrentThemeState)
   const [a11yState, setA11yState] = useState<AccessibilityState>(getAccessibilityState)
   const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
@@ -67,6 +75,20 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   useEffect(() => subscribeTheme(setThemeState), [])
   useEffect(() => subscribeAccessibility(setA11yState), [])
   useEffect(() => subscribeOrgLogo(setOrgLogo), [])
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem('erp.guide.voice', String(guideVoiceMode))
+      }
+    } catch {
+      // Ignorar errores de storage
+    }
+    if (!guideVoiceMode) return
+    return startGuideVoiceListener(() => {
+      setGuideOpen(true)
+    })
+  }, [guideVoiceMode])
 
   useEffect(() => {
     if (!paletteOpen && !a11yOpen) return
@@ -297,23 +319,59 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <div className="module-bar__tabs">{tabs}</div>
 
           <div className="module-bar__meta">
-        <button
-          type="button"
-          className="module-bar__guide-btn"
-          onClick={() => setGuideOpen(true)}
-          title="Guía rápida de este módulo"
-          aria-label="Guía del módulo"
-        >
-          <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
-              stroke="currentColor"
-              strokeWidth="1.65"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
+          <div className="module-bar__guide-group">
+            <button
+              type="button"
+              className="module-bar__guide-btn"
+              onClick={() => setGuideOpen(true)}
+              title="Guía rápida de este módulo"
+              aria-label="Guía del módulo"
+            >
+              <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
+                  stroke="currentColor"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={guideVoiceMode}
+              className={`ios-guide-switch${guideVoiceMode ? ' ios-guide-switch--voice' : ''}`}
+              onClick={() => {
+                playThemeToggleSound(!guideVoiceMode)
+                setGuideVoiceMode((prev) => !prev)
+              }}
+              title={
+                guideVoiceMode
+                  ? 'Guía por voz activa: di "guía" para activarla y escucharla'
+                  : 'Guía por toque (activa para decir "guía" por voz)'
+              }
+              aria-label={guideVoiceMode ? 'Modo guía por voz activado' : 'Activar guía por voz'}
+            >
+              <span className="ios-guide-switch__track" aria-hidden="true">
+                <svg className="ios-guide-switch__sf ios-guide-switch__sf--touch" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 11V6.5a1.5 1.5 0 0 1 3 0V11m0 0V9.5a1.5 1.5 0 0 1 3 0V14a5.5 5.5 0 0 1-5.5 5.5h-1.2a5 5 0 0 1-4.1-2.1l-2.3-3.3a1.4 1.4 0 0 1 2.1-1.8L9 13.5V7.5a1.5 1.5 0 0 1 3 0V11"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <svg className="ios-guide-switch__sf ios-guide-switch__sf--mic" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="3.5" width="6" height="10.5" rx="3" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                <span className="ios-guide-switch__thumb" />
+              </span>
+            </button>
+          </div>
 
         <div className="module-bar__theme-group">
           <button
@@ -615,7 +673,13 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           </div>
         </>
       )}
-      {guideOpen ? <ModuleGuideModal pathname={currentPath} onClose={() => setGuideOpen(false)} /> : null}
+      {guideOpen ? (
+        <ModuleGuideModal
+          pathname={currentPath}
+          voiceNarrated={guideVoiceMode}
+          onClose={() => setGuideOpen(false)}
+        />
+      ) : null}
     </header>
   )
 }

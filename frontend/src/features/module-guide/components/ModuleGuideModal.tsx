@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { getGuideForPath } from '../data/moduleGuides'
+import { speakText, stopSpeaking } from '../../identity/services/talkbackService'
 import './ModuleGuideModal.css'
 
 export interface ModuleGuideModalProps {
   pathname: string
   onClose: () => void
+  voiceNarrated?: boolean
 }
 
 interface RectBox {
@@ -86,7 +88,7 @@ function computePopoverPos(
   return clampPopoverToViewport(vh - height - VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN, width, height)
 }
 
-export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
+export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: ModuleGuideModalProps) {
   const guide = getGuideForPath(pathname)
   const [stepIndex, setStepIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
@@ -139,6 +141,12 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [onClose])
+
+  useEffect(() => {
+    if (!voiceNarrated) return
+    speakText(`${guide.moduleName}. ${step.title}. ${step.summary}`)
+    return () => stopSpeaking()
+  }, [voiceNarrated, guide.moduleName, step.title, step.summary])
 
   useEffect(() => {
     if (isPaused) return
