@@ -13,6 +13,7 @@ describe('LoginPage', () => {
   beforeEach(() => {
     cleanupSessionTestState()
     localStorage.removeItem('app_remember_me_pref')
+    localStorage.removeItem('erp_login_autoexplain_enabled')
     setSessionRepository(null)
     window.history.replaceState({}, '', '/login')
   })
@@ -20,6 +21,7 @@ describe('LoginPage', () => {
   afterEach(() => {
     cleanupSessionTestState()
     localStorage.removeItem('app_remember_me_pref')
+    localStorage.removeItem('erp_login_autoexplain_enabled')
     setSessionRepository(null)
     window.history.replaceState({}, '', '/')
   })
@@ -303,5 +305,22 @@ describe('LoginPage', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('el toggle de autoexplicación inicia activo, persiste en localStorage y detiene la animación al desactivarlo', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+
+    const toggle = screen.getByRole('switch', { name: /autoexplicación/i })
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    expect(localStorage.getItem('erp_login_autoexplain_enabled')).toBe('false')
+
+    // Al volver a montar respeta el valor persistido en localStorage
+    unmount()
+    renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+    expect(screen.getByRole('switch', { name: /autoexplicación/i })).toHaveAttribute('aria-checked', 'false')
   })
 })

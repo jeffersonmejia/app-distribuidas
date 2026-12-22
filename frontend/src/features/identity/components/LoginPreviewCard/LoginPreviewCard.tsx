@@ -153,6 +153,18 @@ const BAR_SERIES = [
   { id: 'jun', label: 'J', h: 94 },
 ]
 
+const AUTO_EXPLAIN_STORAGE_KEY = 'erp_login_autoexplain_enabled'
+
+// SOLID: SRP — LEE LA PREFERENCIA PERSISTIDA DE AUTOEXPLICACIÓN EN LOGIN (ACTIVA POR DEFECTO).
+function readAutoExplainPreference(): boolean {
+  if (typeof window === 'undefined') return true
+  try {
+    return window.localStorage.getItem(AUTO_EXPLAIN_STORAGE_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 interface LoginPreviewCardProps {
   heading?: ReactNode
 }
@@ -160,10 +172,27 @@ interface LoginPreviewCardProps {
 export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [clicking, setClicking] = useState(false)
+  const [autoExplain, setAutoExplain] = useState<boolean>(readAutoExplainPreference)
   const [tourRunning, setTourRunning] = useState<boolean>(
     () => typeof document !== 'undefined' && document.documentElement.dataset.tourRunning === 'true',
   )
   const stageRef = useRef<HTMLDivElement | null>(null)
+
+  const handleToggleAutoExplain = () => {
+    setAutoExplain((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(AUTO_EXPLAIN_STORAGE_KEY, String(next))
+      } catch {
+        // Ignorar errores de almacenamiento privado
+      }
+      if (!next) {
+        setSceneIndex(0)
+        setClicking(false)
+      }
+      return next
+    })
+  }
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
@@ -181,10 +210,11 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
     return () => observer.disconnect()
   }, [])
 
-  const scene = tourRunning ? PREVIEW_SCENES[0] : (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0])
+  const isAnimating = autoExplain && !tourRunning
+  const scene = isAnimating ? (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]) : PREVIEW_SCENES[0]
 
   useEffect(() => {
-    if (tourRunning) return
+    if (!isAnimating) return
     let clickTimer: number | null = null
     const id = window.setTimeout(() => {
       setSceneIndex((prev) => (prev + 1) % PREVIEW_SCENES.length)
@@ -195,12 +225,12 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       window.clearTimeout(id)
       if (clickTimer !== null) window.clearTimeout(clickTimer)
     }
-  }, [tourRunning, sceneIndex, scene.durationMs])
+  }, [isAnimating, sceneIndex, scene.durationMs])
 
   useEffect(() => {
     const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
     if (!loginRoot) return
-    if (tourRunning) {
+    if (!isAnimating) {
       delete loginRoot.dataset.loginDark
       loginRoot.style.removeProperty('--brand')
       return
@@ -211,7 +241,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       delete loginRoot.dataset.loginDark
       loginRoot.style.removeProperty('--brand')
     }
-  }, [tourRunning, scene.dark, scene.accent])
+  }, [isAnimating, scene.dark, scene.accent])
 
   const isQrMorph = scene.device !== 'mac'
   const qrMorphMode: 'mobile' | 'tablet' | 'desktop' =
@@ -422,8 +452,8 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                       </div>
                     </div>
 
-                    {/* Puntero clásico estilo Apple macOS (oculto si el Tour tomó el control) */}
-                    {!tourRunning ? (
+                    {/* Puntero clásico estilo Apple macOS (oculto si el Tour tomó el control o la autoexplicación está desactivada) */}
+                    {isAnimating ? (
                       <div
                         className={`mac-cursor${clicking ? ' mac-cursor--click' : ''}`}
                         style={{ left: scene.cursorX, top: scene.cursorY }}
@@ -450,9 +480,25 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
             )}
           </div>
 
-          <p className="mac-stage__caption mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
-            Personalización · Accesibilidad · Guía por voz · Móvil y escritorio.
-          </p>
+          <div className="mac-stage__footer mac-apple-reveal mac-apple-reveal--3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoExplain}
+              aria-label="Autoexplicación"
+              className={`login-autoexplain-toggle${autoExplain ? ' login-autoexplain-toggle--on' : ''}`}
+              onClick={handleToggleAutoExplain}
+            >
+              <span className="login-autoexplain-toggle__track" aria-hidden="true">
+                <span className="login-autoexplain-toggle__thumb" />
+              </span>
+              <span className="login-autoexplain-toggle__label">Autoexplicación</span>
+            </button>
+
+            <p className="mac-stage__caption" aria-hidden="true">
+              Personalización · Accesibilidad · Guía por voz · Móvil y escritorio.
+            </p>
+          </div>
         </div>
 
         <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">

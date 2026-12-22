@@ -1487,3 +1487,73 @@
 .qr-scan-segment__fill--active {
   animation: qr-scan-fill 4200ms linear forwards;
 }
+
+/* Toggle estilo iOS para activar/desactivar la autoexplicación en el lado izquierdo del Login */
+.mac-stage__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  width: 100%;
+}
+
+.login-autoexplain-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.7rem 0.28rem 0.34rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease, transform 180ms ease;
+}
+
+.login-autoexplain-toggle:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.login-autoexplain-toggle:active {
+  transform: scale(0.97);
+}
+
+.login-autoexplain-toggle__track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.36);
+  transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.login-autoexplain-toggle--on .login-autoexplain-toggle__track {
+  background: #34c759;
+}
+
+.login-autoexplain-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.login-autoexplain-toggle--on .login-autoexplain-toggle__thumb {
+  transform: translateX(14px);
+}
+
+.login-autoexplain-toggle__label {
+  line-height: 1;
+}

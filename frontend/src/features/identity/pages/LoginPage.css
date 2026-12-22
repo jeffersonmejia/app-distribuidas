@@ -478,19 +478,53 @@
 
 @media (max-width: 899px) {
   .login-screen {
-    padding: var(--space-4);
+    padding: 0;
+    align-items: stretch;
+    background: var(--surface-canvas, #ffffff);
   }
   .login-shell {
-    max-width: 480px;
+    max-width: 100%;
+    width: 100%;
+    min-height: 100dvh;
+    gap: 0;
   }
   .login-brand-card {
     display: none;
   }
   .login-form-card {
     width: 100%;
-    max-width: 480px;
-    min-height: auto;
-    padding: var(--space-8);
+    max-width: 100%;
+    min-height: 100dvh;
+    height: auto;
+    padding: 1.15rem 1.15rem 1.25rem;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+  .login-logo-header {
+    margin-bottom: 0.15rem;
+  }
+  .login-form-wrapper {
+    max-width: 100%;
+    margin-block: 0.35rem auto;
+    padding-block: 0;
+  }
+  .login-form-intro {
+    margin-bottom: 0.9rem;
+  }
+  .login-form {
+    gap: 0.75rem;
+  }
+  .login-divider {
+    margin: 0.75rem 0;
+  }
+  .login-footer {
+    margin-top: 0.5rem;
   }
 }
 
@@ -598,4 +632,12 @@ body:has(.login-screen[data-login-dark='true']) {
   background: rgba(36, 36, 38, 0.85) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #c7c7cc !important;
+}
+
+@media (max-width: 899px) {
+  .login-screen[data-login-dark='true'] .login-form-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
 }
