@@ -27,14 +27,14 @@ describe('DemoTourOverlay', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(screen.getByText('Etapa 1/18')).toBeInTheDocument()
     expect(screen.getAllByText(/Keycloak/i).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText('10:00')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Tiempo restante de etapa/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
     expect(screen.getByText('Etapa 2/18')).toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Duración del tour'), '5')
     expect(screen.getByText('Etapa 2/18')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Tiempo restante 04:/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Tiempo restante de etapa/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Salir' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

@@ -556,8 +556,8 @@
 
 .demo-tour-ring {
   position: relative;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.35rem;
+  height: 3.35rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -573,20 +573,20 @@
 .demo-tour-ring__bg {
   fill: none;
   stroke: rgba(29, 29, 31, 0.1);
-  stroke-width: 3;
+  stroke-width: 3.25;
 }
 
 .demo-tour-ring__fg {
   fill: none;
   stroke: #007aff;
-  stroke-width: 3;
+  stroke-width: 3.25;
   stroke-linecap: round;
-  transition: stroke-dashoffset 450ms ease;
+  transition: stroke-dashoffset 450ms linear;
 }
 
 .demo-tour-ring__time {
   position: absolute;
-  font-size: 0.62rem;
+  font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;

@@ -124,7 +124,7 @@ export function DemoTourOverlay() {
   const [stepIndex, setStepIndex] = useState<number>(0)
   const [selectedRole, setSelectedRole] = useState<TourRoleFilter>('todos')
   const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(10 * 60)
+  const [stepRemainingSec, setStepRemainingSec] = useState<number>(0)
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
   const [restartNonce, setRestartNonce] = useState<number>(0)
   const [crudStatus, setCrudStatus] = useState<string | null>(null)
@@ -162,9 +162,12 @@ export function DemoTourOverlay() {
     return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
   }, [currentStep.weight, totalDurationSeconds, totalWeight])
 
+  const stepTotalSeconds = Math.max(5, Math.round(stepDurationMs / 1000))
+
   useEffect(() => {
     stepDurationMsRef.current = stepDurationMs
-  }, [stepDurationMs])
+    setStepRemainingSec(stepTotalSeconds)
+  }, [stepDurationMs, stepIndex, restartNonce, stepTotalSeconds])
 
   const tryAdvanceStep = useCallback((expectedToken: number) => {
     if (runTokenRef.current !== expectedToken) return
@@ -209,14 +212,13 @@ export function DemoTourOverlay() {
     applyZoomTo(focusEl)
   }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
 
-  const restartFromCleanLogout = useCallback((nextMinutes: TourDurationMinutes = durationMinutes) => {
+  const restartFromCleanLogout = useCallback(() => {
     runTokenRef.current += 1
     applyTheme('light', 'blue')
     clearAuthSession()
     notifySessionChanged()
     navigateRef.current('/login', { replace: true })
     setStepIndex(0)
-    setRemainingSeconds(nextMinutes * 60)
     setIsPaused(false)
     setSpotlight(null)
     setCrudStatus(null)
@@ -224,7 +226,7 @@ export function DemoTourOverlay() {
     stepActionDoneRef.current = true
     stepTimerDoneRef.current = false
     setRestartNonce((n) => n + 1)
-  }, [durationMinutes])
+  }, [])
 
   const handleToggleMode = () => {
     const next = !tourEnabled
@@ -254,24 +256,13 @@ export function DemoTourOverlay() {
 
   const handleDurationChange = (nextMinutes: TourDurationMinutes) => {
     setDurationMinutes(nextMinutes)
-    const nextTotal = nextMinutes * 60
-    if (isRunning) {
-      const remainingWeight = activeSteps
-        .slice(stepIndex)
-        .reduce((sum, step) => sum + step.weight, 0)
-      const ratio = totalWeight > 0 ? remainingWeight / totalWeight : 1
-      setRemainingSeconds(Math.max(5, Math.round(nextTotal * ratio)))
-    } else {
-      setRemainingSeconds(nextTotal)
-    }
   }
 
   const handleRoleChange = (nextRole: TourRoleFilter) => {
     setSelectedRole(nextRole)
     setStepIndex(0)
-    setRemainingSeconds(durationMinutes * 60)
     if (isRunning) {
-      restartFromCleanLogout(durationMinutes)
+      restartFromCleanLogout()
     }
   }
 
@@ -289,14 +280,23 @@ export function DemoTourOverlay() {
 
   useEffect(() => () => clearZoom(), [clearZoom])
 
-  // Cuenta regresiva global en segundos (ajustada dinámicamente a la duración y etapas)
+  // Cuenta regresiva exacta de la etapa actual (100% sincronizada con el avance de etapa)
   useEffect(() => {
     if (!isRunning || isPaused) return
+    const token = runTokenRef.current
+    stepTimerDoneRef.current = false
     const timer = window.setInterval(() => {
-      setRemainingSeconds((prev) => Math.max(0, prev - 1))
+      setStepRemainingSec((prev) => {
+        if (prev <= 1) {
+          stepTimerDoneRef.current = true
+          tryAdvanceStep(token)
+          return 0
+        }
+        return prev - 1
+      })
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [isRunning, isPaused])
+  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce, tryAdvanceStep])
 
   // Recalcular spotlight en resize/scroll/ruta
   useEffect(() => {
@@ -450,17 +450,7 @@ export function DemoTourOverlay() {
     void executeStep()
   }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep])
 
-  // Temporizador mínimo por etapa: avanza cuando terminan el tiempo y el flujo CRUD en vivo
-  useEffect(() => {
-    if (!isRunning || isPaused) return
-    const token = runTokenRef.current
-    stepTimerDoneRef.current = false
-    const timer = window.setTimeout(() => {
-      stepTimerDoneRef.current = true
-      tryAdvanceStep(token)
-    }, stepDurationMs)
-    return () => window.clearTimeout(timer)
-  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce, tryAdvanceStep])
+  // El avance temporal de etapa ahora lo controla exactamente el contador circular de la etapa.
 
   if (!available) {
     return null
@@ -471,10 +461,11 @@ export function DemoTourOverlay() {
     ? clampPopoverToViewport(manualPos.top, manualPos.left, POPOVER_WIDTH, POPOVER_HEIGHT)
     : autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
-  const countdownRatio = totalDurationSeconds > 0 ? Math.max(0, Math.min(1, remainingSeconds / totalDurationSeconds)) : 0
-  const ringRadius = 18
+  const countdownRatio = stepTotalSeconds > 0 ? Math.max(0, Math.min(1, stepRemainingSec / stepTotalSeconds)) : 0
+  const ringRadius = 22
   const ringCircumference = 2 * Math.PI * ringRadius
   const ringOffset = ringCircumference * (1 - countdownRatio)
+  const stepCountdownLabel = stepRemainingSec >= 60 ? formatTime(stepRemainingSec) : `${stepRemainingSec}s`
 
   const handlePopoverPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0) return
@@ -662,19 +653,19 @@ export function DemoTourOverlay() {
           <footer className="demo-tour-popover__footer">
             <div className="demo-tour-popover__footer-top">
               <div className="demo-tour-popover__meta-ring">
-                <div className="demo-tour-ring" aria-label={`Tiempo restante ${formatTime(remainingSeconds)}`}>
-                  <svg className="demo-tour-ring__svg" viewBox="0 0 44 44" aria-hidden="true">
-                    <circle className="demo-tour-ring__bg" cx="22" cy="22" r={ringRadius} />
+                <div className="demo-tour-ring" aria-label={`Tiempo restante de etapa ${stepCountdownLabel}`}>
+                  <svg className="demo-tour-ring__svg" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle className="demo-tour-ring__bg" cx="26" cy="26" r={ringRadius} />
                     <circle
                       className="demo-tour-ring__fg"
-                      cx="22"
-                      cy="22"
+                      cx="26"
+                      cy="26"
                       r={ringRadius}
                       strokeDasharray={ringCircumference}
                       strokeDashoffset={ringOffset}
                     />
                   </svg>
-                  <span className="demo-tour-ring__time">{formatTime(remainingSeconds)}</span>
+                  <span className="demo-tour-ring__time">{stepCountdownLabel}</span>
                 </div>
                 <div className="demo-tour-popover__meta">
                   <span className="demo-tour-popover__stage">
