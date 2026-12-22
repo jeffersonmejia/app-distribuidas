@@ -98,7 +98,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
-    thought: 'Disponible en móvil. Escanea el QR.',
+    thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
   },
@@ -110,7 +110,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(88, 86, 214, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
-    thought: 'Disponible en tablet. Escanea el QR.',
+    thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
   },
@@ -122,7 +122,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(10, 132, 255, 0.22)',
     cursorX: '50%',
     cursorY: '50%',
-    thought: 'Disponible en escritorio. Escanea el QR.',
+    thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
   },
@@ -197,6 +197,11 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
     }
   }, [tourRunning, scene.dark, scene.accent])
 
+  const isQrMorph = scene.device !== 'mac'
+  const qrMorphMode =
+    scene.device === 'iphone-qr' ? 'mobile' : scene.device === 'tablet-qr' ? 'tablet' : 'desktop'
+  const qrProgressPct =
+    qrMorphMode === 'mobile' ? 33 : qrMorphMode === 'tablet' ? 66 : 100
   const stageStyle = {
     '--preview-accent': scene.accent,
     '--preview-accent-soft': scene.accentSoft,
@@ -214,45 +219,24 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
         <div className="mac-stage__left">
           <div className="mac-apple-reveal mac-apple-reveal--1">{heading}</div>
           <div className="mac-stage__frame mac-apple-reveal mac-apple-reveal--2" aria-hidden="true">
-            {scene.device === 'iphone-qr' ? (
-              <div className="device-qr-showcase" key="iphone-qr">
-                <div className="iphone-frame">
-                  <div className="iphone-frame__island" />
-                  <div className="iphone-frame__screen">
-                    <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={124} height={124} />
-                  </div>
-                </div>
-                <div className="qr-scan-progress">
-                  <div className="qr-scan-progress__bar" key="bar-mobile" />
-                </div>
-              </div>
-            ) : scene.device === 'tablet-qr' ? (
-              <div className="device-qr-showcase" key="tablet-qr">
-                <div className="ipad-frame">
-                  <div className="ipad-frame__camera" />
-                  <div className="ipad-frame__screen">
-                    <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={152} height={152} />
-                  </div>
-                </div>
-                <div className="qr-scan-progress">
-                  <div className="qr-scan-progress__bar" key="bar-tablet" />
-                </div>
-              </div>
-            ) : scene.device === 'desktop-qr' ? (
-              <div className="device-qr-showcase" key="desktop-qr">
-                <div className="mac-mockup mac-mockup--qr">
-                  <div className="mac-mockup__lid">
-                    <div className="mac-mockup__camera" />
-                    <div className="mac-screen mac-screen--qr">
-                      <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={148} height={148} />
+            {isQrMorph ? (
+              <div className="device-qr-showcase">
+                <div className={`morph-device morph-device--${qrMorphMode}`}>
+                  <div className="morph-device__body">
+                    <div className="morph-device__notch" />
+                    <div className="morph-device__screen">
+                      <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={136} height={136} />
                     </div>
                   </div>
-                  <div className="mac-mockup__base">
-                    <div className="mac-mockup__lip" />
+                  <div className="morph-device__mac-base">
+                    <div className="morph-device__mac-lip" />
                   </div>
                 </div>
                 <div className="qr-scan-progress">
-                  <div className="qr-scan-progress__bar" key="bar-desktop" />
+                  <div
+                    className="qr-scan-progress__bar qr-scan-progress__bar--continuous"
+                    style={{ width: `${qrProgressPct}%` }}
+                  />
                 </div>
               </div>
             ) : (
@@ -417,7 +401,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
 
         <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
           <div className="mac-thought">
-            <span className="mac-thought__bubble" key={scene.id}>
+            <span className="mac-thought__bubble" key={isQrMorph ? 'qr-unified' : scene.id}>
               <span className="mac-thought__dots" aria-hidden="true">
                 <i />
                 <i />

@@ -1258,3 +1258,131 @@
 .mac-stage--dark .mac-mockup__base {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+
+/* Morphing continuo iPhone → Tablet → MacBook alrededor de un QR 100% estable */
+.morph-device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-device__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.36);
+  transition:
+    width 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device__notch {
+  background: #0a0a0c;
+  border-radius: 999px;
+  transition: width 520ms ease, height 520ms ease, margin 520ms ease, opacity 420ms ease;
+}
+
+.morph-device__screen {
+  width: 100%;
+  flex: 1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-radius 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-device__mac-base {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-radius: 0.15rem 0.15rem 0.85rem 0.85rem;
+  background: linear-gradient(180deg, #3a3a3d 0%, #1f1f22 65%, #121214 100%);
+  display: flex;
+  justify-content: center;
+  transition: width 640ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms ease, opacity 420ms ease;
+}
+
+.morph-device__mac-lip {
+  width: 56px;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  background: #525256;
+}
+
+/* Estado 1: iPhone alto */
+.morph-device--mobile .morph-device__body {
+  width: 168px;
+  height: 296px;
+  padding: 9px;
+  border-radius: 2.35rem;
+}
+
+.morph-device--mobile .morph-device__notch {
+  width: 52px;
+  height: 13px;
+  margin: 2px 0 8px;
+  opacity: 1;
+}
+
+.morph-device--mobile .morph-device__screen {
+  border-radius: 1.7rem;
+}
+
+/* Estado 2: Tablet (iPad) */
+.morph-device--tablet .morph-device__body {
+  width: 266px;
+  height: 220px;
+  padding: 11px;
+  border-radius: 1.65rem;
+}
+
+.morph-device--tablet .morph-device__notch {
+  width: 7px;
+  height: 7px;
+  margin: 0 0 6px;
+  opacity: 0.85;
+}
+
+.morph-device--tablet .morph-device__screen {
+  border-radius: 1.1rem;
+}
+
+/* Estado 3: Escritorio (MacBook) */
+.morph-device--desktop .morph-device__body {
+  width: 344px;
+  height: 218px;
+  padding: 12px 12px 10px;
+  border-radius: 1.35rem 1.35rem 0.35rem 0.35rem;
+}
+
+.morph-device--desktop .morph-device__notch {
+  width: 5px;
+  height: 5px;
+  margin: 0 0 5px;
+  opacity: 0.7;
+}
+
+.morph-device--desktop .morph-device__screen {
+  border-radius: 0.65rem;
+}
+
+.morph-device--desktop .morph-device__mac-base {
+  width: 392px;
+  height: 13px;
+  opacity: 1;
+}
+
+.qr-scan-progress__bar--continuous {
+  animation: none !important;
+  transform: none !important;
+  transition: width 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
