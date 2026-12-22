@@ -1604,33 +1604,34 @@
   box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--preview-accent, #007aff);
 }
 
-/* Efecto onda circular al cambiar a modo oscuro o elegir un color */
+/* Efecto onda circular rápido y fluido (GPU) al cambiar tema o color */
 .mac-theme-wave {
   position: absolute;
   z-index: 15;
-  width: 560px;
-  height: 560px;
-  margin-left: -280px;
-  margin-top: -280px;
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  margin-top: -210px;
   border-radius: 9999px;
   background: var(--wave-color, #007aff);
   pointer-events: none;
   opacity: 0;
-  transform: scale(0);
-  animation: mac-theme-circle-wave 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+  transform: translateZ(0) scale(0);
+  animation: mac-theme-circle-wave 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes mac-theme-circle-wave {
   0% {
-    opacity: 0.42;
-    transform: scale(0.02);
+    opacity: 0.48;
+    transform: translateZ(0) scale(0.03);
   }
-  55% {
-    opacity: 0.28;
-    transform: scale(0.75);
+  60% {
+    opacity: 0.24;
+    transform: translateZ(0) scale(0.82);
   }
   100% {
     opacity: 0;
-    transform: scale(1.18);
+    transform: translateZ(0) scale(1.12);
   }
 }
