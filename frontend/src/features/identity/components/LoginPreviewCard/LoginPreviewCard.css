@@ -1227,3 +1227,23 @@
   justify-content: center !important;
   background: #ffffff !important;
 }
+
+
+/* Elimina bordes y brillos blancos internos de la pantalla y tarjetas de la MacBook en modo oscuro */
+.mac-stage--dark .mac-screen,
+.mac-screen--dark {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.mac-screen--dark .mac-erp__topbar,
+.mac-screen--dark .mac-erp__kpi,
+.mac-screen--dark .mac-erp__chart-box {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+.mac-stage--dark .mac-mockup__lid,
+.mac-stage--dark .mac-mockup__base {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
