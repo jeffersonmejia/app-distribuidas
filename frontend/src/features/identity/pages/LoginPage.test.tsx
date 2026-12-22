@@ -324,4 +324,22 @@ describe('LoginPage', () => {
     renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
     expect(screen.getByRole('switch', { name: /autoayuda/i })).toHaveAttribute('aria-checked', 'false')
   })
+
+  it('en versión móvil desactiva la animación de autoayuda y no altera el tema del login', () => {
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 390 })
+    vi.useFakeTimers()
+    try {
+      const { container } = renderWithProviders(<LoginPage />, { initialPath: '/login', authenticated: false })
+      expect(container.querySelector('.login-screen')).not.toHaveAttribute('data-login-dark')
+
+      act(() => {
+        vi.advanceTimersByTime(15000)
+      })
+      expect(container.querySelector('.login-screen')).not.toHaveAttribute('data-login-dark')
+    } finally {
+      vi.useRealTimers()
+      Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth })
+    }
+  })
 })

@@ -93,4 +93,16 @@ describe('DemoTourOverlay', () => {
     expect(Number.parseInt(dialog.style.left, 10)).toBeGreaterThanOrEqual(16)
     expect(Number.parseInt(dialog.style.top, 10)).toBeGreaterThanOrEqual(16)
   })
+
+  it('mantiene el tour desactivado y oculto en versión móvil', () => {
+    const originalWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 390 })
+    try {
+      renderWithProviders(<DemoTourOverlay />, { initialPath: '/login' })
+      expect(screen.queryByRole('region', { name: /control de modo tour/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Tour (ON|OFF)$/i })).not.toBeInTheDocument()
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth })
+    }
+  })
 })

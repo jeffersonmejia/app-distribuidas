@@ -1,5 +1,6 @@
 // SOLID: SRP — PREVIEW INTERACTIVO ESTILO APPLE EN LOGIN: MACBOOK CON CURSOR, PERSONALIZACIÓN, ACCESIBILIDAD E IPHONE/ESCRITORIO CON QR.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useIsMobileViewport } from '../../../../utils/useIsMobileViewport'
 import './LoginPreviewCard.css'
 
 type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
@@ -300,6 +301,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   })
   const cursorPosRef = useRef(cursorPos)
   cursorPosRef.current = cursorPos
+  const isMobile = useIsMobileViewport()
   const [autoExplain, setAutoExplain] = useState<boolean>(readAutoExplainPreference)
   const [tourRunning, setTourRunning] = useState<boolean>(
     () => typeof document !== 'undefined' && document.documentElement.dataset.tourRunning === 'true',
@@ -349,7 +351,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
     return () => observer.disconnect()
   }, [])
 
-  const isAnimating = autoExplain && !tourRunning
+  const isAnimating = autoExplain && !tourRunning && !isMobile
   const scene = isAnimating ? (PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]) : PREVIEW_SCENES[0]
   const cursorScene = isAnimating ? (PREVIEW_SCENES[cursorSceneIndex] ?? scene) : PREVIEW_SCENES[0]
 
