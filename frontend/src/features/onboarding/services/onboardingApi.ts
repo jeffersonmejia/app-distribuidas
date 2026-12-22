@@ -2,6 +2,8 @@
 
 import { apiFetch } from '../../../lib/http'
 import type {
+  AdminMembershipPage,
+  AdminMembershipView,
   MyOnboardingView,
   OnboardingPlanView,
   OnboardingRequestView,
@@ -62,4 +64,33 @@ export async function rejectOnboardingRequest(id: string, notes?: string): Promi
     body: JSON.stringify({ notes: notes ?? '' }),
   })
   return parseOrThrow<OnboardingRequestView>(res, 'No se pudo desaprobar la solicitud.')
+}
+
+export async function fetchAdminMemberships(page = 0, search = ''): Promise<AdminMembershipPage> {
+  const params = new URLSearchParams({ page: String(page), size: '5' })
+  if (search.trim()) params.set('search', search.trim())
+  const res = await apiFetch(`/api/v1/admin/memberships?${params.toString()}`)
+  return parseOrThrow<AdminMembershipPage>(res, 'No se pudo cargar el directorio de usuarios y permisos.')
+}
+
+export async function updateAdminMembershipStatus(
+  membershipId: string,
+  status: 'ACTIVE' | 'REVOKED',
+): Promise<AdminMembershipView> {
+  const res = await apiFetch(`/api/v1/admin/memberships/${encodeURIComponent(membershipId)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  })
+  return parseOrThrow<AdminMembershipView>(res, 'No se pudo actualizar el estado del usuario.')
+}
+
+export async function updateAdminMembershipPermissions(
+  membershipId: string,
+  permissions: string[],
+): Promise<AdminMembershipView> {
+  const res = await apiFetch(`/api/v1/admin/memberships/${encodeURIComponent(membershipId)}/permissions`, {
+    method: 'PUT',
+    body: JSON.stringify({ permissions }),
+  })
+  return parseOrThrow<AdminMembershipView>(res, 'No se pudieron actualizar los permisos del usuario.')
 }
