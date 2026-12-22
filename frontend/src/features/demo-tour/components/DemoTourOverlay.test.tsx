@@ -67,6 +67,11 @@ describe('DemoTourOverlay', () => {
     const user = userEvent.setup()
     renderWithProviders(<DemoTourOverlay />, { initialPath: '/login' })
 
+    const toggle = screen.getByRole('button', { name: /^Tour (ON|OFF)$/i })
+    if (toggle.textContent?.includes('OFF')) {
+      await user.click(toggle)
+    }
+
     await user.click(screen.getByRole('button', { name: /Iniciar tour/i }))
     const dialog = screen.getByRole('dialog')
     const header = dialog.querySelector('.demo-tour-popover__head') as HTMLElement

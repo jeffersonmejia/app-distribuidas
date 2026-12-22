@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import './LoginPreviewCard.css'
 
 type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
-type MiniToolTarget = 'guide' | 'dark' | 'color' | 'a11y' | null
+type MiniToolTarget = 'guide' | 'dark' | 'color' | 'color-emerald' | 'color-violet' | 'a11y' | null
 
 interface PreviewScene {
   id: string
@@ -18,15 +18,24 @@ interface PreviewScene {
   thought: string
   showGuide: boolean
   showA11y: boolean
+  showColorPopover: boolean
 }
 
 const CURSOR_GLIDE_LEAD_MS = 560
+
+const MINI_PALETTE = [
+  { id: 'blue', hex: '#007AFF' },
+  { id: 'emerald', hex: '#30D158' },
+  { id: 'violet', hex: '#7C3AED' },
+  { id: 'amber', hex: '#FF9F0A' },
+  { id: 'rose', hex: '#FF2D55' },
+] as const
 
 const PREVIEW_SCENES: PreviewScene[] = [
   {
     id: 'intro-light',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2400,
     dark: false,
     accent: '#2563EB',
     accentSoft: 'rgba(37, 99, 235, 0.14)',
@@ -36,11 +45,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Todo tu ERP conectado en tiempo real.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
   {
     id: 'dark-mode',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2500,
     dark: true,
     accent: '#0A84FF',
     accentSoft: 'rgba(10, 132, 255, 0.22)',
@@ -50,39 +60,57 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Personaliza el tema claro u oscuro a tu gusto.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
   {
-    id: 'color-emerald',
+    id: 'color-open',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 1200,
     dark: true,
-    accent: '#30D158',
-    accentSoft: 'rgba(48, 209, 88, 0.2)',
+    accent: '#0A84FF',
+    accentSoft: 'rgba(10, 132, 255, 0.22)',
     cursorX: '83%',
     cursorY: '13%',
     targetTool: 'color',
     thought: 'Elige entre 10 colores guardados en tu perfil.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: true,
+  },
+  {
+    id: 'color-emerald',
+    device: 'mac',
+    durationMs: 2400,
+    dark: true,
+    accent: '#30D158',
+    accentSoft: 'rgba(48, 209, 88, 0.2)',
+    cursorX: '79%',
+    cursorY: '26%',
+    targetTool: 'color-emerald',
+    thought: 'Elige entre 10 colores guardados en tu perfil.',
+    showGuide: false,
+    showA11y: false,
+    showColorPopover: true,
   },
   {
     id: 'color-violet',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2400,
     dark: false,
     accent: '#7C3AED',
     accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '83%',
-    cursorY: '13%',
-    targetTool: 'color',
+    cursorY: '26%',
+    targetTool: 'color-violet',
     thought: 'Cambia el color de todo el sistema al instante.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
   {
     id: 'guide-voice',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2500,
     dark: false,
     accent: '#007AFF',
     accentSoft: 'rgba(0, 122, 255, 0.14)',
@@ -92,11 +120,12 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Di "guía" y el sistema te explica paso a paso.',
     showGuide: true,
     showA11y: false,
+    showColorPopover: false,
   },
   {
     id: 'a11y-vision-voice',
     device: 'mac',
-    durationMs: 2600,
+    durationMs: 2500,
     dark: false,
     accent: '#FF9F0A',
     accentSoft: 'rgba(255, 159, 10, 0.2)',
@@ -106,6 +135,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Accesibilidad en Visión y Voz para todos.',
     showGuide: false,
     showA11y: true,
+    showColorPopover: false,
   },
   {
     id: 'iphone-qr',
@@ -120,6 +150,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
   {
     id: 'tablet-qr',
@@ -134,6 +165,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
   {
     id: 'desktop-qr',
@@ -148,6 +180,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     thought: 'Disponible en móvil, tablet y escritorio.',
     showGuide: false,
     showA11y: false,
+    showColorPopover: false,
   },
 ]
 
@@ -199,6 +232,8 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const guideBtnRef = useRef<HTMLSpanElement | null>(null)
   const darkBtnRef = useRef<HTMLSpanElement | null>(null)
   const colorBtnRef = useRef<HTMLSpanElement | null>(null)
+  const emeraldDotRef = useRef<HTMLSpanElement | null>(null)
+  const violetDotRef = useRef<HTMLSpanElement | null>(null)
   const a11yBtnRef = useRef<HTMLSpanElement | null>(null)
 
   const handleToggleAutoExplain = () => {
@@ -246,6 +281,8 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       guide: guideBtnRef.current,
       dark: darkBtnRef.current,
       color: colorBtnRef.current,
+      'color-emerald': emeraldDotRef.current,
+      'color-violet': violetDotRef.current,
       a11y: a11yBtnRef.current,
     }
     const targetEl = cursorScene.targetTool ? toolMap[cursorScene.targetTool] : null
@@ -264,7 +301,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
       }
     }
     setCursorPos({ left: cursorScene.cursorX, top: cursorScene.cursorY })
-  }, [cursorScene.id, cursorScene.targetTool, cursorScene.cursorX, cursorScene.cursorY, scene.device])
+  }, [cursorScene.id, cursorScene.targetTool, cursorScene.cursorX, cursorScene.cursorY, scene.device, scene.showColorPopover])
 
   useEffect(() => {
     if (!isAnimating) return
@@ -430,7 +467,28 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                           >
                             <i />
                           </span>
-                          <span ref={colorBtnRef} className="mac-mini-swatch" style={{ background: scene.accent }} />
+                          <span className="mac-mini-color-wrap">
+                            <span ref={colorBtnRef} className="mac-mini-swatch" style={{ background: scene.accent }} />
+                            <div
+                              className={`mac-mini-color-popover${scene.showColorPopover ? ' mac-mini-color-popover--open' : ''}`}
+                              aria-hidden="true"
+                            >
+                              {MINI_PALETTE.map((swatch) => (
+                                <span
+                                  key={swatch.id}
+                                  ref={
+                                    swatch.id === 'emerald'
+                                      ? emeraldDotRef
+                                      : swatch.id === 'violet'
+                                        ? violetDotRef
+                                        : undefined
+                                  }
+                                  className={`mac-mini-color-dot${scene.accent.toLowerCase() === swatch.hex.toLowerCase() ? ' mac-mini-color-dot--active' : ''}`}
+                                  style={{ background: swatch.hex }}
+                                />
+                              ))}
+                            </div>
+                          </span>
                           <span
                             ref={a11yBtnRef}
                             className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`}
