@@ -141,4 +141,24 @@ describe('PosApiRepository (HTTP con fetch simulado)', () => {
       return err instanceof PosApiError && err.kind === 'service_unavailable' && !err.message.includes('ECONNREFUSED')
     })
   })
+
+  it('consulta las métricas mensuales agregadas desde /api/v1/pos/sales/metrics sin paginar en memoria', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({
+        salesCountThisMonth: 13794,
+        totalAmountThisMonth: '158631.00',
+      }),
+    )
+
+    const metrics = await repo.getMetrics()
+    expect(metrics.totalSalesThisMonthCents).toBe(15863100)
+    expect(metrics.countByStatus.confirmed).toBe(13794)
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/pos/sales/metrics')
+    expect(init.headers).toMatchObject({
+      Authorization: 'Bearer pos-jwt-token',
+      'X-Tenant-ID': 'tnt-andina-001',
+    })
+  })
 })

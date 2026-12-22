@@ -48,9 +48,9 @@ export function DashboardKpisSection({ data, onRetry }: DashboardSectionProps) {
   const salesKpiValue =
     data.pos.status === 'loading'
       ? '...'
-      : data.pos.status === 'error'
+      : data.pos.status === 'error' || data.pos.data?.totalSalesThisMonthCents == null
         ? 'No disponible'
-        : formatMoney(data.pos.data?.totalSalesThisMonthCents ?? 0)
+        : formatMoney(data.pos.data.totalSalesThisMonthCents)
 
   const salesSubtitle =
     data.pos.status === 'loading'

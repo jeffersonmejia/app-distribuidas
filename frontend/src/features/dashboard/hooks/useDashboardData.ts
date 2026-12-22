@@ -37,7 +37,7 @@ export interface InventoryDashboardData {
 }
 
 export interface PosDashboardData {
-  totalSalesThisMonthCents: number
+  totalSalesThisMonthCents: number | null
   pendingCents: number
   pendingCount: number
   recentSales: Sale[]
@@ -143,11 +143,10 @@ async function fetchPosData(repo: PosRepository): Promise<PosDashboardData> {
   ])
 
   const recentSales = salesPage.items.slice(0, 5)
-  const fallbackMonthCents = recentSales.reduce((sum, s) => sum + s.totalCents, 0)
   const fallbackPending = recentSales.filter((s) => s.status === 'pending')
 
   return {
-    totalSalesThisMonthCents: metrics ? metrics.totalSalesThisMonthCents : fallbackMonthCents,
+    totalSalesThisMonthCents: metrics ? metrics.totalSalesThisMonthCents : null,
     pendingCents: metrics
       ? metrics.pendingCents
       : fallbackPending.reduce((sum, s) => sum + s.totalCents, 0),

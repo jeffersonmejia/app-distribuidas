@@ -481,4 +481,22 @@ describe('DashboardPage', () => {
       expect(screen.getByText(formatMoney(643800))).toBeInTheDocument()
     })
   })
+
+  it('muestra "No disponible" en Ventas del mes cuando el repositorio POS no provee getMetrics', async () => {
+    const user = userEvent.setup()
+    const repos = createMockRepos()
+    repos.pos = {
+      list: vi.fn(async () => ({ items: [makeSale(1), makeSale(2)], page: 0, size: 5, hasNext: true })),
+      getById: vi.fn(),
+      createSale: vi.fn(),
+    }
+
+    renderWithProviders(<DashboardPage repositories={repos} />, { initialPath: '/' })
+    await user.click(screen.getByRole('tab', { name: 'Indicadores' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Ventas del mes')).toBeInTheDocument()
+      expect(screen.getByText('No disponible')).toBeInTheDocument()
+    })
+  })
 })
