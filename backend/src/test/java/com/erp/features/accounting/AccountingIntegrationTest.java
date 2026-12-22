@@ -44,7 +44,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 //SOLID: SRP — ESTA SUITE VERIFICA ASIENTOS Y VENTAS EN POSTGRESQL REAL.
 @SpringBootTest(properties = {"AUTH_ISSUER_URI=https://issuer.example.test/", "AUTH_AUDIENCE=erp-api"})
 @AutoConfigureMockMvc
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class AccountingIntegrationTest {
     private static final UUID ACTOR = UUID.fromString("ab000000-0000-4000-8000-000000000001");
     private static final UUID NO_ACCOUNTING = UUID.fromString("bb000000-0000-4000-8000-000000000002");
@@ -62,6 +62,7 @@ class AccountingIntegrationTest {
     @MockBean AuthenticatedActor actor;
     @MockBean JwtDecoder decoder;
     private final UUID product = UUID.randomUUID();
+    private final UUID productB = UUID.randomUUID();
 
     @DynamicPropertySource static void properties(DynamicPropertyRegistry p) {
         p.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -81,7 +82,7 @@ class AccountingIntegrationTest {
                     UUID member = UUID.nameUUIDFromBytes((tenant.value().toString() + user).getBytes(java.nio.charset.StandardCharsets.UTF_8));
                     execute(db, "insert into tenant_membership(id,tenant_id,actor_id,status,created_by,updated_by) values (?,?,?,'ACTIVE',?,?) on conflict do nothing",
                             member, tenant.value(), user, ACTOR, ACTOR);
-                    for (String permission : List.of("inventory:stock:read", "inventory:stock:receive", "inventory:stock:issue")) {
+                    for (String permission : List.of("inventory:catalog:read", "inventory:stock:read", "inventory:stock:receive", "inventory:stock:issue")) {
                         execute(db, "insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values (?,?,?) on conflict do nothing",
                                 tenant.value(), member, permission);
                     }
@@ -93,6 +94,20 @@ class AccountingIntegrationTest {
                     }
                 }
             }
+            execute(db, """
+                    insert into inventory_product
+                        (id, tenant_id, name, sku, category, unit, purchase_price, selling_price, min_stock,
+                         created_at, created_by, updated_at, updated_by)
+                    values (?, ?, 'Producto Contable', ?, 'Materiales', 'unit', 2.00, 4.10, 1, now(), ?, now(), ?)
+                    on conflict do nothing
+                    """, product, A.value(), "SKU-" + product.toString().substring(0, 8), ACTOR, ACTOR);
+            execute(db, """
+                    insert into inventory_product
+                        (id, tenant_id, name, sku, category, unit, purchase_price, selling_price, min_stock,
+                         created_at, created_by, updated_at, updated_by)
+                    values (?, ?, 'Producto Contable B', ?, 'Materiales', 'unit', 2.00, 4.10, 1, now(), ?, now(), ?)
+                    on conflict do nothing
+                    """, productB, B.value(), "SKU-" + productB.toString().substring(0, 8), ACTOR, ACTOR);
         }
     }
 
@@ -130,10 +145,10 @@ class AccountingIntegrationTest {
         AccountingEntries.Entry reversal = accounting.reverse(A, new AccountingEntries.ReversalCommand(saleId, reversalId));
         assertEquals(reversal, accounting.reverse(A, new AccountingEntries.ReversalCommand(saleId, reversalId)));
         assertEquals("CREDIT", reversal.movements().get(0).side());
-        assertEquals(0, new BigDecimal("8.45").compareTo(reversal.movements().get(0).amount()));
+        assertEquals(0, new BigDecimal("9.43").compareTo(reversal.movements().get(0).amount()));
         assertEquals("DEBIT", reversal.movements().get(1).side());
         assertEquals(0, new BigDecimal("8.20").compareTo(reversal.movements().get(1).amount()));
-        assertEquals(0, new BigDecimal("0.25").compareTo(reversal.movements().get(2).amount()));
+        assertEquals(0, new BigDecimal("1.23").compareTo(reversal.movements().get(2).amount()));
         assertEquals(AccountingException.Code.ALREADY_REVERSED, assertThrows(AccountingException.class,
                 () -> accounting.reverse(A, new AccountingEntries.ReversalCommand(saleId, UUID.randomUUID()))).code());
         assertEquals(AccountingException.Code.IDEMPOTENCY_CONFLICT, assertThrows(AccountingException.class,
@@ -186,7 +201,9 @@ class AccountingIntegrationTest {
         assertEquals("22012", ((java.sql.SQLException) databaseFailure.getCause()).getSQLState());
     }
     @Test void duplicateSaleWithDifferentAmountsConflictsAndTenantRowsStayIsolated() throws Exception {
-        receive(A, "5"); receive(B, "5");
+        receive(A, "5");
+        inventory.receive(B, new InventoryMovements.StockCommand(UUID.randomUUID().toString(), "test",
+                List.of(new InventoryMovements.Line(productB, "unit", new BigDecimal("5")))));
         UUID saleId = UUID.randomUUID();
         Sales.Command command = command(saleId, "2", "1.00", "0.10");
         sales.register(A, command);
@@ -194,7 +211,7 @@ class AccountingIntegrationTest {
                 "inventory:stock:issue", ignored -> accounting.recordSale(A,
                         new AccountingEntries.SaleCommand(saleId, new BigDecimal("2.20"), List.of(new BigDecimal("0.20"))))));
         assertEquals(AccountingException.Code.IDEMPOTENCY_CONFLICT, conflict.code());
-        sales.register(B, command);
+        sales.register(B, new Sales.Command(saleId, List.of(new Sales.Line(productB, "unit", new BigDecimal("2")))));
         assertEquals(1, countSale(saleId, "accounting_journal"));
         try (Connection runtime = DriverManager.getConnection(postgres.getJdbcUrl(), "erp_runtime_login", "runtime-test-only");
              PreparedStatement query = runtime.prepareStatement("select count(*) from accounting_journal")) {
@@ -297,9 +314,8 @@ class AccountingIntegrationTest {
         inventory.receive(tenant, new InventoryMovements.StockCommand(UUID.randomUUID().toString(), "test",
                 List.of(new InventoryMovements.Line(product, "unit", new BigDecimal(amount)))));
     }
-    private Sales.Command command(UUID id, String quantity, String price, String tax) {
-        return new Sales.Command(id, List.of(new Sales.Line(product, "unit", new BigDecimal(quantity),
-                new BigDecimal(price), new BigDecimal(tax))));
+    private Sales.Command command(UUID id, String quantity, String ignoredPrice, String ignoredTax) {
+        return new Sales.Command(id, List.of(new Sales.Line(product, "unit", new BigDecimal(quantity))));
     }
     private int countSale(UUID saleId, String table) {
         String query = switch (table) {

@@ -1,29 +1,30 @@
-# AUTH-001 — Autenticación y permisos
+# AUTH-001 — Autenticación y permisos del producto
 
-## Decisión del MVP
+## Decisiones aprobadas
 
-- La API recibe access tokens `Bearer` JWT emitidos por un proveedor externo compatible con OpenID Connect. El backend actúa como OAuth 2.0 Resource Server; no emite tokens, no almacena contraseñas y no implementa login ni renovación de credenciales.
-- El token debe tener firma válida y claims `iss`, `exp`, `nbf`, `aud` y `sub` válidos. `sub` es el UUID estable del actor. El issuer y audience permitidos se configuran por entorno; no hay valores de producción ni secretos en el repositorio.
-- El cliente envía el tenant solicitado en `X-Tenant-ID`. Es un selector UUID no confiable, nunca autorización. No se acepta `actor_id`, permisos ni roles del cuerpo, query, headers adicionales o claims del token como fuente de permisos.
-- Los permisos son códigos explícitos asociados a la membresía activa del actor en el tenant seleccionado. No hay roles globales ni herencia implícita en el MVP. Cada caso de uso declara el permiso requerido y `tenancy` comprueba la membresía y ese permiso antes de exponer datos tenant-scoped.
+- **Proveedor:** Keycloak autogestionado en Azure para producción y una instancia local efímera para pruebas. La instancia productiva será única, con base de datos persistente, HTTPS y respaldos; se aceptan interrupciones del proveedor y no se promete SLA.
+- **Flujo web:** la SPA usa OpenID Connect Authorization Code con PKCE. El login real desde la interfaz es requisito para cerrar el producto. Los tokens viven solo en memoria del cliente; no se guardan en `localStorage` ni en cookies.
+- **API:** el backend es OAuth 2.0 Resource Server. No emite tokens ni almacena contraseñas. Valida firma, `iss`, `aud`, `exp`, `nbf` y obtiene el actor únicamente del claim `sub` (UUID).
+- **Autorización:** `X-Tenant-ID` solo selecciona un tenant. `tenancy` valida actor, membresía activa y permiso explícito antes de cualquier acceso a datos tenant-scoped. No se aceptan actor, tenant, roles o permisos del cliente como autorización.
+- **Tenants:** la creación inicial del tenant y su primera membresía se hacen mediante provisión operativa autorizada; no hay registro público ni autoasignación de permisos.
+- **Configuración:** `AUTH_ISSUER_URI` y `AUTH_AUDIENCE` se configuran por entorno. Los secretos de producción se guardan en Azure Key Vault y se acceden mediante la identidad OIDC del despliegue; no se versionan valores ni credenciales.
 
-## Ciclo y rechazo
+Estas decisiones quedaron aprobadas por Jefferson (`jeffersonmejia`) el 8 de diciembre de 2026. No queda pendiente elegir proveedor, flujo de login, estrategia de almacenamiento del token ni política de alta inicial de tenants.
 
-El proveedor autentica al usuario y emite un access token firmado. El cliente lo envía en cada solicitud protegida; el backend valida firma, issuer, audiencia y vigencia y obtiene el actor exclusivamente de `sub`. La revocación de credenciales y la emisión/renovación de tokens pertenecen al proveedor. El backend rechaza token ausente o inválido con `401`; rechaza tenant ausente/malformado, membresía ausente o revocada, y permiso insuficiente con `403` (sin revelar si existe otro tenant o membresía). No consulta datos de negocio antes de autorizar.
+## Seguridad del ciclo de solicitud
 
-El backend no registra el bearer token, su firma ni credenciales. Las respuestas de error son genéricas y no contienen claims, secretos, consultas, stack traces ni detalles de membresía.
+El cliente obtiene el token de Keycloak mediante PKCE y envía `Authorization: Bearer <token>` en cada solicitud protegida. El backend rechaza un token ausente o inválido con `401`; tenant ausente/malformado, membresía ausente o revocada y permiso insuficiente reciben `403` genérico. No consulta datos de negocio antes de autorizar ni revela si existe un recurso en otro tenant.
 
-La protección CSRF de Spring Security permanece habilitada. El JWT se recibe solo en la cabecera `Authorization: Bearer` y no se guarda en cookies; el navegador no adjunta esa cabecera automáticamente a solicitudes de otro sitio. Si futuras rutas usan autenticación con cookies o sesiones, deben exigir y validar token CSRF. No desactivar CSRF globalmente.
+El backend no registra tokens, firmas, credenciales ni datos de tenant/actor. La protección CSRF de Spring Security permanece habilitada: la autenticación usa la cabecera Bearer, no cookies. No se desactiva CSRF globalmente.
 
-## Configuración operativa
+## Estado y condiciones de cierre
 
-Configurar `AUTH_ISSUER_URI` y `AUTH_AUDIENCE` por entorno mediante el gestor de configuración/secrets de despliegue. Si faltan o no corresponden al proveedor configurado, el servicio no debe aceptar solicitudes autenticadas. Solo transportar tokens por TLS; los clientes mantienen y renuevan tokens según las reglas del proveedor. El backend no escribe tokens en cookies ni en almacenamiento propio.
+La sesión del frontend todavía usa un repositorio simulado y el login OIDC real no está implementado. Por tanto, esta es la decisión objetivo, no una afirmación de que el producto ya la cumple. REL-001 exige implementar y probar el flujo contra Keycloak local antes del domingo 13 de diciembre de 2026. El despliegue a Azure es posterior, requiere dominio controlado por el equipo y HTTPS válido, y no se ejecutará como parte de este cierre.
 
-## Extensiones fuera de esta decisión
-
-Este contrato no define un proveedor concreto, login de usuario, registro/provisión de tenants, permisos de negocio ni mecanismos de soporte multi-tenant. Esas decisiones requieren alcance aprobado antes de exponer endpoints o políticas adicionales.
+La configuración local y sus limitaciones actuales se describen en [`ejecucion-local.md`](ejecucion-local.md). Los valores concretos de issuer/audience pertenecen a la configuración del entorno y nunca deben inventarse ni incluirse como secretos en el repositorio.
 
 ## Referencias
 
 - [Spring Security — OAuth 2.0 Resource Server JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html)
+- [OpenID Foundation — Authorization Code Flow with PKCE](https://openid.net/specs/openid-connect-core-1_0.html)
 - [OWASP — REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)

@@ -1,0 +1,655 @@
+// SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO EN ESTILO APPLE LIQUID GLASS CON ANILLO DE FOCO SUAVE.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from '../../../app/router'
+import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
+import { getTourStepsForRole, TOUR_ROLE_OPTIONS } from '../data/tourSteps'
+import {
+  isTourFeatureAvailable,
+  performLocalTourLogin,
+  readTourTogglePreference,
+  saveTourTogglePreference,
+} from '../services/tourAuth'
+import { isTourCrudAction, runTourCrudAction } from '../services/tourCrudRunner'
+import type { TourDurationMinutes, TourRoleFilter, TourStep } from '../types/tour'
+import './DemoTourOverlay.css'
+
+interface RectBox {
+  top: number
+  left: number
+  width: number
+  height: number
+}
+
+const POPOVER_WIDTH = 408
+const POPOVER_HEIGHT = 285
+
+function formatTime(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds))
+  const m = Math.floor(safe / 60)
+  const s = safe % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+function setNativeInputValue(input: HTMLInputElement, value: string): void {
+  const descriptor = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')
+  descriptor?.set?.call(input, value)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+function findElementBySelectors(selectorList?: string): HTMLElement | null {
+  if (!selectorList) return null
+  const parts = selectorList.split(',').map((s) => s.trim()).filter(Boolean)
+  for (const sel of parts) {
+    const el = document.querySelector<HTMLElement>(sel)
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      if (rect.width > 12 && rect.height > 12) {
+        return el
+      }
+    }
+  }
+  return null
+}
+
+function clampHighlightRect(raw: DOMRect): RectBox {
+  const top = Math.max(8, raw.top - 6)
+  const left = Math.max(8, raw.left - 6)
+  const maxWidth = Math.max(120, window.innerWidth - left - 16)
+  const maxHeight = Math.max(70, Math.min(raw.height + 12, window.innerHeight - top - 20))
+  return {
+    top,
+    left,
+    width: Math.min(raw.width + 12, maxWidth),
+    height: maxHeight,
+  }
+}
+
+function computePopoverPosition(spot: RectBox | null): { top: number; left: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  if (!spot) {
+    return {
+      top: Math.max(24, Math.min(120, vh - POPOVER_HEIGHT - 24)),
+      left: Math.max(16, (vw - POPOVER_WIDTH) / 2),
+    }
+  }
+
+  const rightSpace = vw - (spot.left + spot.width) - 20
+  if (rightSpace >= POPOVER_WIDTH) {
+    return {
+      left: spot.left + spot.width + 16,
+      top: Math.max(20, Math.min(spot.top + 12, vh - POPOVER_HEIGHT - 20)),
+    }
+  }
+
+  if (spot.left - 20 >= POPOVER_WIDTH) {
+    return {
+      left: spot.left - POPOVER_WIDTH - 16,
+      top: Math.max(20, Math.min(spot.top + 24, vh - POPOVER_HEIGHT - 20)),
+    }
+  }
+
+  const bottomSpace = vh - (spot.top + spot.height) - 20
+  if (bottomSpace >= POPOVER_HEIGHT) {
+    return {
+      left: Math.max(16, Math.min(spot.left, vw - POPOVER_WIDTH - 16)),
+      top: spot.top + spot.height + 14,
+    }
+  }
+
+  return {
+    left: Math.max(16, Math.min(vw - POPOVER_WIDTH - 20, spot.left + spot.width - POPOVER_WIDTH)),
+    top: Math.max(20, Math.min(spot.top + 16, vh - POPOVER_HEIGHT - 20)),
+  }
+}
+
+export function DemoTourOverlay() {
+  const available = isTourFeatureAvailable()
+  const { navigate, pathname } = useRouter()
+
+  const [tourEnabled, setTourEnabled] = useState<boolean>(() => readTourTogglePreference())
+  const [showExecutive, setShowExecutive] = useState<boolean>(true)
+  const [showTechnical, setShowTechnical] = useState<boolean>(true)
+  const [isRunning, setIsRunning] = useState<boolean>(false)
+  const [isPaused, setIsPaused] = useState<boolean>(false)
+  const [stepIndex, setStepIndex] = useState<number>(0)
+  const [selectedRole, setSelectedRole] = useState<TourRoleFilter>('todos')
+  const [durationMinutes, setDurationMinutes] = useState<TourDurationMinutes>(10)
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0)
+  const [spotlight, setSpotlight] = useState<RectBox | null>(null)
+  const [restartNonce, setRestartNonce] = useState<number>(0)
+  const [crudStatus, setCrudStatus] = useState<string | null>(null)
+
+  const runTokenRef = useRef<number>(0)
+  const zoomedElRef = useRef<HTMLElement | null>(null)
+  const navigateRef = useRef(navigate)
+  const pathnameRef = useRef(pathname)
+  const stepDurationMsRef = useRef<number>(8000)
+  const isPausedRef = useRef<boolean>(false)
+  const stepActionDoneRef = useRef<boolean>(true)
+  const stepTimerDoneRef = useRef<boolean>(false)
+  useEffect(() => {
+    navigateRef.current = navigate
+    pathnameRef.current = pathname
+  }, [navigate, pathname])
+
+  useEffect(() => {
+    isPausedRef.current = isPaused
+  }, [isPaused])
+
+  const activeSteps = useMemo(() => getTourStepsForRole(selectedRole), [selectedRole])
+  const totalWeight = useMemo(
+    () => activeSteps.reduce((sum, step) => sum + step.weight, 0),
+    [activeSteps],
+  )
+  const currentStep: TourStep = activeSteps[stepIndex] ?? activeSteps[0]
+  const totalDurationSeconds = durationMinutes * 60
+  const stepDurationMs = useMemo(() => {
+    const share = currentStep.weight / totalWeight
+    return Math.max(4500, Math.round(totalDurationSeconds * share * 1000))
+  }, [currentStep.weight, totalDurationSeconds, totalWeight])
+
+  useEffect(() => {
+    stepDurationMsRef.current = stepDurationMs
+  }, [stepDurationMs])
+
+  const tryAdvanceStep = useCallback((expectedToken: number) => {
+    if (runTokenRef.current !== expectedToken) return
+    if (isPausedRef.current || !stepActionDoneRef.current || !stepTimerDoneRef.current) return
+    setStepIndex((current) => {
+      if (current < activeSteps.length - 1) {
+        return current + 1
+      }
+      setIsPaused(true)
+      return current
+    })
+  }, [activeSteps.length])
+
+  const clearZoom = useCallback(() => {
+    if (zoomedElRef.current) {
+      zoomedElRef.current.classList.remove('demo-tour-zoomed')
+      zoomedElRef.current = null
+    }
+  }, [])
+
+  const applyZoomTo = useCallback((el: HTMLElement | null) => {
+    clearZoom()
+    if (!el) return
+    const tag = el.tagName.toLowerCase()
+    if (tag === 'main' || tag === 'header' || tag === 'aside' || el.classList.contains('module-tabs__list')) {
+      return
+    }
+    el.classList.add('demo-tour-zoomed')
+    zoomedElRef.current = el
+  }, [clearZoom])
+
+  const measureTargets = useCallback(() => {
+    if (!isRunning) {
+      clearZoom()
+      setSpotlight(null)
+      return
+    }
+    const focusEl =
+      findElementBySelectors(currentStep.innerSelector) ??
+      findElementBySelectors(currentStep.targetSelector)
+    setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
+    applyZoomTo(focusEl)
+  }, [applyZoomTo, clearZoom, currentStep.innerSelector, currentStep.targetSelector, isRunning])
+
+  const restartFromCleanLogout = useCallback(() => {
+    runTokenRef.current += 1
+    clearAuthSession()
+    notifySessionChanged()
+    navigateRef.current('/login', { replace: true })
+    setStepIndex(0)
+    setElapsedSeconds(0)
+    setIsPaused(false)
+    setSpotlight(null)
+    setCrudStatus(null)
+    stepActionDoneRef.current = true
+    stepTimerDoneRef.current = false
+    setRestartNonce((n) => n + 1)
+  }, [])
+
+  const handleToggleMode = () => {
+    const next = !tourEnabled
+    setTourEnabled(next)
+    saveTourTogglePreference(next)
+    if (!next) {
+      runTokenRef.current += 1
+      setIsRunning(false)
+      setIsPaused(false)
+    }
+  }
+
+  const handleToggleExecutive = () => {
+    setShowExecutive((prev) => (prev && !showTechnical ? prev : !prev))
+  }
+
+  const handleToggleTechnical = () => {
+    setShowTechnical((prev) => (prev && !showExecutive ? prev : !prev))
+  }
+
+  const handleStartTour = () => {
+    setTourEnabled(true)
+    saveTourTogglePreference(true)
+    restartFromCleanLogout()
+    setIsRunning(true)
+  }
+
+  const handleDurationChange = (nextMinutes: TourDurationMinutes) => {
+    setDurationMinutes(nextMinutes)
+    if (isRunning) {
+      restartFromCleanLogout()
+    }
+  }
+
+  const handleRoleChange = (nextRole: TourRoleFilter) => {
+    setSelectedRole(nextRole)
+    setStepIndex(0)
+    setElapsedSeconds(0)
+    if (isRunning) {
+      restartFromCleanLogout()
+    }
+  }
+
+  const handleStopTour = () => {
+    runTokenRef.current += 1
+    clearZoom()
+    setIsRunning(false)
+    setIsPaused(false)
+    setSpotlight(null)
+    setCrudStatus(null)
+    stepActionDoneRef.current = true
+    stepTimerDoneRef.current = false
+  }
+
+  useEffect(() => () => clearZoom(), [clearZoom])
+
+  // Temporizador global en segundos
+  useEffect(() => {
+    if (!isRunning || isPaused) return
+    const timer = window.setInterval(() => {
+      setElapsedSeconds((prev) => Math.min(totalDurationSeconds, prev + 1))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [isRunning, isPaused, totalDurationSeconds])
+
+  // Recalcular spotlight en resize/scroll/ruta
+  useEffect(() => {
+    if (!isRunning) return
+    const id = window.setTimeout(measureTargets, 260)
+    window.addEventListener('resize', measureTargets)
+    window.addEventListener('scroll', measureTargets, true)
+    return () => {
+      window.clearTimeout(id)
+      window.removeEventListener('resize', measureTargets)
+      window.removeEventListener('scroll', measureTargets, true)
+    }
+  }, [isRunning, pathname, stepIndex, measureTargets])
+
+  // Ejecución animada de cada etapa (se dispara EXACTAMENTE UNA VEZ por paso/reinicio)
+  useEffect(() => {
+    if (!isRunning) return
+    const step = activeSteps[stepIndex] ?? activeSteps[0]
+    const token = ++runTokenRef.current
+    const isActive = () => runTokenRef.current === token
+
+    const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+
+    const focusElement = async (el: HTMLElement | null) => {
+      if (!el || !isActive()) return
+      setSpotlight(clampHighlightRect(el.getBoundingClientRect()))
+      await sleep(340)
+    }
+
+    const syncBoxes = () => {
+      const focusEl =
+        findElementBySelectors(step.innerSelector) ??
+        findElementBySelectors(step.targetSelector)
+      setSpotlight(focusEl ? clampHighlightRect(focusEl.getBoundingClientRect()) : null)
+    }
+
+    async function executeStep() {
+      stepActionDoneRef.current = false
+      try {
+        if (step.navSelector) {
+          const navEl = document.querySelector<HTMLElement>(step.navSelector)
+          if (navEl) {
+            await focusElement(navEl)
+            if (!isActive()) return
+          }
+        }
+
+        if (
+          step.action === 'login-admin' ||
+          step.action === 'login-vendedor' ||
+          step.action === 'login-contador'
+        ) {
+          const email = step.demoEmail ?? 'jefferson@admin.com'
+          const kind = step.action === 'login-admin' ? 'admin' : 'role'
+
+          if (pathnameRef.current !== '/login') {
+            clearAuthSession()
+            notifySessionChanged()
+            navigateRef.current('/login', { replace: true })
+            await sleep(450)
+            if (!isActive()) return
+          }
+          syncBoxes()
+          await sleep(1400)
+          if (!isActive()) return
+
+          const emailInput = document.querySelector<HTMLInputElement>('#email')
+          const passInput = document.querySelector<HTMLInputElement>('#password')
+          const submitBtn = document.querySelector<HTMLElement>('.login-form button[type="submit"]')
+
+          if (emailInput) {
+            await focusElement(emailInput)
+            if (!isActive()) return
+            emailInput.focus()
+            setNativeInputValue(emailInput, '')
+            for (let i = 1; i <= email.length; i += 1) {
+              if (!isActive()) return
+              setNativeInputValue(emailInput, email.slice(0, i))
+              await sleep(70)
+            }
+          }
+
+          if (passInput) {
+            await focusElement(passInput)
+            if (!isActive()) return
+            passInput.focus()
+            setNativeInputValue(passInput, '')
+            for (let i = 1; i <= 14; i += 1) {
+              if (!isActive()) return
+              setNativeInputValue(passInput, '*'.repeat(i))
+              await sleep(55)
+            }
+          }
+
+          await sleep(900)
+          if (!isActive()) return
+
+          if (submitBtn) {
+            await focusElement(submitBtn)
+            if (!isActive()) return
+          }
+
+          const ok = await performLocalTourLogin(email, kind)
+          if (!isActive()) return
+          if (ok) {
+            await sleep(800)
+            if (!isActive()) return
+            navigateRef.current(step.route === '/login' ? '/' : step.route, { replace: true })
+          }
+        } else if (pathnameRef.current !== step.route) {
+          navigateRef.current(step.route)
+        }
+
+        if (step.clickSelector) {
+          await sleep(340)
+          if (!isActive()) return
+          const innerEl = document.querySelector<HTMLElement>(step.clickSelector)
+          if (innerEl) {
+            await focusElement(innerEl)
+            if (!isActive()) return
+            innerEl.click()
+          }
+        }
+
+        await sleep(360)
+        if (!isActive()) return
+        syncBoxes()
+
+        if (step.action && isTourCrudAction(step.action)) {
+          await runTourCrudAction(step.action, {
+            isActive,
+            focusElement,
+            onStatus: (status) => {
+              if (isActive()) setCrudStatus(status)
+            },
+            syncBoxes,
+            stepDurationMs: stepDurationMsRef.current,
+          })
+        } else if (isActive()) {
+          setCrudStatus(null)
+        }
+      } finally {
+        if (isActive()) {
+          stepActionDoneRef.current = true
+          tryAdvanceStep(token)
+        }
+      }
+    }
+
+    void executeStep()
+  }, [isRunning, stepIndex, restartNonce, activeSteps, tryAdvanceStep])
+
+  // Temporizador mínimo por etapa: avanza cuando terminan el tiempo y el flujo CRUD en vivo
+  useEffect(() => {
+    if (!isRunning || isPaused) return
+    const token = runTokenRef.current
+    stepTimerDoneRef.current = false
+    const timer = window.setTimeout(() => {
+      stepTimerDoneRef.current = true
+      tryAdvanceStep(token)
+    }, stepDurationMs)
+    return () => window.clearTimeout(timer)
+  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce, tryAdvanceStep])
+
+  if (!available) {
+    return null
+  }
+
+  const popoverPos = computePopoverPosition(spotlight)
+  const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
+  const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
+
+  return (
+    <>
+      {/* Isla Dinámica (Dynamic Island): cápsula compacta que se expande suavemente al hacer hover */}
+      {!isRunning ? (
+        <div className="demo-tour-island" role="region" aria-label="Control de modo tour">
+          <button
+            type="button"
+            className={`demo-tour-toggle${tourEnabled ? ' demo-tour-toggle--on' : ''}`}
+            onClick={handleToggleMode}
+            title="Activar o desactivar modo presentación"
+          >
+            <span className="demo-tour-toggle__dot" aria-hidden="true" />
+            <span>Tour {tourEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+
+          {tourEnabled ? (
+            <div className="demo-tour-island__drawer">
+              <div className="demo-tour-switches" role="group" aria-label="Temas del tour">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showExecutive}
+                  className={`demo-tour-ios${showExecutive ? ' demo-tour-ios--on' : ''}`}
+                  onClick={handleToggleExecutive}
+                >
+                  <span className="demo-tour-ios__label">Ejecutivo</span>
+                  <span className="demo-tour-ios__track" aria-hidden="true">
+                    <span className="demo-tour-ios__thumb" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showTechnical}
+                  className={`demo-tour-ios${showTechnical ? ' demo-tour-ios--on' : ''}`}
+                  onClick={handleToggleTechnical}
+                >
+                  <span className="demo-tour-ios__label">Técnico</span>
+                  <span className="demo-tour-ios__track" aria-hidden="true">
+                    <span className="demo-tour-ios__thumb" />
+                  </span>
+                </button>
+              </div>
+
+              <select
+                aria-label="Rol del tour"
+                className="demo-tour-launcher__select"
+                value={selectedRole}
+                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+              >
+                {TOUR_ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Duración inicial del tour"
+                className="demo-tour-launcher__select"
+                value={durationMinutes}
+                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
+              >
+                <option value={3}>3 min</option>
+                <option value={5}>5 min</option>
+                <option value={10}>10 min</option>
+                <option value={15}>15 min</option>
+              </select>
+
+              <button type="button" className="demo-tour-start-btn" onClick={handleStartTour}>
+                <span className="demo-tour-start-btn__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+                  </svg>
+                </span>
+                <span>Iniciar tour</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Anillo de foco suave estilo macOS/iOS */}
+      {isRunning && spotlight ? (
+        <div
+          className="demo-tour-spotlight"
+          style={{
+            top: `${spotlight.top}px`,
+            left: `${spotlight.left}px`,
+            width: `${spotlight.width}px`,
+            height: `${spotlight.height}px`,
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      {/* Tarjeta flotante Liquid Glass (iOS 26/27) */}
+      {isRunning ? (
+        <aside
+          className="demo-tour-popover"
+          style={{ top: `${popoverPos.top}px`, left: `${popoverPos.left}px` }}
+          role="dialog"
+          aria-label={currentStep.title}
+        >
+          <header className="demo-tour-popover__head">
+            <h3 className="demo-tour-popover__title">{currentStep.title}</h3>
+            {crudStatus ? (
+              <p className="demo-tour-popover__crud-status" role="status" aria-live="polite">
+                <span className="demo-tour-popover__crud-dot" aria-hidden="true" />
+                <span>{crudStatus}</span>
+              </p>
+            ) : null}
+          </header>
+
+          {showExecutive ? <p className="demo-tour-popover__summary">{currentStep.summary}</p> : null}
+
+          {showTechnical ? (
+            <div className="demo-tour-tech">
+              <p className="demo-tour-tech__meta">{techMetaText}</p>
+              <p className="demo-tour-tech__justification">{currentStep.techJustification}</p>
+            </div>
+          ) : null}
+
+          <div className="demo-tour-popover__progress" aria-hidden="true">
+            <div className="demo-tour-popover__progress-bar" style={{ width: `${progressPct}%` }} />
+          </div>
+
+          <footer className="demo-tour-popover__footer">
+            <div className="demo-tour-popover__meta">
+              <span className="demo-tour-popover__stage">
+                Etapa {stepIndex + 1}/{activeSteps.length}
+              </span>
+              <span className="demo-tour-popover__timer">
+                {formatTime(elapsedSeconds)} / {formatTime(totalDurationSeconds)}
+              </span>
+            </div>
+
+            <div className="demo-tour-popover__controls">
+              <select
+                aria-label="Rol activo del tour"
+                className="demo-tour-popover__select"
+                value={selectedRole}
+                onChange={(e) => handleRoleChange(e.target.value as TourRoleFilter)}
+              >
+                {TOUR_ROLE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Duración del tour"
+                className="demo-tour-popover__select"
+                value={durationMinutes}
+                onChange={(e) => handleDurationChange(Number(e.target.value) as TourDurationMinutes)}
+              >
+                <option value={3}>3m</option>
+                <option value={5}>5m</option>
+                <option value={10}>10m</option>
+                <option value={15}>15m</option>
+              </select>
+              <button
+                type="button"
+                className="demo-tour-ctrl"
+                aria-label="Anterior"
+                title="Anterior"
+                disabled={stepIndex === 0}
+                onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="demo-tour-ctrl demo-tour-ctrl--primary"
+                aria-label={isPaused ? 'Reanudar' : 'Pausar'}
+                title={isPaused ? 'Reanudar' : 'Pausar'}
+                onClick={() => setIsPaused((p) => !p)}
+              >
+                {isPaused ? '▶' : '❚❚'}
+              </button>
+              <button
+                type="button"
+                className="demo-tour-ctrl"
+                aria-label="Siguiente"
+                title="Siguiente"
+                disabled={stepIndex >= activeSteps.length - 1}
+                onClick={() => setStepIndex((i) => Math.min(activeSteps.length - 1, i + 1))}
+              >
+                ›
+              </button>
+              <button
+                type="button"
+                className="demo-tour-ctrl demo-tour-ctrl--close"
+                aria-label="Salir"
+                title="Salir"
+                onClick={handleStopTour}
+              >
+                ✕
+              </button>
+            </div>
+          </footer>
+        </aside>
+      ) : null}
+    </>
+  )
+}

@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   InventoryMockRepository,
   resetInventoryMockStore,
+  setInventoryMockLatency,
 } from './inventoryMock'
 import { InventoryApiError } from './inventoryRepository'
 import type { ProductInput } from '../types/product'
@@ -10,8 +11,17 @@ describe('InventoryMockRepository', () => {
   let repo: InventoryMockRepository
 
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
+    setInventoryMockLatency(0)
     resetInventoryMockStore()
     repo = new InventoryMockRepository()
+  })
+
+  afterEach(() => {
+    resetInventoryMockStore()
+    setInventoryMockLatency(300)
+    vi.useRealTimers()
   })
 
   it('lista productos paginados con tamaño máximo de 5', async () => {
@@ -114,6 +124,42 @@ describe('InventoryMockRepository', () => {
 
     const updatedAvailability = await repo.getAvailability(varilla.id)
     expect(updatedAvailability).toBe(300)
+  })
+
+  it('calcula métricas exactas en centavos enteros y se actualiza al crear o consumir stock por tenant', async () => {
+    const initialMetrics = await repo.getMetrics()
+    expect(initialMetrics.totalProducts).toBe(9)
+    expect(Number.isInteger(initialMetrics.totalInventoryValueCents)).toBe(true)
+
+    const allPage0 = await repo.list({}, 0)
+    const allPage1 = await repo.list({}, 1)
+    const allItems = [...allPage0.items, ...allPage1.items]
+    const expectedValueCents = allItems.reduce((sum, p) => sum + p.stock * p.purchasePriceCents, 0)
+    expect(initialMetrics.totalInventoryValueCents).toBe(expectedValueCents)
+    expect(initialMetrics.lowStockCount).toBe(allItems.filter((p) => p.status === 'low').length)
+    expect(initialMetrics.activeCategoryCount).toBe(5)
+
+    const pacificoRepo = new InventoryMockRepository('tnt-pacifico-002')
+    const pacificoInitial = await pacificoRepo.getMetrics()
+
+    await repo.create({
+      name: 'Nuevo Cable Estabilizado',
+      sku: 'MAT-2026-999',
+      unit: 'rollo',
+      category: 'Materiales',
+      purchasePriceCents: 1500,
+      sellingPriceCents: 2100,
+      stock: 4,
+      minStock: 10,
+    })
+
+    const updatedAndina = await repo.getMetrics()
+    expect(updatedAndina.totalProducts).toBe(10)
+    expect(updatedAndina.totalInventoryValueCents).toBe(expectedValueCents + 6000)
+    expect(updatedAndina.lowStockCount).toBe(initialMetrics.lowStockCount + 1)
+
+    const pacificoAfter = await pacificoRepo.getMetrics()
+    expect(pacificoAfter).toEqual(pacificoInitial)
   })
 
   it('falla con INSUFFICIENT_AVAILABILITY y NO descuenta nada si falta stock en alguna línea', async () => {

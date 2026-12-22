@@ -9,6 +9,7 @@ import type {
   CampaignContact,
   ContactConsent,
   ContactPage,
+  MarketingMetrics,
   SendResult,
 } from '../types/marketing'
 import { MarketingApiError, type MarketingRepository } from './marketingRepository'
@@ -360,6 +361,29 @@ export class MarketingMockRepository implements MarketingRepository {
     }
 
     return { sent, failed, remainingToday: remaining - sent }
+  }
+
+  async getMetrics(): Promise<MarketingMetrics> {
+    await delay()
+    const store = this.getStore()
+    const activeIds = new Set(this.getActiveCrmContacts().map((c) => c.customerId))
+    const uniqueContacts = new Set<string>()
+    for (const memberList of Object.values(store.campaignMembers)) {
+      for (const customerId of memberList) {
+        if (activeIds.has(customerId)) {
+          uniqueContacts.add(customerId)
+        }
+      }
+    }
+    const day = todayUtc()
+    const sentToday = store.deliveries.filter((d) => d.day === day).length
+
+    return {
+      total: store.campaigns.length,
+      active: store.campaigns.filter((c) => c.status === 'ACTIVE').length,
+      contacts: uniqueContacts.size,
+      sentToday,
+    }
   }
 }
 

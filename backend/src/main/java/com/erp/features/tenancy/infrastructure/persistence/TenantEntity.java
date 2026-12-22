@@ -36,6 +36,20 @@ public class TenantEntity {
 
     protected TenantEntity() { }
 
+    public static TenantEntity newActive(UUID id, UUID actorId) {
+        Instant now = Instant.now();
+        TenantEntity tenant = new TenantEntity();
+        tenant.id = id;
+        tenant.status = TenantStatus.ACTIVE;
+        tenant.createdAt = now;
+        tenant.updatedAt = now;
+        tenant.createdBy = actorId;
+        tenant.updatedBy = actorId;
+        return tenant;
+    }
+
+    public UUID getId() { return id; }
+
     public TenantStatus getStatus() { return status; }
 
     public void setStatus(TenantStatus status, UUID actorId) {

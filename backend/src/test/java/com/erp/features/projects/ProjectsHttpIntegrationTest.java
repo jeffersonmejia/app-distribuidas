@@ -115,6 +115,28 @@ class ProjectsHttpIntegrationTest {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_TASK_DATA"));
     }
 
+    @Test void listProjectsHandlesOptionalSearchWithoutNullBinding() throws Exception {
+        String path = "/api/v1/projects";
+        mvc.perform(post(path).with(as(FULL)).header("X-Tenant-ID", TENANT)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Plan_100%\"}")).andExpect(status().isCreated());
+        mvc.perform(post(path).with(as(FULL)).header("X-Tenant-ID", TENANT)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Normal\"}")).andExpect(status().isCreated());
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", ""))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", "   "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", "plan"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", "zzz"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", "%"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(as(FULL)).header("X-Tenant-ID", TENANT).param("search", "_"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+    }
+
     @Test void projectAndTaskLifecycleWithPermissionsAndTenantIsolation() throws Exception {
         String projects = "/api/v1/projects";
         mvc.perform(get(projects)).andExpect(status().isUnauthorized());

@@ -1,6 +1,17 @@
 # Infraestructura Azure — develop
 
-Terraform modular para PostgreSQL Flexible Server, Azure Container Instances y Azure Container Registry Basic en **Brazil South**, y GitHub Actions con Azure OIDC.
+Migración de **Azure Container Instances (HTTP)** a **Azure Container Apps (`cae-appdist-develop`, Brazil South)** junto con PostgreSQL Flexible Server 16 y Azure Container Registry Basic.
+
+## Decisión arquitectónica: Azure Container Apps para HTTPS y OAuth federado
+
+- **No usar la configuración anterior de ACI (`aci-appdist-develop`, solo HTTP):** ACI no provee terminación TLS administrada sobre `*.azurecontainer.io`, lo que impide registrar URLs de redirección en proveedores OAuth 2.0 externos (Google / Microsoft Entra ID).
+- **Solución adoptada:** **Azure Container Apps** (plan Consumption) otorga certificados TLS administrados y URLs `https://*.brazilsouth.azurecontainerapps.io` para Frontend, Backend y Keycloak, habilitando el broker OIDC de Keycloak para autenticación federada en producción y reduciendo el costo operativo mediante capa gratuita mensual.
+- **Endpoints HTTPS activos (`rg-app-distribuidas-develop`):**
+  - Frontend: `https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Backend: `https://ca-backend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io`
+  - Keycloak OIDC: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local`
+  - Redirect URI Google OAuth: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local/broker/google/endpoint`
+  - Redirect URI Microsoft Entra ID: `https://ca-keycloak-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/realms/erp-local/broker/microsoft/endpoint`
 
 ## Estado de esta preparación
 
@@ -10,6 +21,12 @@ Terraform modular para PostgreSQL Flexible Server, Azure Container Instances y A
 - Se creó el secreto aleatorio de PostgreSQL localmente en `infra/.env` y se cargó con GitHub CLI sin mostrar su valor. Las credenciales de migración y runtime se generan por separado en los mismos destinos.
 - No se ejecutó `terraform plan`/`apply` ni se crearon recursos de cómputo, base de datos, registry o almacenamiento que generen cargos. El state remoto aún requiere una cuenta Storage facturable.
 
+## Límite de producción aprobado
+
+REL-001 cierra el producto listo para desplegar el domingo 13 de diciembre de 2026; no autoriza `terraform apply` ni recursos productivos en esta entrega. La infraestructura descrita aquí es para `develop`, no constituye una configuración productiva aprobada. Para la futura puesta en producción se aceptaron ACI y Keycloak de una instancia, PostgreSQL single-zone con 7 días de respaldo y restauración probada, sin SLA ni objetivos numéricos RPO/RTO. El dominio y TLS válido son obligatorios; los secretos deben migrarse a Azure Key Vault con identidad OIDC.
+
+No usar `allow_azure_services_postgres` ni otra regla PostgreSQL `0.0.0.0` en producción. La conexión del backend debe quedar privada o restringida antes de habilitarla. No se desplegará Azure Monitor/Application Insights: la observabilidad acordada es local, no productiva. Estas decisiones aceptan disponibilidad best-effort para reducir costos; no implican que la infraestructura actual ya las cumpla.
+
 ## Qué despliega
 
 - Frontend React compilado y servido por Nginx en ACI.
@@ -17,7 +34,7 @@ Terraform modular para PostgreSQL Flexible Server, Azure Container Instances y A
 - Azure Container Registry Basic con identidad administrada de solo lectura para ACI y `AcrPush` para GitHub Actions.
 - PostgreSQL 16, SKU Burstable B1ms, disco mínimo de 32 GiB, retención de backup de 7 días, sin alta disponibilidad ni crecimiento automático.
 
-El frontend actual renderiza un elemento vacío en `App.tsx`, así que la URL pública responderá pero la pantalla todavía no tiene contenido. El backend requiere `AUTH_ISSUER_URI` y `AUTH_AUDIENCE`; esos valores no están definidos en el `.env` disponible. No se inventan ni se configura una identidad externa.
+El frontend ya contiene páginas de negocio, pero su sesión sigue simulada y usa datos `mock` por defecto; una URL pública no demuestra integración ni login real. El backend requiere `AUTH_ISSUER_URI` y `AUTH_AUDIENCE`; esos valores no están definidos en el `.env` disponible. No se inventan ni se configura una identidad externa.
 
 ## Costos aproximados
 

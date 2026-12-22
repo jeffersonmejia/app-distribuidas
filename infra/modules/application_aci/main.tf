@@ -69,6 +69,26 @@ resource "azurerm_container_group" "this" {
 
       environment_variables        = var.backend_environment
       secure_environment_variables = var.backend_secure_environment
+
+      liveness_probe {
+        http_get {
+          path   = "/actuator/health"
+          port   = 8080
+          scheme = "http"
+        }
+        initial_delay_seconds = 30
+        period_seconds        = 30
+      }
+
+      readiness_probe {
+        http_get {
+          path   = "/actuator/health"
+          port   = 8080
+          scheme = "http"
+        }
+        initial_delay_seconds = 20
+        period_seconds        = 15
+      }
     }
   }
 

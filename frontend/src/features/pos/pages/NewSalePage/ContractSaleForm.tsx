@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from '../../../../app/router'
+import { ModuleLayout } from '../../../../app/layouts'
+import { CompactModuleHeader } from '../../../../components/navigation'
 import { Button } from '../../../../components/ui'
 import { Input } from '../../../../components/forms'
 import { Alert, Spinner } from '../../../../components/feedback'
@@ -14,8 +16,6 @@ import './NewSalePage.css'
 interface LineDraft {
   product: Product
   quantity: string
-  unitPrice: string
-  taxAmount: string
 }
 
 interface ContractSaleFormProps {
@@ -60,32 +60,29 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
 
   const selected = useMemo(() => products.find((product) => product.id === selectedId), [products, selectedId])
 
-  //SOLID: SRP — AGREGA EL PRODUCTO CON SU UNIDAD DE CATÁLOGO Y PRECIO EDITABLE.
+  //SOLID: SRP — AGREGA EL PRODUCTO CON SU UNIDAD DE CATÁLOGO; PRECIO E IVA SE CALCULAN EN SERVIDOR.
   function addLine() {
     if (!selected || lines.some((line) => line.product.id === selected.id)) return
     setLines((current) => [...current, {
       product: selected,
       quantity: '1',
-      unitPrice: (selected.sellingPriceCents / 100).toFixed(2),
-      taxAmount: '',
     }])
     setSelectedId('')
     setError(null)
   }
 
-  //SOLID: SRP — MODIFICA UN CAMPO DE UNA LÍNEA SIN CAMBIAR LAS DEMÁS.
-  function updateLine(productId: string, field: 'quantity' | 'unitPrice' | 'taxAmount', value: string) {
-    setLines((current) => current.map((line) => line.product.id === productId ? { ...line, [field]: value } : line))
+  //SOLID: SRP — MODIFICA LA CANTIDAD DE UNA LÍNEA SIN CAMBIAR LAS DEMÁS.
+  function updateQuantity(productId: string, value: string) {
+    setLines((current) => current.map((line) => line.product.id === productId ? { ...line, quantity: value } : line))
   }
 
-  //SOLID: SRP — ENVÍA UN UUID ESTABLE Y LOS IMPORTES DECIMALES QUE POS PERSISTE.
+  //SOLID: SRP — ENVÍA UN UUID ESTABLE Y SOLO PRODUCTO, UNIDAD Y CANTIDAD AL BACKEND (SEC-001-H2).
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     if (lines.length === 0) { setError('Agrega al menos un producto.'); return }
-    if (lines.some((line) => !validDecimal(line.quantity, true)
-      || !validDecimal(line.unitPrice, false) || !validDecimal(line.taxAmount, false))) {
-      setError('Ingresa cantidades positivas y precio e impuesto con máximo dos decimales por línea.')
+    if (lines.some((line) => !validDecimal(line.quantity, true))) {
+      setError('Ingresa cantidades positivas con máximo dos decimales por línea.')
       return
     }
     if (!posRepository.createFromContract) { setError('El repositorio actual no implementa el contrato POS-002.'); return }
@@ -99,8 +96,6 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
         productId: line.product.id,
         unit: line.product.unit,
         quantity: line.quantity,
-        unitPrice: line.unitPrice,
-        taxAmount: line.taxAmount,
       })),
     }
     try {
@@ -112,67 +107,157 @@ export function ContractSaleForm({ posRepository, inventoryRepository }: Contrac
 
   if (result) {
     return (
-      <main className="new-sale-page">
-        <h1>Venta confirmada</h1>
-        <Alert variant="success" title="POS confirmó la venta">
-          Inventario y Accounting completaron la operación asociada.
-        </Alert>
-        <dl>
-          <dt>UUID de venta</dt><dd>{result.saleId}</dd>
-          <dt>Movimiento de inventario</dt><dd>{result.movementId}</dd>
-          <dt>Fecha</dt><dd>{result.createdAt}</dd>
-        </dl>
-        <Button variant="primary" onClick={() => navigate('/pos')}>Volver a ventas</Button>
-      </main>
+      <ModuleLayout bodyClassName="new-sale-page__layout-body new-sale-page__layout-body--scroll">
+        <div className="new-sale-page new-sale-page--success">
+          <div className="new-sale-success-card" role="status" aria-live="polite">
+            <h1 className="new-sale-success-card__title">Venta confirmada</h1>
+            <Alert variant="success" title="POS confirmó la venta">
+              Inventario y Accounting completaron la operación asociada.
+            </Alert>
+            <dl className="new-sale-success-card__details">
+              <div className="new-sale-success-card__detail-row">
+                <dt className="new-sale-success-card__detail-label">UUID de venta</dt>
+                <dd className="new-sale-success-card__detail-val">{result.saleId}</dd>
+              </div>
+              <div className="new-sale-success-card__detail-row">
+                <dt className="new-sale-success-card__detail-label">Movimiento de inventario</dt>
+                <dd className="new-sale-success-card__detail-val">{result.movementId}</dd>
+              </div>
+              <div className="new-sale-success-card__detail-row">
+                <dt className="new-sale-success-card__detail-label">Fecha</dt>
+                <dd className="new-sale-success-card__detail-val">{result.createdAt}</dd>
+              </div>
+            </dl>
+            <Button variant="primary" onClick={() => navigate('/pos')}>Volver a ventas</Button>
+          </div>
+        </div>
+      </ModuleLayout>
     )
   }
 
   return (
-    <main className="new-sale-page">
-      <h1>Nueva venta</h1>
-      <p>POS registra la venta junto con el descuento de existencias y el asiento contable.</p>
-      {error && <Alert variant="error" title="No se pudo registrar la venta">{error}</Alert>}
-      {loadError && <Alert variant="error" title="No se pudo consultar Inventory">{loadError}</Alert>}
-      <section aria-labelledby="inventory-products-heading">
-        <h2 id="inventory-products-heading">Productos</h2>
-        <Input id="contract-product-search" label="Buscar producto por nombre o SKU" value={search}
-          onChange={(event) => { setSearch(event.target.value); setPage(0) }} />
-        {loadError ? null : products.length === 0 ? <p>No hay productos en esta página.</p> : (
-          <div>
-            <select aria-label="Producto de inventario" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
-              <option value="">Seleccionar producto</option>
-              {products.map((product) => <option key={product.id} value={product.id}>
-                {product.name} · {product.sku} · {product.stock} {product.unit} disponibles
-              </option>)}
-            </select>
-            <Button type="button" variant="secondary" onClick={addLine} disabled={!selected}>Agregar producto</Button>
-          </div>
-        )}
-        <div>
-          <Button type="button" variant="secondary" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>Anterior</Button>
-          <Button type="button" variant="secondary" disabled={!hasNext} onClick={() => setPage((current) => current + 1)}>Siguiente</Button>
-        </div>
-      </section>
+    <ModuleLayout bodyClassName="new-sale-page__layout-body">
+      <div className="new-sale-page">
+        <CompactModuleHeader
+          title="Nueva venta"
+          description="POS registra la venta junto con el descuento de existencias y el asiento contable."
+          badgeText="POS · Registro directo"
+          actions={
+            <button
+              type="button"
+              className="new-sale-page__back-link"
+              onClick={() => navigate('/pos')}
+              aria-label="Volver a Ventas"
+            >
+              ← Volver a Ventas
+            </button>
+          }
+        />
 
-      <form onSubmit={submit} noValidate>
-        <h2>Líneas de venta</h2>
-        {lines.length === 0 ? <p>Agrega productos para continuar.</p> : lines.map((line) => (
-          <fieldset key={line.product.id}>
-            <legend>{line.product.name} · {line.product.unit}</legend>
-            <Input id={`contract-quantity-${line.product.id}`} label="Cantidad" type="number" min="0" step="any"
-              value={line.quantity} onChange={(event) => updateLine(line.product.id, 'quantity', event.target.value)} required />
-            <Input id={`contract-price-${line.product.id}`} label="Precio unitario (USD)" type="number" min="0" step="0.01"
-              value={line.unitPrice} onChange={(event) => updateLine(line.product.id, 'unitPrice', event.target.value)} required />
-            <Input id={`contract-tax-${line.product.id}`} label="Impuesto por línea (USD)" type="number" min="0" step="0.01"
-              value={line.taxAmount} onChange={(event) => updateLine(line.product.id, 'taxAmount', event.target.value)} required />
-            <Button type="button" variant="secondary" onClick={() => setLines((current) => current.filter((item) => item.product.id !== line.product.id))}>Quitar</Button>
-          </fieldset>
-        ))}
-        <Button type="button" variant="secondary" onClick={() => navigate('/pos')}>Cancelar</Button>
-        <Button type="submit" variant="primary" disabled={submitting || lines.length === 0}>
-          {submitting ? <Spinner size="sm" label="Registrando venta..." /> : 'Confirmar venta'}
-        </Button>
-      </form>
-    </main>
+        {error && <Alert variant="error" title="No se pudo registrar la venta">{error}</Alert>}
+        {loadError && <Alert variant="error" title="No se pudo consultar Inventory">{loadError}</Alert>}
+
+        <div className="new-sale-contract__grid">
+          <section className="new-sale-card new-sale-contract__catalog" aria-labelledby="inventory-products-heading">
+            <div className="new-sale-card__header">
+              <div className="new-sale-card__header-text">
+                <h2 id="inventory-products-heading" className="new-sale-card__title">Productos</h2>
+                <p className="new-sale-card__subtitle">Selecciona artículos disponibles del inventario</p>
+              </div>
+            </div>
+
+            <div className="new-sale-contract__catalog-body">
+              <Input
+                id="contract-product-search"
+                label="Buscar producto por nombre o SKU"
+                value={search}
+                onChange={(event) => { setSearch(event.target.value); setPage(0) }}
+              />
+              {loadError ? null : products.length === 0 ? (
+                <p className="new-sale-contract__muted">No hay productos en esta página.</p>
+              ) : (
+                <div className="new-sale-contract__picker">
+                  <select
+                    className="new-sale-contract__select"
+                    aria-label="Producto de inventario"
+                    value={selectedId}
+                    onChange={(event) => setSelectedId(event.target.value)}
+                  >
+                    <option value="">Seleccionar producto</option>
+                    {products.map((product) => (
+                      <option key={product.id} value={product.id}>
+                        {product.name} · {product.sku} · {product.stock} {product.unit} disponibles
+                      </option>
+                    ))}
+                  </select>
+                  <Button type="button" variant="secondary" onClick={addLine} disabled={!selected}>
+                    Agregar producto
+                  </Button>
+                </div>
+              )}
+              <div className="new-sale-contract__pager">
+                <Button type="button" variant="secondary" size="sm" disabled={page === 0} onClick={() => setPage((current) => current - 1)}>
+                  Anterior
+                </Button>
+                <Button type="button" variant="secondary" size="sm" disabled={!hasNext} onClick={() => setPage((current) => current + 1)}>
+                  Siguiente
+                </Button>
+              </div>
+            </div>
+          </section>
+
+          <form className="new-sale-card new-sale-contract__form" onSubmit={submit} noValidate>
+            <div className="new-sale-card__header">
+              <div className="new-sale-card__header-text">
+                <h2 className="new-sale-card__title">Líneas de venta</h2>
+                <p className="new-sale-card__subtitle">El precio unitario e IVA 15% se calculan en servidor</p>
+              </div>
+            </div>
+
+            <div className="new-sale-contract__lines">
+              {lines.length === 0 ? (
+                <p className="new-sale-contract__muted">Agrega productos para continuar.</p>
+              ) : lines.map((line) => (
+                <fieldset key={line.product.id} className="new-sale-contract__fieldset">
+                  <legend className="new-sale-contract__legend">
+                    {line.product.name} · {line.product.unit}
+                  </legend>
+                  <div className="new-sale-contract__line-controls">
+                    <Input
+                      id={`contract-quantity-${line.product.id}`}
+                      label="Cantidad"
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={line.quantity}
+                      onChange={(event) => updateQuantity(line.product.id, event.target.value)}
+                      required
+                    />
+                    <p className="new-sale-contract__price-note">
+                      Precio catálogo: ${(line.product.sellingPriceCents / 100).toFixed(2)} USD (IVA 15% calculado en servidor)
+                    </p>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setLines((current) => current.filter((item) => item.product.id !== line.product.id))}
+                    >
+                      Quitar
+                    </Button>
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+
+            <div className="new-sale-contract__actions">
+              <Button type="button" variant="secondary" onClick={() => navigate('/pos')}>Cancelar</Button>
+              <Button type="submit" variant="primary" disabled={submitting || lines.length === 0}>
+                {submitting ? <Spinner size="sm" label="Registrando venta..." /> : 'Confirmar venta'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </ModuleLayout>
   )
 }

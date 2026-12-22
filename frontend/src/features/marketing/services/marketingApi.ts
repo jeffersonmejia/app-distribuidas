@@ -1,20 +1,10 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DE CAMPAÑAS, CONTACTOS Y CONSENTIMIENTO.
 
-import { getApiConfig } from '../../crm/config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import { MarketingApiError, type MarketingRepository } from './marketingRepository'
 import type { Campaign, CampaignFilters, CampaignInput, CampaignPage, CampaignStatus, ContactPage, SendResult } from '../types/marketing'
 
 const BASE = '/api/v1/marketing'
-
-//SOLID: SRP — CONSTRUYE HEADERS DE SESIÓN Y SELECTOR TENANT.
-function headers(): Record<string, string> {
-  const config = getApiConfig()
-  return {
-    'Content-Type': 'application/json',
-    ...(config.accessToken ? { Authorization: `Bearer ${config.accessToken}` } : {}),
-    ...(config.tenantId ? { 'X-Tenant-ID': config.tenantId } : {}),
-  }
-}
 
 //SOLID: SRP — TRADUCE ERRORES HTTP A ERRORES PÚBLICOS SIN EXPONER MENSAJES INTERNOS.
 async function error(response: Response): Promise<MarketingApiError> {
@@ -29,9 +19,8 @@ async function error(response: Response): Promise<MarketingApiError> {
 
 //SOLID: SRP — EJECUTA REQUESTS REST Y MANEJA FALLAS DE RED.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const config = getApiConfig()
   let response: Response
-  try { response = await fetch(`${config.baseUrl}${path}`, { ...init, headers: { ...headers(), ...init?.headers } }) }
+  try { response = await apiFetch(path, init) }
   catch { throw new MarketingApiError('No se pudo conectar con Marketing.', 'service_unavailable') }
   if (!response.ok) throw await error(response)
   if (response.status === 204) return undefined as T

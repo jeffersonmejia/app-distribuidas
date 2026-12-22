@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Sidebar, SIDEBAR_NAV_ITEMS, isSidebarItemActive } from './Sidebar'
+import { setAuthSession } from '../../../lib/sessionStore'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
 
 function renderSidebar(currentPath = '/') {
@@ -19,8 +20,6 @@ describe('Sidebar Component', () => {
     cleanupSessionTestState()
   })
 
-  // --- Renderizado de enlaces ---
-
   it('renderiza exactamente los 8 enlaces de navegación', () => {
     renderSidebar('/')
     const nav = screen.getByRole('navigation', { name: 'Módulos del sistema' })
@@ -36,8 +35,6 @@ describe('Sidebar Component', () => {
       expect(link).toHaveAttribute('href', item.path)
     }
   })
-
-  // --- Regla de estado activo ---
 
   it('aplica aria-current="page" únicamente a la ruta exacta para "/"', () => {
     expect(isSidebarItemActive('/', '/')).toBe(true)
@@ -63,37 +60,54 @@ describe('Sidebar Component', () => {
     expect(homeLink).not.toHaveClass('app-sidebar__item--active')
   })
 
-  // --- Aislamiento de datos: Sin notificaciones ni avatar ---
-
-  it('NO renderiza botones de notificaciones ni avatar de usuario por defecto', () => {
+  it('renderiza campana de notificaciones y menú de usuario por defecto', async () => {
     renderSidebar('/')
-    expect(screen.queryByTitle('Notificaciones')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Notificaciones/i })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Cuenta de usuario/i })).toBeInTheDocument()
+  })
+
+  it('abre la campana vacía por defecto sin punto rojo y muestra estado vacío accesible', async () => {
+    const user = userEvent.setup()
+    renderSidebar('/')
+    const bell = screen.getByRole('button', { name: 'Notificaciones' })
+    expect(bell.querySelector('.notification-bell__dot')).not.toBeInTheDocument()
+
+    await user.click(bell)
+    expect(screen.getByRole('menu', { name: 'Notificaciones' })).toBeInTheDocument()
+    expect(screen.getByText('Sin notificaciones nuevas')).toBeInTheDocument()
+    expect(bell.querySelector('.notification-bell__dot')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu', { name: 'Notificaciones' })).not.toBeInTheDocument()
+    expect(bell).toHaveFocus()
   })
 
   it('permite renderizar footer personalizado mediante prop footer', () => {
-    renderWithProviders(
-      <Sidebar currentPath="/" footer={<div data-testid="custom-footer">Footer</div>} />,
-      { initialPath: '/' }
-    )
+    renderWithProviders(<Sidebar currentPath="/" footer={<div data-testid="custom-footer">Footer</div>} />, {
+      initialPath: '/',
+    })
     expect(screen.getByTestId('custom-footer')).toBeInTheDocument()
   })
-
-  // --- Navegación accesible por teclado ---
 
   it('permite navegar y hacer foco en los enlaces usando Tab', async () => {
     const user = userEvent.setup()
     renderSidebar('/')
 
-    // Primer tab: marca/logo
     await user.tab()
     expect(screen.getByRole('link', { name: 'Ir a Panel general' })).toHaveFocus()
 
-    // Segundo tab: primer enlace de la lista
     await user.tab()
     expect(screen.getByRole('link', { name: 'Panel general' })).toHaveFocus()
 
-    // Tercer tab: Contabilidad
     await user.tab()
     expect(screen.getByRole('link', { name: 'Contabilidad' })).toHaveFocus()
+  })
+
+  it('muestra el módulo de Administración y tooltips al tener permiso tenancy:onboarding:manage', () => {
+    setAuthSession({ permissions: ['tenancy:onboarding:manage'] })
+    renderSidebar('/')
+    const adminLink = screen.getByRole('link', { name: 'Administración' })
+    expect(adminLink).toHaveAttribute('href', '/admin')
+    expect(adminLink.querySelector('.app-sidebar__tooltip')).toHaveTextContent('Administración')
   })
 })

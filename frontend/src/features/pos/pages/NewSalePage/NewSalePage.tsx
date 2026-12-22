@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from '../../../../app/router'
+import { ModuleLayout } from '../../../../app/layouts'
+import { CompactModuleHeader } from '../../../../components/navigation'
 import type { PosRepository } from '../../services/posRepository'
 import { getPosRepository } from '../../services'
 import type { InventoryRepository } from '../../../inventory/services/inventoryRepository'
@@ -275,96 +277,91 @@ function LegacyNewSalePage({
   // Vista de éxito
   if (createdSale) {
     return (
-      <div className="new-sale-page new-sale-page--success">
-        <div className="new-sale-success-card" role="status" aria-live="polite">
-          <div className="new-sale-success-card__icon" aria-hidden="true">
-            <svg fill="currentColor" viewBox="0 0 24 24" width="48" height="48">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-            </svg>
-          </div>
-          <h1 className="new-sale-success-card__title">¡Venta emitida con éxito!</h1>
-          <p className="new-sale-success-card__description">
-            El comprobante{' '}
-            <strong className="new-sale-success-card__highlight">
-              {createdSale.receiptNumber}
-            </strong>{' '}
-            ha sido generado correctamente. Las existencias en inventario fueron actualizadas de
-            forma atómica.
-          </p>
+      <ModuleLayout bodyClassName="new-sale-page__layout-body new-sale-page__layout-body--scroll">
+        <div className="new-sale-page new-sale-page--success">
+          <div className="new-sale-success-card" role="status" aria-live="polite">
+            <div className="new-sale-success-card__icon" aria-hidden="true">
+              <svg fill="currentColor" viewBox="0 0 24 24" width="48" height="48">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+              </svg>
+            </div>
+            <h1 className="new-sale-success-card__title">¡Venta emitida con éxito!</h1>
+            <p className="new-sale-success-card__description">
+              El comprobante{' '}
+              <strong className="new-sale-success-card__highlight">
+                {createdSale.receiptNumber}
+              </strong>{' '}
+              ha sido generado correctamente. Las existencias en inventario fueron actualizadas de
+              forma atómica.
+            </p>
 
-          <div className="new-sale-success-card__details">
-            <div className="new-sale-success-card__detail-row">
-              <span className="new-sale-success-card__detail-label">Cliente:</span>
-              <span className="new-sale-success-card__detail-val">
-                {createdSale.customerName} ({createdSale.customerIdentification})
-              </span>
+            <div className="new-sale-success-card__details">
+              <div className="new-sale-success-card__detail-row">
+                <span className="new-sale-success-card__detail-label">Cliente:</span>
+                <span className="new-sale-success-card__detail-val">
+                  {createdSale.customerName} ({createdSale.customerIdentification})
+                </span>
+              </div>
+              <div className="new-sale-success-card__detail-row">
+                <span className="new-sale-success-card__detail-label">Total pagado:</span>
+                <span className="new-sale-success-card__detail-val new-sale-success-card__detail-val--bold">
+                  {formatMoney(createdSale.totalCents)} USD
+                </span>
+              </div>
+              <div className="new-sale-success-card__detail-row">
+                <span className="new-sale-success-card__detail-label">Forma de pago:</span>
+                <span className="new-sale-success-card__detail-val">
+                  {createdSale.paymentMethod}
+                </span>
+              </div>
+              <div className="new-sale-success-card__detail-row">
+                <span className="new-sale-success-card__detail-label">Estado:</span>
+                <span className="new-sale-success-card__detail-val">
+                  {createdSale.status === 'paid' ? 'Pagada' : 'Pendiente'}
+                </span>
+              </div>
             </div>
-            <div className="new-sale-success-card__detail-row">
-              <span className="new-sale-success-card__detail-label">Total pagado:</span>
-              <span className="new-sale-success-card__detail-val new-sale-success-card__detail-val--bold">
-                {formatMoney(createdSale.totalCents)} USD
-              </span>
-            </div>
-            <div className="new-sale-success-card__detail-row">
-              <span className="new-sale-success-card__detail-label">Forma de pago:</span>
-              <span className="new-sale-success-card__detail-val">
-                {createdSale.paymentMethod}
-              </span>
-            </div>
-            <div className="new-sale-success-card__detail-row">
-              <span className="new-sale-success-card__detail-label">Estado:</span>
-              <span className="new-sale-success-card__detail-val">
-                {createdSale.status === 'paid' ? 'Pagada' : 'Pendiente'}
-              </span>
-            </div>
-          </div>
 
-          <div className="new-sale-success-card__actions">
-            <button
-              type="button"
-              className="btn btn--primary btn--md"
-              onClick={() => navigate('/pos')}
-            >
-              Ver listado de ventas
-            </button>
-            <button
-              type="button"
-              className="btn btn--ghost btn--md"
-              onClick={handleResetForm}
-            >
-              + Emitir otra venta
-            </button>
+            <div className="new-sale-success-card__actions">
+              <button
+                type="button"
+                className="btn btn--primary btn--md"
+                onClick={() => navigate('/pos')}
+              >
+                Ver listado de ventas
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--md"
+                onClick={handleResetForm}
+              >
+                + Emitir otra venta
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </ModuleLayout>
     )
   }
 
   return (
-    <div className="new-sale-page">
-      {/* Cabecera institucional con gradiente Stitch */}
-      <section className="new-sale-page__hero" aria-label="Encabezado de nueva venta">
-        <div className="new-sale-page__hero-content">
-          <button
-            type="button"
-            className="new-sale-page__back-link"
-            onClick={handleCancelClick}
-            aria-label="Volver a Ventas"
-          >
-            ← Volver a Ventas
-          </button>
-          <div className="new-sale-page__hero-title-row">
-            <h1 className="new-sale-page__hero-title">Nueva venta</h1>
-            <span className="new-sale-page__badge">
-              <span className="new-sale-page__badge-dot" />
-              Borrador en edición
-            </span>
-          </div>
-          <p className="new-sale-page__hero-subtitle">
-            Emisión de comprobante comercial y registro contable en tiempo real.
-          </p>
-        </div>
-      </section>
+    <ModuleLayout bodyClassName="new-sale-page__layout-body">
+      <div className="new-sale-page">
+        <CompactModuleHeader
+          title="Nueva venta"
+          description="Emisión de comprobante comercial y registro contable en tiempo real."
+          badgeText="Borrador en edición"
+          actions={
+            <button
+              type="button"
+              className="new-sale-page__back-link"
+              onClick={handleCancelClick}
+              aria-label="Volver a Ventas"
+            >
+              ← Volver a Ventas
+            </button>
+          }
+        />
 
       {/* Alerta de error global */}
       {errorMessage && (
@@ -392,87 +389,89 @@ function LegacyNewSalePage({
               </div>
 
               <div className="new-sale-card__body">
-                {/* Cliente / Razón Social Combobox */}
-                <div className="new-sale-card__col new-sale-card__col--full" ref={customerDropdownRef}>
-                  <div className="new-sale-card__combobox-wrapper">
-                    <Input
-                      id="customer-input"
-                      label="Cliente / Razón Social *"
-                      placeholder="Buscar cliente por nombre o RUC..."
-                      value={customerSearch}
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setCustomerSearch(val)
-                        setCustomerName(val)
-                        if (selectedCustomerId) {
-                          setSelectedCustomerId('')
+                <div className="new-sale-card__row">
+                  {/* Cliente / Razón Social Combobox */}
+                  <div className="new-sale-card__col" ref={customerDropdownRef}>
+                    <div className="new-sale-card__combobox-wrapper">
+                      <Input
+                        id="customer-input"
+                        label="Cliente / Razón Social *"
+                        placeholder="Buscar cliente por nombre o RUC..."
+                        value={customerSearch}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setCustomerSearch(val)
+                          setCustomerName(val)
+                          if (selectedCustomerId) {
+                            setSelectedCustomerId('')
+                          }
+                          setIsCustomerDropdownOpen(true)
+                        }}
+                        onFocus={() => setIsCustomerDropdownOpen(true)}
+                        autoComplete="off"
+                        aria-label="Buscar o ingresar cliente"
+                        endAdornment={
+                          <button
+                            type="button"
+                            className="new-sale-card__dropdown-toggle"
+                            onClick={() => setIsCustomerDropdownOpen((prev) => !prev)}
+                            aria-label="Mostrar lista de clientes"
+                            aria-expanded={isCustomerDropdownOpen}
+                          >
+                            ▾
+                          </button>
                         }
-                        setIsCustomerDropdownOpen(true)
-                      }}
-                      onFocus={() => setIsCustomerDropdownOpen(true)}
-                      autoComplete="off"
-                      aria-label="Buscar o ingresar cliente"
-                      endAdornment={
-                        <button
-                          type="button"
-                          className="new-sale-card__dropdown-toggle"
-                          onClick={() => setIsCustomerDropdownOpen((prev) => !prev)}
-                          aria-label="Mostrar lista de clientes"
-                          aria-expanded={isCustomerDropdownOpen}
-                        >
-                          ▾
-                        </button>
-                      }
-                    />
+                      />
 
-                    {isCustomerDropdownOpen && (
-                      <div className="new-sale-card__customer-dropdown" role="listbox">
-                        {filteredCustomers.length === 0 ? (
-                          <div className="new-sale-card__customer-option new-sale-card__customer-option--empty">
-                            No se encontraron clientes. Puedes escribir el nombre e identificación
-                            directamente.
-                          </div>
-                        ) : (
-                          filteredCustomers.map((c) => (
-                            <div
-                              key={c.id}
-                              role="option"
-                              aria-selected={selectedCustomerId === c.id}
-                              className={`new-sale-card__customer-option ${
-                                selectedCustomerId === c.id
-                                  ? 'new-sale-card__customer-option--active'
-                                  : ''
-                              }`}
-                              onClick={() => handleSelectCustomer(c)}
-                            >
-                              <span className="new-sale-card__customer-option-name">{c.fullName}</span>
-                              <span className="new-sale-card__customer-option-meta">
-                                RUC/CI: {c.cedula || 'S/N'}
-                              </span>
+                      {isCustomerDropdownOpen && (
+                        <div className="new-sale-card__customer-dropdown" role="listbox">
+                          {filteredCustomers.length === 0 ? (
+                            <div className="new-sale-card__customer-option new-sale-card__customer-option--empty">
+                              No se encontraron clientes. Puedes escribir el nombre e identificación
+                              directamente.
                             </div>
-                          ))
-                        )}
-                      </div>
-                    )}
+                          ) : (
+                            filteredCustomers.map((c) => (
+                              <div
+                                key={c.id}
+                                role="option"
+                                aria-selected={selectedCustomerId === c.id}
+                                className={`new-sale-card__customer-option ${
+                                  selectedCustomerId === c.id
+                                    ? 'new-sale-card__customer-option--active'
+                                    : ''
+                                }`}
+                                onClick={() => handleSelectCustomer(c)}
+                              >
+                                <span className="new-sale-card__customer-option-name">{c.fullName}</span>
+                                <span className="new-sale-card__customer-option-meta">
+                                  RUC/CI: {c.cedula || 'S/N'}
+                                </span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Cédula o RUC */}
+                  <div className="new-sale-card__col">
+                    <Input
+                      id="customer-identification"
+                      label="Cédula o RUC *"
+                      placeholder="Cédula o RUC del cliente *"
+                      value={customerIdentification}
+                      onChange={(e) => setCustomerIdentification(e.target.value)}
+                      readOnly={Boolean(selectedCustomerId)}
+                      aria-label="Cédula o RUC del cliente"
+                      hint={selectedCustomerId ? '✓ Cliente seleccionado' : undefined}
+                      className={selectedCustomerId ? 'new-sale-card__readonly-field' : ''}
+                    />
                   </div>
                 </div>
 
-                {/* Cédula o RUC (autocompletado de solo lectura al elegir cliente, o manual alineado al ancho) */}
-                <div className="new-sale-card__col new-sale-card__col--full">
-                  <Input
-                    id="customer-identification"
-                    label="Cédula o RUC *"
-                    placeholder="Cédula o RUC del cliente *"
-                    value={customerIdentification}
-                    onChange={(e) => setCustomerIdentification(e.target.value)}
-                    readOnly={Boolean(selectedCustomerId)}
-                    aria-label="Cédula o RUC del cliente"
-                    hint={selectedCustomerId ? '✓ Cliente seleccionado' : undefined}
-                    className={selectedCustomerId ? 'new-sale-card__readonly-field' : ''}
-                  />
-                </div>
-
-                <div className="new-sale-card__row">
+                <div className="new-sale-card__row-3">
                   {/* Fecha de emisión */}
                   <div className="new-sale-card__col">
                     <Input
@@ -499,23 +498,23 @@ function LegacyNewSalePage({
                       ]}
                     />
                   </div>
-                </div>
 
-                {/* Punto de emisión / Serie */}
-                <div className="new-sale-card__col new-sale-card__col--full">
-                  <Input
-                    id="establishment-point"
-                    label="Punto de emisión / Establecimiento"
-                    value="001-001 Matriz"
-                    readOnly
-                    className="new-sale-card__readonly-field"
-                  />
+                  {/* Punto de emisión / Serie */}
+                  <div className="new-sale-card__col">
+                    <Input
+                      id="establishment-point"
+                      label="Punto de emisión / Establecimiento"
+                      value="001-001 Matriz"
+                      readOnly
+                      className="new-sale-card__readonly-field"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Tarjeta 2: Ítems y productos */}
-            <div className="new-sale-card">
+            <div className="new-sale-card new-sale-card--items">
               <div className="new-sale-card__header">
                 <div className="new-sale-card__header-text">
                   <h2 className="new-sale-card__title">Ítems y productos</h2>
@@ -534,7 +533,7 @@ function LegacyNewSalePage({
                 </button>
               </div>
 
-              <div className="new-sale-card__body">
+              <div className="new-sale-card__body new-sale-card__body--items">
                 {lines.length === 0 ? (
                   <div className="new-sale-card__empty-lines">
                     <p className="new-sale-card__empty-title">No hay productos en esta venta</p>
@@ -694,7 +693,7 @@ function LegacyNewSalePage({
                   <textarea
                     id="notes-input"
                     className="input-field__control new-sale-card__notes-textarea"
-                    rows={2}
+                    rows={1}
                     placeholder="Ej: Condiciones de entrega en obra, descarga programada..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -706,7 +705,7 @@ function LegacyNewSalePage({
               <div className="new-sale-card__actions">
                 <button
                   type="submit"
-                  className="btn btn--primary btn--lg new-sale-card__submit-btn"
+                  className="btn btn--primary btn--md new-sale-card__submit-btn"
                   disabled={isSubmitting}
                   aria-busy={isSubmitting}
                 >
@@ -720,22 +719,24 @@ function LegacyNewSalePage({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--md"
-                  disabled
-                  title="Guardado de borrador disponible en la siguiente fase de arquitectura"
-                >
-                  Guardar borrador
-                </button>
+                <div className="new-sale-card__secondary-actions">
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    disabled
+                    title="Guardado de borrador disponible en la siguiente fase de arquitectura"
+                  >
+                    Guardar borrador
+                  </button>
 
-                <button
-                  type="button"
-                  className="new-sale-card__cancel-btn"
-                  onClick={handleCancelClick}
-                >
-                  Cancelar transacción
-                </button>
+                  <button
+                    type="button"
+                    className="new-sale-card__cancel-btn"
+                    onClick={handleCancelClick}
+                  >
+                    Cancelar transacción
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -774,7 +775,8 @@ function LegacyNewSalePage({
         onConfirm={() => navigate('/pos')}
         onCancel={() => setIsConfirmCancelOpen(false)}
       />
-    </div>
+      </div>
+    </ModuleLayout>
   )
 }
 

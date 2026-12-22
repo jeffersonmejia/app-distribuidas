@@ -1,0 +1,13 @@
+# Copia a develop.tfvars (ignorado si usas variables de entorno TF_VAR_* desde infra-aws/.env).
+# Valores de referencia para failover en AWS Educate (us-east-1).
+
+aws_region          = "us-east-1"
+environment         = "develop"
+resource_suffix     = "erp01"
+aws_lab_role_arn    = ""
+frontend_image_tag  = "latest"
+backend_image_tag   = "latest"
+keycloak_image_tag  = "latest"
+enable_backend      = true
+enable_keycloak     = true
+auth_audience       = "erp-api"

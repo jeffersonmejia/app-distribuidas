@@ -18,7 +18,7 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido de prueba</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const skipLink = screen.getByRole('link', { name: 'Saltar al contenido principal' })
@@ -31,7 +31,7 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const main = screen.getByRole('main')
@@ -44,11 +44,24 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/crm">
         <div>Contenido CRM</div>
       </AppLayout>,
-      { initialPath: '/crm' }
+      { initialPath: '/crm' },
     )
 
     const crmLink = screen.getByRole('link', { name: 'Clientes' })
     expect(crmLink).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('no renderiza barra superior propia porque vive dentro de ModuleLayout', () => {
+    renderWithProviders(
+      <AppLayout currentPath="/crm">
+        <div>Contenido CRM</div>
+      </AppLayout>,
+      { initialPath: '/crm' },
+    )
+
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Buscar en el sistema/i })).not.toBeInTheDocument()
+    expect(screen.getByText('Contenido CRM')).toBeInTheDocument()
   })
 
   it('PlaceholderPage renderiza el PageHeader y Card con EmptyState conforme a arquitectura', () => {
@@ -56,16 +69,14 @@ describe('AppLayout and PlaceholderPage', () => {
       <AppLayout currentPath="/projects">
         <PlaceholderPage
           title="Proyectos"
-          description="18 proyectos activos · Seguimiento y ejecución de entregables"
+          description="Seguimiento y ejecución de entregables"
         />
       </AppLayout>,
-      { initialPath: '/projects' }
+      { initialPath: '/projects' },
     )
 
     expect(screen.getByRole('heading', { level: 1, name: 'Proyectos' })).toBeInTheDocument()
-    expect(
-      screen.getByText('18 proyectos activos · Seguimiento y ejecución de entregables')
-    ).toBeInTheDocument()
+    expect(screen.getByText('Seguimiento y ejecución de entregables')).toBeInTheDocument()
     expect(screen.getByText('Módulo en desarrollo')).toBeInTheDocument()
   })
 })

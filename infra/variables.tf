@@ -97,3 +97,46 @@ variable "auth_audience" {
   type    = string
   default = ""
 }
+
+variable "cors_allowed_origins" {
+  description = "Lista separada por comas de orígenes permitidos para CORS en backend."
+  type        = string
+  default     = ""
+}
+
+variable "marketing_smtp_user" {
+  description = "Cuenta SMTP de Gmail para envíos de marketing (solo configuración por entorno)."
+  type        = string
+  default     = ""
+}
+
+variable "marketing_smtp_app_password" {
+  description = "Contraseña de aplicación SMTP inyectada desde Key Vault / secretos del entorno."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "paypal_environment" {
+  description = "Entorno de PayPal para cobrar los planes: sandbox (pruebas) o live (cobros reales)."
+  type        = string
+  default     = "sandbox"
+
+  validation {
+    condition     = contains(["sandbox", "live"], var.paypal_environment)
+    error_message = "paypal_environment debe ser sandbox o live."
+  }
+}
+
+variable "paypal_client_id" {
+  description = "Client ID público de la app REST de PayPal (también lo usa el botón de pago del frontend)."
+  type        = string
+  default     = ""
+}
+
+variable "paypal_client_secret" {
+  description = "Secret de la app REST de PayPal; inyectado desde Key Vault / secretos del entorno."
+  type        = string
+  sensitive   = true
+  default     = ""
+}

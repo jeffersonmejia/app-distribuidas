@@ -1,66 +1,165 @@
 import { useState, type FormEvent } from 'react'
 import { Input } from '../../../components/forms'
 import { Button } from '../../../components/ui'
+import { Alert } from '../../../components/feedback'
 import { useSession } from '../hooks'
 import { useRouter } from '../../../app/router'
 import { LoginPreviewCard } from '../components/LoginPreviewCard'
+import { SessionApiError, type AuthProvider } from '../services'
 import './LoginPage.css'
+
+const REMEMBER_PREF_KEY = 'app_remember_me_pref'
+
+function readRememberPreference(): boolean {
+  try {
+    return localStorage.getItem(REMEMBER_PREF_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function writeRememberPreference(value: boolean): void {
+  try {
+    localStorage.setItem(REMEMBER_PREF_KEY, value ? 'true' : 'false')
+  } catch {
+    // Si localStorage falla se conserva solo en memoria
+  }
+}
 
 // SOLID: SRP — ESTA PÁGINA SE ENCARGA EXCLUSIVAMENTE DE RENDERIZAR LA PANTALLA DE INICIO DE SESIÓN.
 
 function EyeIcon({ open }: { open: boolean }) {
+  // SF Symbols iOS 27: eye.slash.fill / eye.fill
   return open ? (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-      <line x1="1" y1="1" x2="23" y2="23" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 3.5 20.5 20.5M9.88 9.88a3 3 0 0 0 4.24 4.24M6.34 6.6C4.27 8.05 2.75 10.17 2 12c1.66 4.02 5.44 6.75 10 6.75 1.85 0 3.6-.45 5.14-1.26M14.7 5.6C13.84 5.38 12.93 5.25 12 5.25c-1.1 0-2.16.16-3.16.47M19.2 15.85C20.55 14.66 21.52 13.38 22 12c-1.18-2.85-3.44-5.12-6.3-6.15"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   ) : (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M2.25 12C3.92 7.98 7.62 5.25 12 5.25S20.08 7.98 21.75 12C20.08 16.02 16.38 18.75 12 18.75S3.92 16.02 2.25 12Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
     </svg>
   )
 }
 
+type SubmitTarget = 'credentials' | 'recovery' | AuthProvider | null
+
+function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL ?? '').trim()
+  if (configured) {
+    return configured.replace(/\/+$/, '')
+  }
+  return ''
+}
+
 function LoginPage() {
+  const [emailInput, setEmailInput] = useState('')
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const [rememberMe, setRememberMe] = useState<boolean>(readRememberPreference)
+  const [submittingTarget, setSubmittingTarget] = useState<SubmitTarget>(null)
   const [notice, setNotice] = useState('')
-  const { signIn } = useSession()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null)
+  const { signIn, signInWithProvider } = useSession()
   const { navigate } = useRouter()
+
+  const isBusy = submittingTarget !== null
+
+  function handleRememberChange(checked: boolean) {
+    setRememberMe(checked)
+    writeRememberPreference(checked)
+  }
+
+  async function handleForgotPassword() {
+    if (isBusy) return
+    setErrorMessage(null)
+    setRecoveryNotice(null)
+    setNotice('')
+
+    const email = emailInput.trim()
+    if (!email || !email.includes('@')) {
+      setErrorMessage('Ingresa tu correo electrónico arriba para enviarte las instrucciones de recuperación.')
+      return
+    }
+
+    setSubmittingTarget('recovery')
+    try {
+      const response = await fetch(`${resolveApiBaseUrl()}/api/v1/identity/password-recovery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const payload = (await response.json().catch(() => ({}))) as { message?: string }
+      if (!response.ok) {
+        setErrorMessage(
+          payload.message || 'No se pudo enviar el correo de recuperación en este momento. Intenta nuevamente.',
+        )
+        return
+      }
+      setRecoveryNotice(
+        payload.message ||
+          'Si el correo pertenece a una cuenta activa, hemos enviado las instrucciones de recuperación a tu bandeja de entrada.',
+      )
+    } catch {
+      setErrorMessage('No se pudo conectar con el servicio de recuperación. Intenta nuevamente.')
+    } finally {
+      setSubmittingTarget(null)
+    }
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (isBusy) return
+    setErrorMessage(null)
+    setRecoveryNotice(null)
+    setSubmittingTarget('credentials')
     try {
       const formData = new FormData(e.currentTarget)
       const email = (formData.get('email') as string) || ''
-      if (signIn) {
-        await signIn(email)
-      }
+      await signIn(email)
       setNotice('Sesión iniciada con éxito. Redirigiendo...')
       navigate('/')
-    } catch {
-      setNotice('El proveedor de identidad aún no está configurado. No se enviaron credenciales.')
+    } catch (err) {
+      const msg =
+        err instanceof SessionApiError
+          ? err.message
+          : 'No se pudo iniciar sesión en este momento. Intenta nuevamente.'
+      setErrorMessage(msg)
+      setNotice('')
+    } finally {
+      setSubmittingTarget(null)
+    }
+  }
+
+  async function handleProviderSignIn(provider: AuthProvider) {
+    if (isBusy) return
+    setErrorMessage(null)
+    setRecoveryNotice(null)
+    setSubmittingTarget(provider)
+    try {
+      await signInWithProvider(provider)
+      setNotice('Sesión iniciada con éxito. Redirigiendo...')
+      navigate('/')
+    } catch (err) {
+      const msg =
+        err instanceof SessionApiError
+          ? err.message
+          : `No se pudo iniciar sesión con ${provider === 'google' ? 'Google' : 'Microsoft'}.`
+      setErrorMessage(msg)
+      setNotice('')
+    } finally {
+      setSubmittingTarget(null)
     }
   }
 
@@ -74,48 +173,34 @@ function LoginPage() {
           <div className="login-glow login-glow--bottom" />
         </div>
 
-        {/* Encabezado de texto */}
-        <div className="login-brand-copy">
-          <h1 id="login-brand-heading" className="login-brand-heading">
-            Gestiona tu organización en un solo lugar
-          </h1>
-          <p className="login-brand-subheading">
-            Controla contabilidad, clientes, inventario y ventas desde un solo panel.
-          </p>
-        </div>
-
-        <div className="login-perspective" aria-hidden="true">
-          <LoginPreviewCard />
-        </div>
-
-        <div className="login-brand-pill" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          <span>Plataforma empresarial unificada</span>
+        <div className="login-perspective">
+          <LoginPreviewCard
+            heading={
+              <div className="login-brand-copy">
+                <h1 id="login-brand-heading" className="login-brand-heading">
+                  Gestiona tu organización en un solo lugar
+                </h1>
+              </div>
+            }
+          />
         </div>
       </section>
 
-      {/* ── TARJETA DERECHA: Formulario ── */}
+      {/* ── TARJETA DERECHA: Formulario Liquid Glass ── */}
       <section className="login-form-card" aria-labelledby="login-title">
         {/* Logo + nombre */}
         <header className="login-logo-header">
           <div className="login-logo-mark" aria-hidden="true">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            {/* SF Symbols iOS 27: square.grid.2x2.fill */}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2.4" />
+              <rect x="13" y="3" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="3" y="13" width="8" height="8" rx="2.4" fillOpacity="0.72" />
+              <rect x="13" y="13" width="8" height="8" rx="2.4" />
             </svg>
           </div>
           <div>
-            <p className="login-logo-name">ERP + CRM</p>
+            <p className="login-logo-name">ERP</p>
             <p className="login-logo-desc">Panel de gestión empresarial</p>
           </div>
         </header>
@@ -139,6 +224,8 @@ function LoginPage() {
               type="email"
               autoComplete="username"
               placeholder="nombre@empresa.com"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
             />
 
             <Input
@@ -168,25 +255,34 @@ function LoginPage() {
                   type="checkbox"
                   name="remember"
                   className="login-remember__checkbox"
-                  disabled
-                  aria-disabled="true"
+                  checked={rememberMe}
+                  disabled={isBusy}
+                  onChange={(e) => handleRememberChange(e.target.checked)}
                 />
                 <span>Recordarme</span>
               </label>
-              {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-              <a
-                role="link"
-                aria-disabled="true"
+              <button
+                type="button"
                 className="login-forgot"
-                onClick={(e) => e.preventDefault()}
-                href="#"
-                tabIndex={-1}
+                disabled={isBusy}
+                onClick={handleForgotPassword}
               >
-                ¿Olvidaste tu contraseña?
-              </a>            </div>
+                {submittingTarget === 'recovery' ? 'Enviando correo...' : '¿Olvidaste tu contraseña?'}
+              </button>
+            </div>
 
-            <Button type="submit" variant="primary" style={{ width: '100%' }}>
-              Iniciar sesión →
+            {recoveryNotice ? (
+              <p className="login-recovery-info">{recoveryNotice}</p>
+            ) : null}
+
+            <Button
+              type="submit"
+              variant="primary"
+              style={{ width: '100%' }}
+              disabled={isBusy}
+              isLoading={submittingTarget === 'credentials'}
+            >
+              {submittingTarget === 'credentials' ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </Button>
 
             {/* Separador */}
@@ -196,9 +292,15 @@ function LoginPage() {
               <span className="login-divider__line" />
             </div>
 
-            {/* Botones sociales — deshabilitados */}
+            {/* Botones sociales */}
             <div className="login-social">
-              <button type="button" className="login-social__btn" disabled aria-disabled="true">
+              <button
+                type="button"
+                className="login-social__btn"
+                disabled={isBusy}
+                aria-busy={submittingTarget === 'google' || undefined}
+                onClick={() => void handleProviderSignIn('google')}
+              >
                 {/* SVG inline Google */}
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -218,10 +320,16 @@ function LoginPage() {
                     d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.64 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
                   />
                 </svg>
-                <span>Google</span>
+                <span>{submittingTarget === 'google' ? 'Conectando...' : 'Google'}</span>
               </button>
 
-              <button type="button" className="login-social__btn" disabled aria-disabled="true">
+              <button
+                type="button"
+                className="login-social__btn"
+                disabled={isBusy}
+                aria-busy={submittingTarget === 'microsoft' || undefined}
+                onClick={() => void handleProviderSignIn('microsoft')}
+              >
                 {/* SVG inline Microsoft */}
                 <svg width="20" height="20" viewBox="0 0 23 23" aria-hidden="true">
                   <rect x="1" y="1" width="10" height="10" fill="#f25022" />
@@ -229,20 +337,31 @@ function LoginPage() {
                   <rect x="1" y="12" width="10" height="10" fill="#00a4ef" />
                   <rect x="12" y="12" width="10" height="10" fill="#ffb900" />
                 </svg>
-                <span>Microsoft</span>
+                <span>{submittingTarget === 'microsoft' ? 'Conectando...' : 'Microsoft'}</span>
               </button>
             </div>
           </form>
 
-          {/* Aviso de estado */}
-          <p role="status" aria-live="polite" className="login-notice">
-            {notice || 'El proveedor de identidad aún no está configurado. No se enviaron credenciales.'}
+          {errorMessage ? (
+            <div className="login-error">
+              <Alert variant="error" title="Error de autenticación">
+                {errorMessage}
+              </Alert>
+            </div>
+          ) : null}
+
+          <p
+            role="status"
+            aria-live="polite"
+            className={notice ? 'login-notice' : 'login-notice login-notice--empty'}
+          >
+            {notice}
           </p>
         </div>
 
         {/* Pie */}
         <footer className="login-footer">
-          <span>� 2026 ERP + CRM</span>
+          <span>© 2026 ERP</span>
         </footer>
       </section>
       </div>

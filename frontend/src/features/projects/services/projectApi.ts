@@ -1,20 +1,10 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DEL MÓDULO DE PROYECTOS.
 
-import { getApiConfig } from '../../crm/config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import { ProjectApiError, type ProjectRepository } from './projectRepository'
 import type { Project, ProjectFilters, ProjectInput, ProjectPage, Task, TaskInput, TaskPage, TaskStatus } from '../types/project'
 
 const BASE = '/api/v1/projects'
-
-//SOLID: SRP — CONSTRUYE HEADERS DE SESIÓN Y TENANT PARA CADA REQUEST.
-function headers(): Record<string, string> {
-  const config = getApiConfig()
-  return {
-    'Content-Type': 'application/json',
-    ...(config.accessToken ? { Authorization: `Bearer ${config.accessToken}` } : {}),
-    ...(config.tenantId ? { 'X-Tenant-ID': config.tenantId } : {}),
-  }
-}
 
 //SOLID: SRP — MAPEA EL ESTADO HTTP A UN ERROR PÚBLICO DEL MÓDULO.
 async function error(response: Response): Promise<ProjectApiError> {
@@ -27,10 +17,9 @@ async function error(response: Response): Promise<ProjectApiError> {
 
 //SOLID: SRP — EJECUTA REQUESTS REST DEL MÓDULO Y MANEJA ERRORES DE RED.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const config = getApiConfig()
   let response: Response
   try {
-    response = await fetch(`${config.baseUrl}${path}`, { ...init, headers: { ...headers(), ...init?.headers } })
+    response = await apiFetch(path, init)
   } catch { throw new ProjectApiError('No se pudo conectar con Projects.', 'service_unavailable') }
   if (!response.ok) throw await error(response)
   if (response.status === 204) return undefined as T

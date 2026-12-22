@@ -2,9 +2,12 @@
 
 import type { SessionRepository } from './sessionRepository'
 import { SessionMockRepository } from './sessionMock'
+import { SessionApiRepository } from './sessionApi'
 
 export * from './sessionRepository'
 export * from './sessionMock'
+export * from './sessionApi'
+export * from './oidcClient'
 
 let sessionRepositoryInstance: SessionRepository | null = null
 
@@ -13,7 +16,9 @@ export function getSessionRepository(): SessionRepository {
     return sessionRepositoryInstance
   }
 
-  sessionRepositoryInstance = new SessionMockRepository()
+  const dataSource = (import.meta.env.VITE_DATA_SOURCE || 'mock').toLowerCase().trim()
+  sessionRepositoryInstance =
+    dataSource === 'api' ? new SessionApiRepository() : new SessionMockRepository()
   return sessionRepositoryInstance
 }
 

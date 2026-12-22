@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef, useContext, type ReactNode } from 'react'
 import { RouterContext } from '../../../app/router'
-import { PageHeader } from '../../../components/navigation'
+import { ModuleLayout } from '../../../app/layouts'
+import { CompactModuleHeader } from '../../../components/navigation'
 import { Table, type TableColumn } from '../../../components/ui/Table'
 import { Pagination } from '../../../components/navigation/Pagination'
-import { Button, Badge, MetricCard, FilterTabs, type FilterTabItem, type BadgeVariant } from '../../../components/ui'
+import { Button, Badge, MetricCard, FilterChips, type BadgeVariant } from '../../../components/ui'
 import { Spinner, Alert, EmptyState } from '../../../components/feedback'
 import { SaleDetailDrawer } from '../components/SaleDetailDrawer'
 import { getPosRepository, type PosRepository } from '../services'
@@ -126,7 +127,7 @@ export function PosPage({ repository }: PosPageProps) {
     }, 300)
   }
 
-  function handleStatusTab(newStatus: SaleStatus | '') {
+  function handleStatusChip(newStatus: SaleStatus | '') {
     setLoadState('loading')
     setStatusFilter(newStatus)
     setPage(0)
@@ -152,7 +153,7 @@ export function PosPage({ repository }: PosPageProps) {
     setSelectedSaleId(null)
   }
 
-  const tabs: FilterTabItem<SaleStatus | ''>[] = [
+  const statusChips: { id: SaleStatus | ''; label: string; count?: number }[] = [
     {
       id: '',
       label: 'Todas',
@@ -182,10 +183,10 @@ export function PosPage({ repository }: PosPageProps) {
     : sales.length
 
   const headerDescription = contractOnly
-    ? 'Ventas confirmadas por POS. El backend confirma también el movimiento de inventario y el asiento contable.'
+    ? 'Ventas confirmadas por POS con descuento de inventario y asiento contable.'
     : metrics
-    ? `Ventas del mes: ${formatMoney(metrics.totalSalesThisMonthCents)} · ${totalTransactions} ${totalTransactions === 1 ? 'transacción registrada' : 'transacciones registradas'}`
-    : `Ventas del mes: $0.00 · ${sales.length} ${sales.length === 1 ? 'transacción registrada' : 'transacciones registradas'}`
+      ? `Ventas del mes: ${formatMoney(metrics.totalSalesThisMonthCents)} · ${totalTransactions} ${totalTransactions === 1 ? 'transacción registrada' : 'transacciones registradas'}`
+      : `Ventas del mes: $0.00 · ${sales.length} ${sales.length === 1 ? 'transacción registrada' : 'transacciones registradas'}`
 
   let content: ReactNode = null
 
@@ -223,161 +224,176 @@ export function PosPage({ repository }: PosPageProps) {
     )
   } else {
     content = (
-      <Table columns={columns} ariaLabel="Listado de ventas">
-        {sales.map((sale) => {
-          const badgeCfg = getStatusBadgeConfig(sale.status)
-          return (
-            <tr key={sale.id} className="pos-page__table-row">
-              <td className="pos-page__receipt-cell">
-                <div className="pos-page__receipt-wrapper">
-                  <div className="pos-page__receipt-icon" aria-hidden="true">
-                    <svg fill="currentColor" viewBox="0 0 24 24" width="20" height="20">
-                      <path d="M19 3H5c-1.1 0-2 .9-2 2v14l4-2 4 2 4-2 4 2V5c0-1.1-.9-2-2-2zm0 13.82l-2-1-4 2-4-2-2 1V5h12v11.82zM7 7h10v2H7zm0 4h7v2H7z" />
-                    </svg>
+      <div className="pos-page__table-scroll">
+        <Table columns={columns} ariaLabel="Listado de ventas">
+          {sales.map((sale) => {
+            const badgeCfg = getStatusBadgeConfig(sale.status)
+            return (
+              <tr key={sale.id} className="pos-page__table-row">
+                <td className="pos-page__receipt-cell">
+                  <div className="pos-page__receipt-wrapper">
+                    <div className="pos-page__receipt-icon" aria-hidden="true">
+                      <svg fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14l4-2 4 2 4-2 4 2V5c0-1.1-.9-2-2-2zm0 13.82l-2-1-4 2-4-2-2 1V5h12v11.82zM7 7h10v2H7zm0 4h7v2H7z" />
+                      </svg>
+                    </div>
+                    <div className="pos-page__receipt-text">
+                      <span className="pos-page__receipt-number">{sale.saleId ?? sale.receiptNumber}</span>
+                      <span className="pos-page__receipt-type">{sale.saleId ? 'Venta confirmada' : sale.type}</span>
+                    </div>
                   </div>
-                  <div className="pos-page__receipt-text">
-                    <span className="pos-page__receipt-number">{sale.saleId ?? sale.receiptNumber}</span>
-                    <span className="pos-page__receipt-type">{sale.saleId ? 'Venta confirmada' : sale.type}</span>
-                  </div>
-                </div>
-              </td>
-              {!contractOnly && <td className="pos-page__customer-cell">
-                <div className="pos-page__customer-wrapper">
-                  <span className="pos-page__customer-name">{sale.customerName ?? '—'}</span>
-                  <span className="pos-page__customer-id">{sale.customerIdentification ?? ''}</span>
-                </div>
-              </td>}
-              <td className="pos-page__date-cell">{formatCalendarDate(sale.createdAt ?? sale.issuedAt ?? '')}</td>
-              <td className="pos-page__total-cell pos-page__cell--right">
-                <span className="pos-page__total-amount">{formatMoney(sale.totalCents)}</span>
-              </td>
-              <td className="pos-page__status-cell pos-page__cell--center">
-                <Badge variant={badgeCfg.variant}>{badgeCfg.label}</Badge>
-              </td>
-              <td className="pos-page__actions-cell pos-page__cell--right">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleOpenDetail(sale.id)}
-                  aria-label={`Ver detalle de la venta ${sale.saleId ?? sale.receiptNumber}`}
-                >
-                  Ver detalle
-                </Button>
-              </td>
-            </tr>
-          )
-        })}
-      </Table>
+                </td>
+                {!contractOnly && (
+                  <td className="pos-page__customer-cell">
+                    <div className="pos-page__customer-wrapper">
+                      <span className="pos-page__customer-name">{sale.customerName ?? '—'}</span>
+                      <span className="pos-page__customer-id">{sale.customerIdentification ?? ''}</span>
+                    </div>
+                  </td>
+                )}
+                <td className="pos-page__date-cell">{formatCalendarDate(sale.createdAt ?? sale.issuedAt ?? '')}</td>
+                <td className="pos-page__total-cell pos-page__cell--right">
+                  <span className="pos-page__total-amount">{formatMoney(sale.totalCents)}</span>
+                </td>
+                <td className="pos-page__status-cell pos-page__cell--center">
+                  <Badge variant={badgeCfg.variant}>{badgeCfg.label}</Badge>
+                </td>
+                <td className="pos-page__actions-cell pos-page__cell--right">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleOpenDetail(sale.id)}
+                    aria-label={`Ver detalle de la venta ${sale.saleId ?? sale.receiptNumber}`}
+                  >
+                    Ver detalle
+                  </Button>
+                </td>
+              </tr>
+            )
+          })}
+        </Table>
+      </div>
     )
   }
 
   return (
-    <div className="pos-page">
-      <PageHeader
-        title="Ventas"
-        description={headerDescription}
-        badgeText="MÓDULO ACTIVO"
-        searchValue={searchInput}
-        onSearchChange={handleSearchInput}
-        searchPlaceholder={contractOnly ? 'Buscar por UUID de venta...' : 'Buscar por comprobante, cliente o RUC...'}
-        actions={
-          <div className="pos-page__header-actions">
-            <Button
-              variant="secondary"
-              disabled
-              title="Exportación de ventas disponible en el siguiente sprint"
-            >
-              Exportar ventas
-            </Button>
-            <Button
-              variant="primary"
-              onClick={() => router?.navigate('/pos/new')}
-            >
-              + Nueva venta
-            </Button>
-          </div>
-        }
-        footer={!contractOnly && (
-          <FilterTabs<SaleStatus | ''>
-            tabs={tabs}
-            activeTab={statusFilter}
-            onTabChange={handleStatusTab}
-            ariaLabel="Filtro por estado de venta"
-            className="pos-page__tabs"
+    <ModuleLayout bodyClassName="pos-page__layout-body">
+      <div className="pos-page">
+        <CompactModuleHeader
+          title="Ventas"
+          description={headerDescription}
+          badgeText="MÓDULO ACTIVO"
+          searchValue={searchInput}
+          onSearchChange={handleSearchInput}
+          searchPlaceholder={
+            contractOnly
+              ? 'Buscar por UUID de venta...'
+              : 'Buscar por UUID, comprobante, cliente o RUC...'
+          }
+          actions={
+            <div className="pos-page__header-actions">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled
+                title="Exportación de ventas disponible en el siguiente sprint"
+                className="pos-page__header-btn--export"
+              >
+                Exportar ventas
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => router?.navigate('/pos/new')}
+                className="pos-page__header-btn--primary"
+              >
+                + Nueva venta
+              </Button>
+            </div>
+          }
+        />
+
+        {!contractOnly ? (
+          <>
+            <section className="pos-page__kpis" aria-label="Resumen de ventas">
+              <MetricCard
+                title="Ventas del mes"
+                value={metrics ? formatMoney(metrics.totalSalesThisMonthCents) : '$0.00'}
+                subtitle={
+                  metrics
+                    ? `${metrics.countByStatus.paid} ${metrics.countByStatus.paid === 1 ? 'comprobante pagado' : 'comprobantes pagados'}`
+                    : undefined
+                }
+                iconVariant="primary"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
+                  </svg>
+                }
+              />
+              <MetricCard
+                title="Por cobrar"
+                value={metrics ? formatMoney(metrics.pendingCents) : '$0.00'}
+                subtitle={
+                  metrics
+                    ? `${metrics.countByStatus.pending} ${metrics.countByStatus.pending === 1 ? 'comprobante pendiente' : 'comprobantes pendientes'}`
+                    : '0 pendientes'
+                }
+                iconVariant="warning"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z" />
+                  </svg>
+                }
+              />
+              <MetricCard
+                title="Vencidas"
+                value={metrics ? formatMoney(metrics.overdueCents) : '$0.00'}
+                subtitle={
+                  metrics
+                    ? `${metrics.countByStatus.overdue} ${metrics.countByStatus.overdue === 1 ? 'factura vencida' : 'facturas vencidas'}`
+                    : '0 vencidas'
+                }
+                iconVariant="neutral"
+                icon={
+                  <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                  </svg>
+                }
+              />
+            </section>
+
+            <FilterChips
+              items={statusChips}
+              activeId={statusFilter}
+              onSelect={handleStatusChip}
+              ariaLabel="Filtro por estado de venta"
+              className="pos-page__status-chips"
+            />
+          </>
+        ) : null}
+
+        <div className="pos-page__content">{content}</div>
+
+        <div className="pos-page__pagination">
+          <Pagination
+            currentPage={page}
+            hasNext={hasNext}
+            onPageChange={handlePageChange}
+            isLoading={loadState === 'loading'}
+            itemsCount={sales.length}
+            itemLabel="venta"
+            itemLabelPlural="ventas"
           />
-        )}
-      />
+        </div>
 
-      {/* Métricas KPI */}
-      {!contractOnly && <section className="pos-page__kpis" aria-label="Resumen de ventas">
-        <MetricCard
-          title="Ventas del mes"
-          value={metrics ? formatMoney(metrics.totalSalesThisMonthCents) : '$0.00'}
-          subtitle={
-            metrics
-              ? `${metrics.countByStatus.paid} ${metrics.countByStatus.paid === 1 ? 'comprobante pagado' : 'comprobantes pagados'}`
-              : undefined
-          }
-          iconVariant="primary"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z" />
-            </svg>
-          }
+        <SaleDetailDrawer
+          isOpen={isDrawerOpen}
+          onClose={handleCloseDetail}
+          saleId={selectedSaleId}
+          repository={repo}
         />
-        <MetricCard
-          title="Por cobrar"
-          value={metrics ? formatMoney(metrics.pendingCents) : '$0.00'}
-          subtitle={
-            metrics
-              ? `${metrics.countByStatus.pending} ${metrics.countByStatus.pending === 1 ? 'comprobante pendiente' : 'comprobantes pendientes'}`
-              : '0 pendientes'
-          }
-          iconVariant="warning"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z" />
-            </svg>
-          }
-        />
-        <MetricCard
-          title="Vencidas"
-          value={metrics ? formatMoney(metrics.overdueCents) : '$0.00'}
-          subtitle={
-            metrics
-              ? `${metrics.countByStatus.overdue} ${metrics.countByStatus.overdue === 1 ? 'factura vencida' : 'facturas vencidas'}`
-              : '0 vencidas'
-          }
-          iconVariant="neutral"
-          icon={
-            <svg fill="currentColor" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-            </svg>
-          }
-        />
-      </section>}
-
-      {/* Listado de comprobantes */}
-      {content}
-
-      {/* Paginación */}
-      <Pagination
-        currentPage={page}
-        hasNext={hasNext}
-        onPageChange={handlePageChange}
-        isLoading={loadState === 'loading'}
-        itemsCount={sales.length}
-        itemLabel="venta"
-        itemLabelPlural="ventas"
-      />
-
-      {/* Drawer de Detalle */}
-      <SaleDetailDrawer
-        isOpen={isDrawerOpen}
-        onClose={handleCloseDetail}
-        saleId={selectedSaleId}
-        repository={repo}
-      />
-    </div>
+      </div>
+    </ModuleLayout>
   )
 }

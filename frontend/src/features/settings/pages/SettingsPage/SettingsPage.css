@@ -1,0 +1,66 @@
+/* SOLID: SRP — ESTILOS DE SETTINGS PAGE CON TOKENS CSS Y LAYOUT DE ALTO COMPLETO. */
+
+.settings-page__layout-body {
+  overflow: hidden;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.settings-page__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+.settings-page__state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 16rem;
+  background: var(--surface-canvas);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+}
+
+.settings-page__error-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--surface-canvas);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+}
+
+.settings-page__placeholder-card {
+  background: var(--surface-canvas);
+  border-radius: var(--radius-2xl);
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 1023px) {
+  .settings-page__layout-body {
+    overflow-y: auto;
+  }
+
+  .settings-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .settings-page__body {
+    overflow: visible;
+  }
+}

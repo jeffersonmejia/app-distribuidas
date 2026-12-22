@@ -15,4 +15,5 @@ export interface SessionUser {
   tenantId: string
   tenantName: string
   tenant?: Tenant
+  permissions?: string[]
 }

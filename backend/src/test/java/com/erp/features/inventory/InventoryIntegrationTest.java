@@ -41,7 +41,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 //SOLID: SRP — ESTA SUITE VALIDA TRANSACCIONES, CONCURRENCIA Y RLS CON POSTGRESQL REAL.
 @SpringBootTest(properties = {"AUTH_ISSUER_URI=https://issuer.example.test/", "AUTH_AUDIENCE=erp-api"})
 @AutoConfigureMockMvc
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class InventoryIntegrationTest {
     private static final UUID ACTOR = UUID.fromString("e1000000-0000-4000-8000-000000000001");
     private static final UUID READER = UUID.fromString("e2000000-0000-4000-8000-000000000002");
@@ -114,6 +114,39 @@ class InventoryIntegrationTest {
                 }
             }
         }
+    }
+
+    @Test void listProductsHandlesOptionalSearchWithoutNullBinding() throws Exception {
+        String path = "/api/v1/inventory/products";
+        String create = "{\"name\":\"Sensor_100%\",\"sku\":\"S-100_A\",\"category\":\"Equipos\",\"description\":\"Prueba\",\"unit\":\"unidad\",\"purchasePrice\":\"1.00\",\"sellingPrice\":\"2.00\",\"minStock\":\"0\",\"initialStock\":\"1\"}";
+        mvc.perform(post(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).contentType(MediaType.APPLICATION_JSON).content(create))
+                .andExpect(status().isCreated());
+        mvc.perform(post(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).contentType(MediaType.APPLICATION_JSON)
+                .content(create.replace("Sensor_100%", "Widget plain").replace("S-100_A", "W-200-B")))
+                .andExpect(status().isCreated());
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", ""))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", "   "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(2));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", "sensor"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", "zzz"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(0));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", "%"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                .header("X-Tenant-ID", B.value()).param("search", "_"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1));
     }
 
     @Test void productCatalogHttpRoutesPersistTenantScopedProductsAndMetrics() throws Exception {

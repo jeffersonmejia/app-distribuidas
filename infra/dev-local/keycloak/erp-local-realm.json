@@ -1,0 +1,107 @@
+{
+  "realm": "erp-local",
+  "enabled": true,
+  "displayName": "Nexo ERP Local",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "accessTokenLifespan": 3600,
+  "clients": [
+    {
+      "clientId": "erp-frontend",
+      "name": "Nexo ERP SPA",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:5173/auth/callback",
+        "http://127.0.0.1:5173/auth/callback",
+        "http://localhost:4173/auth/callback",
+        "http://127.0.0.1:4173/auth/callback",
+        "https://*.brazilsouth.azurecontainerapps.io/auth/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "https://*.brazilsouth.azurecontainerapps.io"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/login##http://127.0.0.1:5173/login##http://localhost:4173/login##http://127.0.0.1:4173/login##https://*.brazilsouth.azurecontainerapps.io/login"
+      },
+      "protocolMappers": [
+        {
+          "name": "erp-local-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "erp-local-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "admin@erp-local.test",
+      "email": "admin@erp-local.test",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Local",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ErpLocal2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "username": "jefferson@admin.com",
+      "email": "jefferson@admin.com",
+      "emailVerified": true,
+      "firstName": "Jefferson",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Jefferson.12345678",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "nuevo@erp-local.test",
+      "email": "nuevo@erp-local.test",
+      "emailVerified": true,
+      "firstName": "Usuario",
+      "lastName": "Sin empresa",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ErpNuevo2026!",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DE CONSULTA CONTABLE.
 
-import { getApiConfig } from '../../crm/config/apiConfig'
+import { apiFetch } from '../../../lib/http'
 import type { AccountingRepository } from './accountingRepository'
 import { AccountingApiError } from './accountingRepository'
 import type { AccountingSummary, JournalEntry, JournalEntryFilters, JournalEntryPage } from '../types/accounting'
@@ -13,16 +13,6 @@ interface EntryDto {
 interface PageDto<T> { items: T[]; page: number; size: number; hasNext: boolean }
 const ACCOUNT_NAMES: Record<string, string> = {
   CASH_BANK: 'Caja/Bancos', SALES: 'Ventas', TAX_PAYABLE: 'Impuestos por pagar',
-}
-
-//SOLID: SRP — CONSTRUYE HEADERS DE SESIÓN Y SELECTOR TENANT PARA ACCOUNTING.
-function headers(): Record<string, string> {
-  const config = getApiConfig()
-  return {
-    'Content-Type': 'application/json',
-    ...(config.accessToken ? { Authorization: `Bearer ${config.accessToken}` } : {}),
-    ...(config.tenantId ? { 'X-Tenant-ID': config.tenantId } : {}),
-  }
 }
 
 //SOLID: SRP — ADAPTA LOS MOVIMIENTOS PERSISTIDOS A LA VISTA DE CONSULTA.
@@ -54,9 +44,8 @@ async function error(response: Response): Promise<AccountingApiError> {
 
 //SOLID: SRP — EJECUTA REQUESTS REST CONTABLES Y NORMALIZA FALLAS DE RED.
 async function request<T>(path: string): Promise<T> {
-  const config = getApiConfig()
   let response: Response
-  try { response = await fetch(`${config.baseUrl}${path}`, { headers: headers() }) }
+  try { response = await apiFetch(path) }
   catch { throw new AccountingApiError('No se pudo conectar con Accounting.', 'service_unavailable') }
   if (!response.ok) throw await error(response)
   return await response.json() as T
