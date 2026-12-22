@@ -1,8 +1,10 @@
 // SOLID: SRP — UNIFICA PESTAÑAS, BUSCADOR GLOBAL OPCIONAL Y CONTEXTO DE ORGANIZACIÓN EN UNA SOLA FILA.
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { RouterContext } from '../../../app/router/router'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
+import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import './ModuleBar.css'
 
 function getOnlineStatus(): boolean {
@@ -19,9 +21,12 @@ export interface ModuleBarProps {
 }
 
 export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: ModuleBarProps) {
+  const router = useContext(RouterContext)
   const { tenant, user } = useSession()
   const { settings } = useOrganizationSettings()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
+  const [guideOpen, setGuideOpen] = useState(false)
+  const currentPath = router?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
 
   useEffect(() => {
     function handleOnline() {
@@ -49,6 +54,25 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
       <div className="module-bar__tabs">{tabs}</div>
 
       <div className="module-bar__meta">
+        <button
+          type="button"
+          className="module-bar__guide-btn"
+          onClick={() => setGuideOpen(true)}
+          title="Abrir guía interactiva de este módulo"
+          aria-label="Guía del módulo"
+        >
+          <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Guía</span>
+        </button>
+
         {showGlobalSearch ? (
           <button
             type="button"
@@ -102,6 +126,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <span className="module-bar__status-label">{statusLabel}</span>
         </div>
       </div>
+      {guideOpen ? <ModuleGuideModal pathname={currentPath} onClose={() => setGuideOpen(false)} /> : null}
     </header>
   )
 }

@@ -335,6 +335,9 @@ export function OnboardingPage({
                       {candidate.modules.map((module) => (
                         <li key={module}>{MODULE_LABELS[module] ?? module}</li>
                       ))}
+                      {index >= 1 && (
+                        <li>Guía interactiva automatizada por módulo (conceptos + ejemplos)</li>
+                      )}
                       <li>Hasta {candidate.maxUsers} {candidate.maxUsers === 1 ? 'usuario' : 'usuarios'}</li>
                     </ul>
                     </span>

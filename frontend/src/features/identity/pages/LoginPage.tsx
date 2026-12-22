@@ -300,8 +300,6 @@ function LoginPage() {
             {/* Separador */}
             <div className="login-divider" aria-hidden="true">
               <span className="login-divider__line" />
-              <span className="login-divider__text">o continúa con</span>
-              <span className="login-divider__line" />
             </div>
 
             {/* Botones sociales */}

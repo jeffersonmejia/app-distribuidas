@@ -6,9 +6,9 @@
   justify-content: space-between;
   gap: var(--space-4);
   flex-shrink: 0;
-  height: var(--module-bar-height);
+  min-height: 64px;
   min-width: 0;
-  padding: 0 var(--space-6);
+  padding: var(--space-3) var(--space-6);
   background: var(--surface-canvas);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -165,4 +165,30 @@
   .module-bar {
     padding: 0 var(--space-4);
   }
+}
+
+.module-bar__guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 122, 255, 0.28);
+  background: rgba(0, 122, 255, 0.08);
+  color: var(--brand, #007aff);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.module-bar__guide-btn:hover {
+  background: rgba(0, 122, 255, 0.15);
+  border-color: rgba(0, 122, 255, 0.48);
+  transform: translateY(-1px);
+}
+
+.module-bar__guide-icon {
+  width: 14px;
+  height: 14px;
 }

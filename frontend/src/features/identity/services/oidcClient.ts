@@ -3,6 +3,7 @@
 import { getApiBaseUrl } from '../../../lib/http'
 import { setAuthSession } from '../../../lib/sessionStore'
 import type { SessionUser, Tenant } from '../types/session'
+import { resolveRoleLabel } from '../utils/roleLabel'
 import { SessionApiError } from './sessionRepository'
 
 const PKCE_STORAGE_KEY = 'erp_oidc_pkce_pending'
@@ -151,7 +152,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
     id: me.actorId,
     fullName,
     email,
-    role: permissions.length > 0 ? 'Usuario autorizado' : 'Sin membresía activa',
+    role: resolveRoleLabel(permissions),
     initials: computeInitials(fullName, email),
     tenantId: tenant?.id ?? '',
     tenantName: tenant?.name ?? 'Sin organización asignada',
