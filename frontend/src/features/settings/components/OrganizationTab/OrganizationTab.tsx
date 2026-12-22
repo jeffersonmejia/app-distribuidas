@@ -11,35 +11,19 @@ import {
 import { Button } from '../../../../components/ui/Button'
 import { Alert, ConfirmDialog } from '../../../../components/feedback'
 import { SettingsApiError } from '../../services'
+import { readOrgLogo, saveOrgLogo } from '../../services/orgLogoStore'
 import type { OrganizationSettings, OrganizationSettingsInput } from '../../types'
 import './OrganizationTab.css'
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
 const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'])
-const LOGO_STORAGE_PREFIX = 'erp.org.logo.'
 
 function readPersistedLogo(orgCode: string): string | null {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return null
-    const raw = window.localStorage.getItem(`${LOGO_STORAGE_PREFIX}${orgCode}`)
-    return raw && raw.startsWith('data:image/') ? raw : null
-  } catch {
-    return null
-  }
+  return readOrgLogo(orgCode)
 }
 
 function writePersistedLogo(orgCode: string, dataUrl: string | null): void {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return
-    const key = `${LOGO_STORAGE_PREFIX}${orgCode}`
-    if (!dataUrl) {
-      window.localStorage.removeItem(key)
-    } else {
-      window.localStorage.setItem(key, dataUrl)
-    }
-  } catch {
-    // Ignorar límites de almacenamiento
-  }
+  saveOrgLogo(orgCode, dataUrl)
 }
 
 interface FormState {

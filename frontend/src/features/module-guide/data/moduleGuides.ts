@@ -1,4 +1,4 @@
-// SOLID: SRP — GUIONES BREVES Y CLAROS POR MÓDULO (CONCEPTO → CÓMO USARLO → EJEMPLO), SIN SATURACIÓN.
+// SOLID: SRP — GUIONES BREVES TÉRMINO A TÉRMINO EN LENGUAJE COTIDIANO (CONCEPTO → CÓMO USARLO → EJEMPLO).
 
 import type { ModuleGuideDefinition } from '../types'
 
@@ -12,23 +12,23 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
         phase: 'Concepto',
         title: '¿Qué es el Panel general?',
         summary:
-          'Es el resumen ejecutivo de tu negocio: reúne en una sola vista tus ventas del mes, clientes activos, inventario crítico y salud financiera en tiempo real.',
+          'Piénsalo como el tablero de un auto: en un vistazo ves cuánto dinero entró (Ventas), cuántas cosas te quedan en bodega (Stock) y si hay algo urgente por atender.',
         targetSelector: '.module-bar__tabs, .dashboard-page, main',
       },
       {
         id: 'dash-howto',
         phase: 'Cómo usarlo',
-        title: 'Navega por pestañas sin recargar',
+        title: 'Toca las pestañas de arriba',
         summary:
-          'Alterna entre Analítica, Indicadores, Operaciones y Gestión en la barra superior para revisar gráficos, alertas de stock bajo y últimos movimientos según tu rol.',
+          'En la barra superior cambia entre Analítica (gráficos), Indicadores (números clave) y Operaciones (alertas rápidas) sin salir de esta pantalla.',
         targetSelector: '.dashboard-analytics__grid, .dashboard-page__kpis, .dashboard-page, main',
       },
       {
         id: 'dash-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de revisión diaria',
+        title: 'Tu revisión de 1 minuto',
         summary:
-          'Al abrir tu jornada revisa Ventas del mes en Indicadores y pasa a Operaciones: si ves un producto bajo stock mínimo, entra a Inventario para reponerlo antes de perder ventas.',
+          'Al empezar el día miras cuánto vendiste este mes; si un producto marca alerta en rojo porque quedan pocos, pasas a Inventario y pides más.',
         targetSelector: '.dashboard-page__row-2, .dashboard-page, main',
       },
     ],
@@ -40,25 +40,25 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
       {
         id: 'crm-concept',
         phase: 'Concepto',
-        title: '¿Qué es el módulo de Clientes?',
+        title: '¿Qué es CRM y qué es RUC?',
         summary:
-          'Es la libreta central de tu cartera comercial: guarda clientes con cédula o RUC validados y aislados exclusivamente para tu organización.',
+          'CRM es simplemente tu agenda de clientes. Aquí guardas su nombre, correo y su RUC o cédula (el número de identificación para emitirles factura).',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'crm-howto',
         phase: 'Cómo usarlo',
-        title: 'Registra, busca o actualiza fichas',
+        title: 'Agrega o edita una ficha',
         summary:
-          'Usa "+ Nuevo cliente" para registrar una ficha y el menú de acciones (⋮) en cada fila para ver su detalle, editar datos o desactivarlo sin perder historial.',
+          'Presiona "+ Nuevo cliente" para guardar a alguien nuevo. En la tabla puedes buscar por nombre o tocar el botón (⋮) para corregir sus datos.',
         targetSelector: 'table, .customers-page, main',
       },
       {
         id: 'crm-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo práctico de alta',
+        title: 'Ejemplo de un cliente nuevo',
         summary:
-          'Pulsa "+ Nuevo cliente", registra a Comercial Andina con RUC 1790012345001 y guarda: quedará disponible de inmediato para tus ventas y campañas.',
+          'Si llega "Tienda La Esquina", creas su ficha una sola vez aquí; la próxima vez que le vendas, solo la eliges de la lista sin volver a escribir nada.',
         targetSelector: 'main',
       },
     ],
@@ -70,55 +70,55 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
       {
         id: 'inv-concept',
         phase: 'Concepto',
-        title: '¿Qué controla Inventario?',
+        title: '¿Qué es Stock y qué es SKU?',
         summary:
-          'Administra tu catálogo de productos (SKU, precios y mínimo de alerta) junto a las existencias reales y movimientos auditables de bodega.',
+          'Stock es cuántas unidades tienes guardadas hoy. SKU es el código corto de cada producto (como su apodo único) para no confundirlo con otro.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'inv-howto',
         phase: 'Cómo usarlo',
-        title: 'Crea productos y mueve stock',
+        title: 'Registra productos y entradas',
         summary:
-          'Registra un producto con "+ Nuevo producto" indicando su stock inicial, y usa las acciones de cada fila para consultar disponibilidad o registrar ingresos y egresos.',
+          'Usa "+ Nuevo producto" para poner precio y cantidad inicial. Si compras más mercadería o sacas algo, usa los botones de cada fila para sumar o restar.',
         targetSelector: 'table, main',
       },
       {
         id: 'inv-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo con reposición automática',
+        title: 'Ejemplo del día a día',
         summary:
-          'Si registras 20 cajas de papel A4 con mínimo 5 y vendes 3 en Punto de Venta, el inventario bajará automáticamente a 17 sin ajustes manuales.',
+          'Tienes 10 botellas de agua con mínimo 3. Si vendes 2 en Ventas, el sistema te deja automáticamente en 8; cuando bajes a 3 te avisará para reponer.',
         targetSelector: 'main',
       },
     ],
   },
   '/pos': {
     path: '/pos',
-    moduleName: 'Punto de Venta (POS)',
+    moduleName: 'Ventas (POS)',
     steps: [
       {
         id: 'pos-concept',
         phase: 'Concepto',
-        title: '¿Qué hace Punto de Venta?',
+        title: '¿Qué es POS e IVA?',
         summary:
-          'Emite ventas calculando precios e IVA (15%) en el servidor, descontando inventario y creando el asiento contable en una sola operación segura.',
+          'POS significa "Punto de Venta" (tu caja registradora). El IVA es el 15% de impuesto que se suma al subtotal; el sistema lo calcula solo para que nunca te equivoques.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'pos-howto',
         phase: 'Cómo usarlo',
-        title: 'Emite una venta paso a paso',
+        title: 'Cobra en 3 clics',
         summary:
-          'Haz clic en "+ Nueva venta", selecciona el producto del inventario, indica la cantidad y presiona Confirmar venta; luego puedes abrir el detalle del comprobante.',
+          'Pulsa "+ Nueva venta", elige al cliente, agrega los productos con su cantidad y confirma. El comprobante se guarda y tu inventario se actualiza al instante.',
         targetSelector: 'table, main',
       },
       {
         id: 'pos-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo con cálculo de IVA',
+        title: 'Ejemplo de una venta real',
         summary:
-          'Al vender 2 unidades de un producto de $10,00, el sistema cobra $23,00 ($20,00 + $3,00 de IVA), descuenta 2 unidades en bodega y cuadra el asiento en Contabilidad.',
+          'Vendes 2 cuadernos de $5 ($10 subtotal). El sistema suma $1,50 de IVA, cobra $11,50, descuenta 2 cuadernos de bodega y anota el dinero en Contabilidad.',
         targetSelector: 'main',
       },
     ],
@@ -130,55 +130,55 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
       {
         id: 'acc-concept',
         phase: 'Concepto',
-        title: '¿Qué es el Libro Diario?',
+        title: '¿Qué es Asiento, Debe y Haber?',
         summary:
-          'Registra cada movimiento económico bajo partida doble: el total del Debe siempre coincide exactamente con el Haber y se audita automáticamente.',
+          'Un Asiento es una nota de dinero que entra o sale. "Debe" es a dónde llega el dinero (ej. tu caja) y "Haber" es de dónde salió (ej. una venta); ambos siempre suman igual.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'acc-howto',
         phase: 'Cómo usarlo',
-        title: 'Verifica cuadres y resumen',
+        title: 'Revisa sin saber contabilidad',
         summary:
-          'Abre "Ver detalle" en cualquier asiento para comprobar sus líneas de Debe y Haber, o cambia a la pestaña Resumen para ver tus totales financieros.',
+          'No tienes que hacer cálculos a mano: cada venta crea su asiento sola. Toca "Ver detalle" para ver en qué cuenta entró el dinero y cuánto corresponde a IVA.',
         targetSelector: 'table, main',
       },
       {
         id: 'acc-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de asiento automático',
+        title: 'Ejemplo simple de cuadre',
         summary:
-          'Tras una venta de $23,00 verás $23,00 en Caja (Debe) contra $20,00 en Ingresos y $3,00 en IVA por Pagar (Haber), siempre balanceado.',
+          'Si cobras $11,50 en efectivo: en Debe entran $11,50 a tu Caja; en Haber se anota $10,00 de tu venta y $1,50 de IVA. $11,50 = $11,50, todo cuadrado.',
         targetSelector: 'main',
       },
     ],
   },
   '/projects': {
     path: '/projects',
-    moduleName: 'Proyectos y Tareas',
+    moduleName: 'Proyectos',
     steps: [
       {
         id: 'prj-concept',
         phase: 'Concepto',
-        title: '¿Para qué sirve Proyectos?',
+        title: '¿Qué es un Tablero Kanban?',
         summary:
-          'Organiza metas con fecha de inicio y fin dividiéndolas en tareas en un tablero Kanban que calcula automáticamente tu porcentaje de avance.',
+          'Es como una pizarra con 3 columnas de notas adhesivas: "Por hacer", "Haciendo" y "Listo". Así cualquiera ve rápido qué falta y qué ya terminó.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'prj-howto',
         phase: 'Cómo usarlo',
-        title: 'Crea proyectos y mueve tareas',
+        title: 'Crea metas y mueve tareas',
         summary:
-          'Crea un proyecto con "+ Nuevo proyecto", abre "Ver tablero", añade tareas y cambia su estado entre Pendiente, En progreso y Completada.',
+          'Usa "+ Nuevo proyecto" para poner un objetivo con fecha, entra al tablero, añade tareas pequeñas y cámbialas de columna conforme avanzas.',
         targetSelector: 'table, main',
       },
       {
         id: 'prj-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de avance en vivo',
+        title: 'Ejemplo de avance automático',
         summary:
-          'Si un proyecto tiene 2 tareas y marcas una como Completada en su tablero, el indicador de progreso sube al instante de 0% a 50%.',
+          'Si un proyecto tiene 2 tareas ("Comprar pintura" y "Pintar local") y marcas la primera como Completada, tu avance sube solo de 0% a 50%.',
         targetSelector: 'main',
       },
     ],
@@ -190,25 +190,25 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
       {
         id: 'mkt-concept',
         phase: 'Concepto',
-        title: '¿Qué gestiona Marketing?',
+        title: '¿Qué es una Campaña?',
         summary:
-          'Planifica campañas promocionales por correo con plantillas reutilizables, respetando consentimientos activos y límites diarios de envío.',
+          'Es un mensaje o promoción que envías a tus clientes (por ejemplo un descuento). "Consentimiento" significa que el cliente aceptó recibir tus correos.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'mkt-howto',
         phase: 'Cómo usarlo',
-        title: 'Crea y activa campañas',
+        title: 'Prepara y lanza promociones',
         summary:
-          'Usa "+ Nueva campaña" para definir fechas y objetivo; luego abre "Ver detalle" para pasarla a Activa, enviarla o cancelarla en cualquier momento.',
+          'Pulsa "+ Nueva campaña", escribe el nombre y las fechas; luego ábrela para activarla o pausarla cuando quieras.',
         targetSelector: 'table, main',
       },
       {
         id: 'mkt-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de campaña navideña',
+        title: 'Ejemplo de oferta rápida',
         summary:
-          'Crea la campaña "Promo Navidad" en borrador, revisa su detalle y muévela a Activa: el sistema enviará solo a clientes con consentimiento vigente.',
+          'Creas "Descuento Navidad 20%", la revisas en borrador y la pasas a Activa: el sistema solo la envía a quienes dieron permiso.',
         targetSelector: 'main',
       },
     ],
@@ -220,25 +220,25 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
       {
         id: 'set-concept',
         phase: 'Concepto',
-        title: '¿Qué administras en Configuración?',
+        title: '¿Qué guardas aquí?',
         summary:
-          'Es el perfil fiscal y de contacto de tu empresa: razón social, RUC, dirección y correo que respaldan tus operaciones en toda la plataforma.',
+          'Es la tarjeta de presentación de tu empresa: tu logotipo, nombre legal (Razón Social), RUC, teléfono y dirección que aparecen en tus documentos.',
         targetSelector: '.compact-module-header, .page-header, main',
       },
       {
         id: 'set-howto',
         phase: 'Cómo usarlo',
-        title: 'Actualiza datos al instante',
+        title: 'Cambia logo o datos en segundos',
         summary:
-          'Edita los campos que necesites y presiona Guardar cambios para actualizar la información visible en la barra superior de tu organización.',
+          'Sube tu logotipo para que aparezca en el menú y en la pestaña del navegador, o edita tus datos y pulsa "Guardar cambios".',
         targetSelector: 'form, main',
       },
       {
         id: 'set-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de cambio de dirección',
+        title: 'Ejemplo práctico',
         summary:
-          'Si tu negocio cambia de oficina, actualiza la dirección aquí y guarda: todo tu equipo verá el dato actualizado sin cerrar sesión.',
+          'Si estrenas logotipo o cambias de local, lo actualizas aquí una sola vez y toda tu plataforma se actualiza al momento.',
         targetSelector: 'main',
       },
     ],
@@ -252,7 +252,7 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
         phase: 'Concepto',
         title: '¿Qué es Administración Global?',
         summary:
-          'Es el panel exclusivo de gobierno de la plataforma para supervisar nuevas organizaciones registradas y validar sus pagos antes de activarlas.',
+          'Es la cabina de control para revisar nuevas empresas que quieren entrar al sistema y verificar que su pago esté correcto antes de darles acceso.',
         targetSelector: '.page-header, main',
       },
       {
@@ -260,15 +260,15 @@ export const MODULE_GUIDES: Record<string, ModuleGuideDefinition> = {
         phase: 'Cómo usarlo',
         title: 'Aprueba o rechaza solicitudes',
         summary:
-          'Revisa el plan, RUC y comprobante de cada empresa pendiente y usa Aprobar para aprovisionar su espacio o Rechazar con una observación.',
+          'Revisa el nombre, RUC y comprobante de cada solicitud pendiente y presiona Aprobar para crear su espacio, o Rechazar si falta algún dato.',
         targetSelector: 'table, main',
       },
       {
         id: 'adm-example',
         phase: 'Ejemplo',
-        title: 'Ejemplo de alta atómica',
+        title: 'Ejemplo de activación',
         summary:
-          'Al aprobar una solicitud pagada, el sistema crea el tenant, la membresía y los permisos del plan en una sola transacción ACID.',
+          'Al tocar Aprobar en una empresa nueva, el sistema le crea su cuenta privada y sus permisos en un solo paso seguro.',
         targetSelector: 'main',
       },
     ],

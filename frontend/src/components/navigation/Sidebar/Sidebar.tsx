@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
 import { useSession } from '../../../features/identity/hooks'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
 import { getAuthSession } from '../../../lib/sessionStore'
 import { isPathIncludedInPlan } from '../../../features/billing/utils/planAccess'
+import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import './Sidebar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACION GLOBAL DEL ERP + CRM.
@@ -144,6 +145,8 @@ function AdminShieldIcon() {
 
 export function Sidebar({ currentPath, footer }: SidebarProps) {
   const { user, isLoading } = useSession()
+  const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
+  useEffect(() => subscribeOrgLogo(setOrgLogo), [])
   const showSkeletons = isLoading && Boolean(getAuthSession().accessToken)
   const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
   const isAdmin = permissions.includes('tenancy:onboarding:manage')
@@ -159,7 +162,11 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
         <Link to="/" className="app-sidebar__brand" title="ERP" aria-label="Ir a Panel general">
-          <BrandIcon />
+          {orgLogo ? (
+            <img src={orgLogo} alt="Logotipo de la organización" className="app-sidebar__brand-img" />
+          ) : (
+            <BrandIcon />
+          )}
           <span className="app-sidebar__tooltip" aria-hidden="true">
             ERP
           </span>

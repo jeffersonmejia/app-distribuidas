@@ -12,7 +12,7 @@ describe('ModuleGuideModal estilo tour y resolución de rol', () => {
     render(<ModuleGuideModal pathname="/pos" onClose={onClose} />)
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByText(/¿Qué hace Punto de Venta\?/)).toBeInTheDocument()
+    expect(screen.getByText(/¿Qué es POS e IVA\?/)).toBeInTheDocument()
     expect(screen.getByText('Paso 1/3')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Pausar' }))
@@ -23,7 +23,7 @@ describe('ModuleGuideModal estilo tour y resolución de rol', () => {
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
     expect(screen.getByText('Paso 3/3')).toBeInTheDocument()
-    expect(screen.getByText(/Ejemplo con cálculo de IVA/)).toBeInTheDocument()
+    expect(screen.getByText(/Ejemplo de una venta real/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Repetir guía' }))
     expect(screen.getByText('Paso 1/3')).toBeInTheDocument()
@@ -33,7 +33,7 @@ describe('ModuleGuideModal estilo tour y resolución de rol', () => {
   })
 
   it('resuelve la guía de subrutas y traduce permisos a nombres de rol legibles', () => {
-    expect(getGuideForPath('/pos/new').moduleName).toBe('Punto de Venta (POS)')
+    expect(getGuideForPath('/pos/new').moduleName).toBe('Ventas (POS)')
     expect(getGuideForPath('/ruta-desconocida').moduleName).toBe('Panel general')
 
     expect(resolveRoleLabel(['tenancy:onboarding:manage'])).toBe('Administrador Global')

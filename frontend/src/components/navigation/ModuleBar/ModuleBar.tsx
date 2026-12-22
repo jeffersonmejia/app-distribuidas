@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { RouterContext } from '../../../app/router/router'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
+import { readOrgLogo, subscribeOrgLogo } from '../../../features/settings/services/orgLogoStore'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import {
   applyAccessibility,
@@ -42,6 +43,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const [guideOpen, setGuideOpen] = useState(false)
   const [themeState, setThemeState] = useState<ThemeState>(getCurrentThemeState)
   const [a11yState, setA11yState] = useState<AccessibilityState>(getAccessibilityState)
+  const [orgLogo, setOrgLogo] = useState<string | null>(() => readOrgLogo())
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [a11yOpen, setA11yOpen] = useState(false)
   const [popoverCoords, setPopoverCoords] = useState<{ top: number; right: number }>({ top: 68, right: 16 })
@@ -55,6 +57,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
 
   useEffect(() => subscribeTheme(setThemeState), [])
   useEffect(() => subscribeAccessibility(setA11yState), [])
+  useEffect(() => subscribeOrgLogo(setOrgLogo), [])
 
   useEffect(() => {
     if (!paletteOpen && !a11yOpen) return
@@ -389,37 +392,28 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           </button>
         ) : null}
 
-        <div className="module-bar__org" aria-label={`Organización actual: ${organizationName}`}>
-          <svg className="module-bar__org-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M4 20h16M7 20V7l5-3 5 3v13M9 10h2m-2 4h2m4-4h2m-2 4h2"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="module-bar__org-name" title={organizationName}>
-            {organizationName}
-          </span>
-          {resolvedRuc ? (
-            <span className="module-bar__org-ruc">RUC {resolvedRuc}</span>
-          ) : null}
-        </div>
-
-        <span className="module-bar__divider" aria-hidden="true" />
-
         <div
-          className="module-bar__status"
-          role="status"
-          aria-live="polite"
-          aria-label={`Estado de conexión: ${statusLabel}`}
+          className="module-bar__org module-bar__org--compact"
+          aria-label={`Organización actual: ${organizationName}`}
+          title={`${organizationName}${resolvedRuc ? ` · RUC ${resolvedRuc}` : ''} · ${statusLabel}`}
         >
+          {orgLogo ? (
+            <img src={orgLogo} alt="" className="module-bar__org-logo" aria-hidden="true" />
+          ) : null}
+          <span className="module-bar__org-name">{organizationName}</span>
+          {resolvedRuc ? <span className="module-bar__sr-only">RUC {resolvedRuc}</span> : null}
           <span
-            className={`module-bar__status-dot ${isOnline ? 'module-bar__status-dot--online' : 'module-bar__status-dot--offline'}`}
-            aria-hidden="true"
-          />
-          <span className="module-bar__status-label">{statusLabel}</span>
+            className="module-bar__status"
+            role="status"
+            aria-live="polite"
+            aria-label={`Estado de conexión: ${statusLabel}`}
+          >
+            <span
+              className={`module-bar__status-dot ${isOnline ? 'module-bar__status-dot--online' : 'module-bar__status-dot--offline'}`}
+              aria-hidden="true"
+            />
+            <span className="module-bar__sr-only">{statusLabel}</span>
+          </span>
         </div>
       </div>
       {guideOpen ? <ModuleGuideModal pathname={currentPath} onClose={() => setGuideOpen(false)} /> : null}
