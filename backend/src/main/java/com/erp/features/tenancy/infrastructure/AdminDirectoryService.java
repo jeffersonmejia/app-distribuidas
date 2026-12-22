@@ -30,12 +30,12 @@ public class AdminDirectoryService {
         int page = Math.max(0, rawPage);
         int size = Math.min(MAX_PAGE_SIZE, Math.max(1, rawSize));
         String searchPattern = (rawSearch == null || rawSearch.isBlank())
-                ? null
+                ? ""
                 : "%" + rawSearch.trim().toLowerCase(Locale.ROOT) + "%";
 
         return tenantAccess.execute(adminTenant, ADMIN_PERMISSION, context -> {
             String whereClause = """
-                    WHERE (? IS NULL
+                    WHERE (? = ''
                        OR LOWER(COALESCE(tp.company_name, '')) LIKE ?
                        OR LOWER(CAST(tm.actor_id AS TEXT)) LIKE ?
                        OR LOWER(COALESCE(req.applicant_email, tp.contact_email, '')) LIKE ?
