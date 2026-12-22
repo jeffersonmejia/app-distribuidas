@@ -734,7 +734,8 @@
 .mac-erp__brand-dot,
 .mac-erp__nav-dot--active {
   background: var(--preview-accent, #2563eb) !important;
-  transition: background 420ms ease;
+  border-color: var(--preview-accent, #2563eb) !important;
+  transition: background 420ms ease, border-color 420ms ease;
 }
 
 .mac-erp__kpi-chip--accent {
