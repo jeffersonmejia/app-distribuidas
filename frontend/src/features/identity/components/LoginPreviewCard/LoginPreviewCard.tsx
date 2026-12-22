@@ -1,5 +1,5 @@
 // SOLID: SRP — RENDERIZA LA MACBOOK LIQUID GLASS DEL LOGIN CON MINICURSOR ANIMADO, DARK MODE, COLORES, GUÍA Y ACCESIBILIDAD.
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './LoginPreviewCard.css'
 
 interface PreviewScene {
@@ -22,7 +22,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '36%',
     cursorY: '56%',
-    thought: 'Todo tu ERP en Liquid Glass, en tiempo real.',
+    thought: 'Todo tu ERP conectado en tiempo real.',
     showGuide: false,
     showA11y: false,
   },
@@ -99,6 +99,7 @@ interface LoginPreviewCardProps {
 export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   const [sceneIndex, setSceneIndex] = useState(0)
   const [clicking, setClicking] = useState(false)
+  const stageRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     let clickTimer: number | null = null
@@ -114,6 +115,18 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   }, [])
 
   const scene = PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]
+
+  useEffect(() => {
+    const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
+    if (!loginRoot) return
+    loginRoot.dataset.loginDark = scene.dark ? 'true' : 'false'
+    loginRoot.style.setProperty('--brand', scene.accent)
+    return () => {
+      delete loginRoot.dataset.loginDark
+      loginRoot.style.removeProperty('--brand')
+    }
+  }, [scene.dark, scene.accent])
+
   const stageStyle = {
     '--preview-accent': scene.accent,
     '--preview-accent-soft': scene.accentSoft,
@@ -121,6 +134,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
 
   return (
     <div
+      ref={stageRef}
       className={`mac-stage${scene.dark ? ' mac-stage--dark' : ''}`}
       style={stageStyle}
     >
@@ -312,7 +326,7 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
           </div>
 
           <p className="mac-stage__caption mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
-            Liquid Glass · Modo Oscuro mate · 10 colores · Accesibilidad y Guía por voz.
+            Modo oscuro mate · 10 colores · Accesibilidad y guía por voz.
           </p>
         </div>
 
