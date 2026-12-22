@@ -9,6 +9,7 @@
   z-index: 1200;
   display: inline-flex;
   align-items: center;
+  max-width: calc(100vw - 1.5rem);
   height: 2.65rem;
   padding: 0.3rem;
   border-radius: 999px;
@@ -51,7 +52,7 @@
 
 .demo-tour-island:hover .demo-tour-island__drawer,
 .demo-tour-island:focus-within .demo-tour-island__drawer {
-  max-width: 34rem;
+  max-width: min(64rem, calc(100vw - 8rem));
   opacity: 1;
   margin-left: 0.35rem;
   pointer-events: auto;

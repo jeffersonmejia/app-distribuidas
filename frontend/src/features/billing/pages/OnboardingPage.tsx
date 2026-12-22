@@ -292,7 +292,7 @@ export function OnboardingPage({
             <Button onClick={() => void load()}>Reintentar</Button>
           </div>
         ) : stage === 'plan' && !paidCheckout ? (
-          <section aria-labelledby="onboarding-plan-title">
+          <section aria-labelledby="onboarding-plan-title" className="plans-showcase">
             <div className="christmas-banner" role="note" aria-label="Promoción navideña">
               <span className="christmas-banner__icon" aria-hidden="true">🎄</span>
               <span>
@@ -302,12 +302,13 @@ export function OnboardingPage({
             </div>
             <h1 id="onboarding-plan-title" className="onboarding-title">Elige el plan para tu empresa</h1>
             <p className="onboarding-subtitle">
-              Para usar el sistema necesitas un plan activo. Puedes cambiarlo más adelante.
+              Impulsa tu negocio con ERP + CRM multitenant en la nube. Puedes escalar de plan cuando quieras.
             </p>
             <div className="plan-grid" role="radiogroup" aria-label="Planes disponibles">
               {status.plans.map((candidate, index) => {
                 const isSelected = candidate.code === selectedPlan
                 const originalPrice = Number((candidate.priceUsd / (1 - CHRISTMAS_DISCOUNT_PCT / 100)).toFixed(2))
+                const savings = Number((originalPrice - candidate.priceUsd).toFixed(2))
                 return (
                   <button
                     type="button"
@@ -319,31 +320,44 @@ export function OnboardingPage({
                     className={`plan-card plan-card--festive${isSelected ? ' is-selected' : ''}${index === 1 ? ' is-featured' : ''}`}
                     onClick={() => setSelectedPlan(candidate.code)}
                   >
-                    {index === 1 && <span className="plan-card__badge">🎄 Más popular</span>}
-                    <span className="plan-card__promo">🎁 -{CHRISTMAS_DISCOUNT_PCT}% Navidad</span>
+                    {index === 1 && <span className="plan-card__badge">⭐ Recomendado · 🎄 Más popular</span>}
+                    <div className="plan-card__top-row">
+                      <span className="plan-card__promo">🎁 -{CHRISTMAS_DISCOUNT_PCT}% Navidad</span>
+                      <span className="plan-card__savings">Ahorras {formatUsd(savings)}</span>
+                    </div>
                     <span className="plan-card__name" id={`plan-${candidate.code}-name`}>{candidate.name}</span>
                     <span className="plan-card__details" id={`plan-${candidate.code}-details`}>
-                    <span className="plan-card__price-group">
-                      <span className="plan-card__original-price">{formatUsd(originalPrice)}</span>
-                      <span className="plan-card__price">
-                        {formatUsd(candidate.priceUsd)}
-                        <small>/{candidate.billingPeriodMonths === 1 ? 'mes' : `${candidate.billingPeriodMonths} meses`}</small>
+                      <span className="plan-card__price-group">
+                        <span className="plan-card__original-price">{formatUsd(originalPrice)}</span>
+                        <span className="plan-card__price">
+                          {formatUsd(candidate.priceUsd)}
+                          <small>/{candidate.billingPeriodMonths === 1 ? 'mes' : `${candidate.billingPeriodMonths} meses`}</small>
+                        </span>
                       </span>
-                    </span>
-                    <span className="plan-card__description">{candidate.description}</span>
-                    <ul className="plan-card__features">
-                      {candidate.modules.map((module) => (
-                        <li key={module}>{MODULE_LABELS[module] ?? module}</li>
-                      ))}
-                      {index >= 1 && (
-                        <li>Guía interactiva automatizada por módulo (conceptos + ejemplos)</li>
-                      )}
-                      <li>Hasta {candidate.maxUsers} {candidate.maxUsers === 1 ? 'usuario' : 'usuarios'}</li>
-                    </ul>
+                      <span className="plan-card__description">{candidate.description}</span>
+                      <ul className="plan-card__features">
+                        {candidate.modules.map((module) => (
+                          <li key={module}>{MODULE_LABELS[module] ?? module}</li>
+                        ))}
+                        {index >= 1 && (
+                          <li className="plan-card__feature--highlight">
+                            Guía interactiva automatizada por módulo (conceptos + ejemplos)
+                          </li>
+                        )}
+                        <li>Hasta {candidate.maxUsers} {candidate.maxUsers === 1 ? 'usuario' : 'usuarios'}</li>
+                      </ul>
+                      <span className={`plan-card__cta${isSelected ? ' is-selected' : ''}`}>
+                        {isSelected ? '✓ Plan seleccionado' : 'Elegir este plan'}
+                      </span>
                     </span>
                   </button>
                 )
               })}
+            </div>
+            <div className="plans-trust-strip" aria-label="Garantías de la plataforma">
+              <span>🔒 Pago seguro con PayPal</span>
+              <span>⚡ Activación inmediata</span>
+              <span>🛡️ Aislamiento multitenant RLS</span>
             </div>
             <div className="onboarding-actions">
               <Button size="lg" disabled={!selectedPlan} onClick={() => setStage('payment')}>
