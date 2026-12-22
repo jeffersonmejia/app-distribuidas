@@ -940,3 +940,143 @@
 .mac-stage--dark .mac-mockup__lip {
   background: #48484c !important;
 }
+
+
+/* Refuerzo de contraste oscuro dentro de la MacBook para evitar paneles claros colapsados */
+.mac-screen--dark .mac-erp__main {
+  background: #141416 !important;
+}
+
+.mac-screen--dark .mac-erp__bar-track {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__chart-top span,
+.mac-screen--dark .mac-erp__bar-col span {
+  color: #a1a1a6 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-chip--up {
+  background: rgba(48, 209, 88, 0.2) !important;
+  color: #5ce082 !important;
+}
+
+.mac-screen--dark .mac-erp__kpi-chip--amber {
+  background: rgba(255, 159, 10, 0.2) !important;
+  color: #ffd166 !important;
+}
+
+/* Showcase final: iPhone con QR (Móvil) y Escritorio con QR + progress line de escaneo */
+.iphone-qr-showcase,
+.desktop-qr-showcase {
+  width: 100%;
+  min-height: 295px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  animation: mac-apple-burst 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.iphone-frame {
+  position: relative;
+  width: 196px;
+  padding: 10px;
+  border-radius: 2.25rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+}
+
+.iphone-frame__island {
+  width: 54px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0a0a0c;
+  margin: 2px auto 8px;
+}
+
+.iphone-frame__screen {
+  border-radius: 1.65rem;
+  background: #ffffff;
+  padding: 0.9rem 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  color: #1d1d1f;
+}
+
+.iphone-frame__badge,
+.desktop-qr-card__badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--preview-accent, #2563eb);
+}
+
+.iphone-frame__qr,
+.desktop-qr-card__qr {
+  border-radius: 0.85rem;
+  background: #ffffff;
+  padding: 4px;
+}
+
+.iphone-frame__title,
+.desktop-qr-card__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.iphone-frame__sub,
+.desktop-qr-card__sub {
+  font-size: 0.68rem;
+  color: #6e6e73;
+}
+
+.desktop-qr-card {
+  width: 290px;
+  padding: 1.25rem 1.4rem;
+  border-radius: 1.75rem;
+  background: rgba(28, 28, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f5f5f7;
+}
+
+.desktop-qr-card__sub {
+  color: #a1a1a6;
+}
+
+.qr-scan-progress {
+  width: 210px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.qr-scan-progress__bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+  transform-origin: left center;
+  animation: qr-scan-fill 3.8s linear forwards;
+}
+
+@keyframes qr-scan-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
