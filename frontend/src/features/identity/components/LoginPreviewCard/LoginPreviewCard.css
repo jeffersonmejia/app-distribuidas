@@ -671,21 +671,9 @@
 }
 
 
-/* === Presentación Apple Liquid Glass + Minicursor + Dark Mode / Colores en vivo === */
+/* === Presentación Apple + Minicursor + Dark Mode / Colores en vivo === */
 .mac-stage__backdrop {
-  position: absolute;
-  inset: -2.2rem -2.5rem;
-  z-index: 0;
-  border-radius: inherit;
-  background: var(--preview-accent, #2563eb);
-  transition: background 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.mac-stage--dark .mac-stage__backdrop {
-  background:
-    radial-gradient(circle at 18% 16%, color-mix(in srgb, var(--preview-accent, #0a84ff) 32%, transparent), transparent 46%),
-    #141416;
+  display: none;
 }
 
 .mac-apple-reveal {
