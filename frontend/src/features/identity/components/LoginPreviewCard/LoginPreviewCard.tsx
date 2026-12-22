@@ -136,7 +136,6 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
   }, [])
 
   const scene = PREVIEW_SCENES[sceneIndex] ?? PREVIEW_SCENES[0]
-  const isQrShowcase = scene.device === 'iphone-qr' || scene.device === 'desktop-qr'
 
   useEffect(() => {
     const loginRoot = stageRef.current?.closest<HTMLElement>('.login-screen')
@@ -318,20 +317,6 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                           <span className="mac-erp__donut-lbl">Liquidez</span>
                         </div>
                       </div>
-
-                      {scene.showGuide ? (
-                        <div className="mac-mini-callout">
-                          <span className="mac-mini-callout__tag">Guía por voz</span>
-                          <p>Di &ldquo;guía&rdquo; y te explico cada sección sin tecnicismos.</p>
-                        </div>
-                      ) : null}
-
-                      {scene.showA11y ? (
-                        <div className="mac-mini-callout mac-mini-callout--dark">
-                          <span className="mac-mini-callout__tag">Visión · Voz</span>
-                          <p>Daltonismo, Alto Contraste AAA y TalkBack activos.</p>
-                        </div>
-                      ) : null}
                     </div>
 
                     {/* Puntero clásico estilo Apple macOS (con tallo fino) */}
@@ -366,19 +351,6 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
         </div>
 
         <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
-          {!isQrShowcase ? (
-            <div className="mac-stage__qr-bare">
-              <span className="mac-stage__qr-label">Disponible en cualquier dispositivo</span>
-              <img
-                src="/assets/app-qr.svg"
-                alt=""
-                className="mac-stage__qr-big"
-                width={156}
-                height={156}
-              />
-            </div>
-          ) : null}
-
           <div className="mac-thought">
             <span className="mac-thought__bubble" key={scene.id}>
               <span className="mac-thought__dots" aria-hidden="true">

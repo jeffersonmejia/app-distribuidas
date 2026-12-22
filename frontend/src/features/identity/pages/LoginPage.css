@@ -522,37 +522,62 @@
   --border-default: rgba(255, 255, 255, 0.16);
 }
 
+.login-screen[data-login-dark='true'] .login-brand-card {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 20px 50px rgba(0, 0, 0, 0.5) !important;
+}
+
 .login-screen[data-login-dark='true'] .login-form-card {
-  background: rgba(28, 28, 30, 0.88);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(28, 28, 30, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 20px 50px rgba(0, 0, 0, 0.45);
+    0 20px 50px rgba(0, 0, 0, 0.45) !important;
 }
 
 .login-screen[data-login-dark='true'] .login-form-card__title,
 .login-screen[data-login-dark='true'] .login-form-card__subtitle,
 .login-screen[data-login-dark='true'] .login-form label {
-  color: #f5f5f7;
+  color: #f5f5f7 !important;
 }
 
 .login-screen[data-login-dark='true'] .login-form-card__subtitle,
-.login-screen[data-login-dark='true'] .login-form__federated-hint {
-  color: #a1a1a6;
+.login-screen[data-login-dark='true'] .login-form__federated-hint,
+.login-screen[data-login-dark='true'] .login-divider__text {
+  color: #a1a1a6 !important;
 }
 
-.login-screen[data-login-dark='true'] .login-form input {
-  background: #242426;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+.login-screen[data-login-dark='true'] .login-divider__line {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form input[type='email'],
+.login-screen[data-login-dark='true'] .login-form input[type='password'],
+.login-screen[data-login-dark='true'] .login-form input[type='text'] {
+  background: #242426 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  box-shadow: none !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form input::placeholder {
+  color: #6e6e73 !important;
+}
+
+.login-screen[data-login-dark='true'] .login-form button[type='submit'] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 .login-screen[data-login-dark='true'] .login-oauth__btn {
-  background: #242426;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+  background: #242426 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  box-shadow: none !important;
 }
 
 .login-screen[data-login-dark='true'] .login-oauth__btn:hover {
-  background: #2c2c2e;
+  background: #2c2c2e !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
