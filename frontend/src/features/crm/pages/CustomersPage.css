@@ -90,10 +90,7 @@
 }
 
 .customers-page__table-scroll .app-table__head th {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  background-color: var(--surface-page);
+  background-color: transparent;
   padding: var(--space-2) var(--space-4);
 }
 
