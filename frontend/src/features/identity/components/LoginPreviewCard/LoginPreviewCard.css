@@ -1604,6 +1604,39 @@
   box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--preview-accent, #007aff);
 }
 
+/* Mini popovers de Guía y Accesibilidad al hacer clic en sus controles */
+.mac-mini-hint-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+  color: #1d1d1f;
+  font-size: 0.54rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.92);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mac-screen--dark .mac-mini-hint-popover {
+  background: rgba(34, 34, 38, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
+}
+
+.mac-mini-hint-popover--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 /* Efecto onda circular rápido y fluido (GPU) al cambiar tema o color */
 .mac-theme-wave {
   position: absolute;

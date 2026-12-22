@@ -157,8 +157,8 @@ const PREVIEW_SCENES: PreviewScene[] = [
     device: 'iphone-qr',
     durationMs: 4200,
     dark: false,
-    accent: '#2563EB',
-    accentSoft: 'rgba(37, 99, 235, 0.14)',
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '50%',
     cursorY: '50%',
     targetTool: null,
@@ -172,8 +172,8 @@ const PREVIEW_SCENES: PreviewScene[] = [
     device: 'tablet-qr',
     durationMs: 4200,
     dark: false,
-    accent: '#2563EB',
-    accentSoft: 'rgba(37, 99, 235, 0.14)',
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '50%',
     cursorY: '50%',
     targetTool: null,
@@ -187,8 +187,8 @@ const PREVIEW_SCENES: PreviewScene[] = [
     device: 'desktop-qr',
     durationMs: 4200,
     dark: false,
-    accent: '#2563EB',
-    accentSoft: 'rgba(37, 99, 235, 0.14)',
+    accent: '#7C3AED',
+    accentSoft: 'rgba(124, 58, 237, 0.16)',
     cursorX: '50%',
     cursorY: '50%',
     targetTool: null,
@@ -497,10 +497,18 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                           <span className="mac-erp__tab">Operaciones</span>
                         </div>
                         <div className="mac-erp__mini-tools">
-                          <span
-                            ref={guideBtnRef}
-                            className={`mac-mini-pill mac-mini-pill--guide${scene.showGuide ? ' mac-mini-pill--on' : ''}`}
-                          />
+                          <span className="mac-mini-color-wrap">
+                            <span
+                              ref={guideBtnRef}
+                              className={`mac-mini-pill mac-mini-pill--guide${scene.showGuide ? ' mac-mini-pill--on' : ''}`}
+                            />
+                            <div
+                              className={`mac-mini-hint-popover${scene.showGuide ? ' mac-mini-hint-popover--open' : ''}`}
+                              aria-hidden="true"
+                            >
+                              Guía por voz
+                            </div>
+                          </span>
                           <span
                             ref={darkBtnRef}
                             className={`mac-mini-switch${scene.dark ? ' mac-mini-switch--on' : ''}`}
@@ -529,10 +537,18 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                               ))}
                             </div>
                           </span>
-                          <span
-                            ref={a11yBtnRef}
-                            className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`}
-                          />
+                          <span className="mac-mini-color-wrap">
+                            <span
+                              ref={a11yBtnRef}
+                              className={`mac-mini-a11y${scene.showA11y ? ' mac-mini-a11y--on' : ''}`}
+                            />
+                            <div
+                              className={`mac-mini-hint-popover${scene.showA11y ? ' mac-mini-hint-popover--open' : ''}`}
+                              aria-hidden="true"
+                            >
+                              Visión · Voz
+                            </div>
+                          </span>
                         </div>
                       </div>
 
