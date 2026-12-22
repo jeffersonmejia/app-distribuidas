@@ -89,14 +89,14 @@
 
   /* Liquid Glass (iOS 27) tokens */
   --surface-ambient:
-    radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14), transparent 40%),
-    radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.12), transparent 38%),
-    radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.1), transparent 44%),
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 42%),
+    radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--brand-gradient-via) 13%, transparent), transparent 40%),
+    radial-gradient(circle at 50% 92%, color-mix(in srgb, var(--brand-gradient-to) 12%, transparent), transparent 46%),
     #eef2f7;
   --glass-bg: rgba(255, 255, 255, 0.64);
-  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
   --glass-border: rgba(255, 255, 255, 0.84);
-  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --glass-highlight: rgba(255, 255, 255, 0.94);
   --glass-blur: blur(28px) saturate(195%);
   --shadow-raised: 0 10px 24px color-mix(in oklch, var(--neutral) 18%, transparent);
   --shadow-sidebar: 0 1px 8px rgb(0 0 0 / 4%);
@@ -153,32 +153,75 @@
   }
 }
 
+/* Temas de acento tipo burbuja iOS 27 */
+:root[data-accent='blue'] {
+  --brand: #007AFF;
+  --brand-gradient-from: #007AFF;
+  --brand-gradient-via: #3898FF;
+  --brand-gradient-to: #64B5FF;
+}
+
+:root[data-accent='indigo'] {
+  --brand: #5856D6;
+  --brand-gradient-from: #5856D6;
+  --brand-gradient-via: #7674E6;
+  --brand-gradient-to: #A19FF2;
+}
+
+:root[data-accent='emerald'] {
+  --brand: #24B44B;
+  --brand-gradient-from: #24B44B;
+  --brand-gradient-via: #34C759;
+  --brand-gradient-to: #6CE08A;
+}
+
+:root[data-accent='rose'] {
+  --brand: #FF375F;
+  --brand-gradient-from: #FF375F;
+  --brand-gradient-via: #FF5E7E;
+  --brand-gradient-to: #FF8FA6;
+}
+
+:root[data-accent='amber'] {
+  --brand: #E68A00;
+  --brand-gradient-from: #E68A00;
+  --brand-gradient-via: #FF9F0A;
+  --brand-gradient-to: #FFC25C;
+}
+
+:root[data-accent='violet'] {
+  --brand: #AF52DE;
+  --brand-gradient-from: #AF52DE;
+  --brand-gradient-via: #C476EA;
+  --brand-gradient-to: #DCA3F5;
+}
+
+/* Dark Mode MATE estilo Apple iOS 27 */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --surface-page: #0b1220;
+  --surface-page: #141416;
   --surface-ambient:
-    radial-gradient(circle at 14% 12%, rgba(37, 99, 235, 0.24), transparent 42%),
-    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.16), transparent 40%),
-    radial-gradient(circle at 52% 94%, rgba(99, 102, 241, 0.18), transparent 46%),
-    #090f1c;
-  --surface-canvas: #111827;
-  --surface-raised: #1e293b;
-  --surface-sunken: #0f172a;
-  --surface-subtle: #1e293b;
-  --glass-bg: rgba(15, 23, 42, 0.64);
-  --glass-bg-strong: rgba(15, 23, 42, 0.78);
-  --glass-border: rgba(148, 163, 184, 0.22);
-  --glass-highlight: rgba(255, 255, 255, 0.12);
-  --glass-blur: blur(28px) saturate(185%);
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-placeholder: #64748b;
-  --border-subtle: #1f2937;
-  --border-default: #334155;
-  --border-strong: #475569;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
-  --shadow-md: 0 4px 14px rgb(0 0 0 / 42%);
-  --shadow-lg: 0 12px 28px rgb(0 0 0 / 50%);
-  --shadow-sidebar: 0 1px 10px rgb(0 0 0 / 35%);
+    radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--brand) 11%, transparent), transparent 44%),
+    radial-gradient(circle at 86% 20%, rgba(255, 255, 255, 0.03), transparent 42%),
+    #141416;
+  --surface-canvas: #1c1c1e;
+  --surface-raised: #242426;
+  --surface-sunken: #18181a;
+  --surface-subtle: #262629;
+  --glass-bg: rgba(28, 28, 30, 0.78);
+  --glass-bg-strong: rgba(34, 34, 37, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.07);
+  --glass-blur: blur(26px) saturate(145%);
+  --text-primary: #f5f5f7;
+  --text-secondary: #c7c7cc;
+  --text-muted: #98989d;
+  --text-placeholder: #6e6e73;
+  --border-subtle: #2c2c2e;
+  --border-default: #3a3a3c;
+  --border-strong: #48484a;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 42%);
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 46%);
+  --shadow-lg: 0 16px 34px rgb(0 0 0 / 54%);
+  --shadow-sidebar: 0 1px 10px rgb(0 0 0 / 40%);
 }

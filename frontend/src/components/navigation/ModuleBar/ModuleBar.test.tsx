@@ -51,4 +51,19 @@ describe('ModuleBar', () => {
     expect(screen.getByLabelText(/Organización actual/i)).toBeInTheDocument()
     expect(screen.getByRole('status', { name: /Estado de conexión/i })).toBeInTheDocument()
   })
+
+  it('permite alternar modo oscuro mate con switch tipo iPhone y elegir color en burbujas', () => {
+    renderWithProviders(<ModuleBar />, { initialPath: '/' })
+
+    const darkSwitch = screen.getByRole('switch', { name: /modo oscuro/i })
+    expect(darkSwitch).toHaveAttribute('aria-checked', 'false')
+
+    fireEvent.click(darkSwitch)
+    expect(darkSwitch).toHaveAttribute('aria-checked', 'true')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar color de tema' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Esmeralda' }))
+    expect(document.documentElement.dataset.accent).toBe('emerald')
+  })
 })

@@ -1,15 +1,17 @@
 // SOLID: SRP — UNIFICA PESTAÑAS, BUSCADOR GLOBAL OPCIONAL Y CONTEXTO DE ORGANIZACIÓN EN UNA SOLA FILA.
 
-import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { RouterContext } from '../../../app/router/router'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import {
-  getCurrentTheme,
+  getCurrentThemeState,
   saveThemePreference,
   subscribeTheme,
-  type AppTheme,
+  THEME_ACCENTS,
+  type AppAccent,
+  type ThemeState,
 } from '../../../features/identity/services/themePreference'
 import './ModuleBar.css'
 
@@ -32,10 +34,51 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const { settings } = useOrganizationSettings()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
   const [guideOpen, setGuideOpen] = useState(false)
-  const [theme, setTheme] = useState<AppTheme>(getCurrentTheme)
+  const [themeState, setThemeState] = useState<ThemeState>(getCurrentThemeState)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [bubblingId, setBubblingId] = useState<string | null>(null)
+  const paletteRef = useRef<HTMLDivElement | null>(null)
   const currentPath = router?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
 
-  useEffect(() => subscribeTheme(setTheme), [])
+  useEffect(() => subscribeTheme(setThemeState), [])
+
+  useEffect(() => {
+    if (!paletteOpen) return
+    const handleOutside = (event: MouseEvent) => {
+      if (paletteRef.current && !paletteRef.current.contains(event.target as Node)) {
+        setPaletteOpen(false)
+      }
+    }
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPaletteOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleEsc)
+    }
+  }, [paletteOpen])
+
+  const triggerBubble = (id: string) => {
+    setBubblingId(id)
+    window.setTimeout(() => setBubblingId((curr) => (curr === id ? null : curr)), 420)
+  }
+
+  const handleToggleDark = () => {
+    const nextTheme = themeState.theme === 'dark' ? 'light' : 'dark'
+    triggerBubble('dark-toggle')
+    void saveThemePreference(nextTheme, themeState.accent)
+  }
+
+  const handleSelectAccent = (accent: AppAccent) => {
+    triggerBubble(`accent-${accent}`)
+    void saveThemePreference(themeState.theme, accent)
+    setPaletteOpen(false)
+  }
+
+  const activeAccentOption =
+    THEME_ACCENTS.find((option) => option.id === themeState.accent) ?? THEME_ACCENTS[0]
 
   useEffect(() => {
     function handleOnline() {
@@ -72,9 +115,9 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
         >
           <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
-              d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"
+              d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
               stroke="currentColor"
-              strokeWidth="1.75"
+              strokeWidth="1.65"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -82,25 +125,67 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <span>Guía</span>
         </button>
 
-        <button
-          type="button"
-          className="module-bar__theme-btn"
-          onClick={() => void saveThemePreference(theme === 'dark' ? 'light' : 'dark')}
-          title={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-          aria-label={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-        >
-          {theme === 'dark' ? (
-            <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.75" />
-              <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-          <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
-        </button>
+        <div className="module-bar__theme-group">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={themeState.theme === 'dark'}
+            className={`ios-theme-switch${themeState.theme === 'dark' ? ' ios-theme-switch--dark' : ''}${bubblingId === 'dark-toggle' ? ' ios-bubble-pop' : ''}`}
+            onClick={handleToggleDark}
+            title={themeState.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro mate'}
+            aria-label={themeState.theme === 'dark' ? 'Modo oscuro activado' : 'Activar modo oscuro'}
+          >
+            <span className="ios-theme-switch__track" aria-hidden="true">
+              <svg className="ios-theme-switch__sf ios-theme-switch__sf--sun" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M12 2.75v2.1M12 19.15v2.1M4.75 12h-2M21.25 12h-2M5.8 5.8l1.45 1.45M16.75 16.75l1.45 1.45M18.2 5.8l-1.45 1.45M7.25 16.75L5.8 18.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              <svg className="ios-theme-switch__sf ios-theme-switch__sf--moon" viewBox="0 0 24 24" fill="none">
+                <path d="M20.2 14.3A7.8 7.8 0 0 1 9.7 3.8a8.2 8.2 0 1 0 10.5 10.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="ios-theme-switch__thumb" />
+            </span>
+          </button>
+
+          <div className="module-bar__palette" ref={paletteRef}>
+            <button
+              type="button"
+              className={`ios-accent-trigger${paletteOpen ? ' ios-accent-trigger--open' : ''}`}
+              onClick={() => setPaletteOpen((open) => !open)}
+              title={`Color del tema: ${activeAccentOption.label}`}
+              aria-label="Cambiar color de tema"
+              aria-expanded={paletteOpen}
+              aria-haspopup="menu"
+            >
+              <span
+                className="ios-accent-trigger__dot"
+                style={{ backgroundColor: activeAccentOption.swatch }}
+                aria-hidden="true"
+              />
+            </button>
+
+            {paletteOpen ? (
+              <div className="ios-accent-popover" role="menu" aria-label="Colores del tema">
+                {THEME_ACCENTS.map((option) => {
+                  const isActive = option.id === themeState.accent
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      aria-label={option.label}
+                      title={option.label}
+                      className={`ios-accent-bubble${isActive ? ' ios-accent-bubble--active' : ''}${bubblingId === `accent-${option.id}` ? ' ios-bubble-pop' : ''}`}
+                      style={{ backgroundColor: option.swatch }}
+                      onClick={() => handleSelectAccent(option.id)}
+                    />
+                  )
+                })}
+              </div>
+            ) : null}
+          </div>
+        </div>
 
         {showGlobalSearch ? (
           <button
