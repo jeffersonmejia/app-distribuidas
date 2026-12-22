@@ -1219,13 +1219,23 @@
 
 .mac-mockup--qr {
   width: 100%;
-  max-width: 420px;
+  max-width: 410px;
+}
+
+.mac-mockup--qr .mac-mockup__lid {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
 }
 
 .mac-screen--qr {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  width: 100% !important;
+  height: 224px !important;
+  min-height: 224px !important;
+  padding: 1rem !important;
   background: #ffffff !important;
 }
 
