@@ -1,0 +1,52 @@
+# Entorno aislado y efímero para pruebas E2E con Playwright (QA-006).
+# Usa almacenamiento en memoria (tmpfs) para PostgreSQL y enlaza interfaces solo a 127.0.0.1.
+# Nunca guardes contraseñas reales en este archivo; defínelas en docker/.env (ignorado en Git).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${ERP_POSTGRES_DB:?Define ERP_POSTGRES_DB en docker/.env}
+      POSTGRES_USER: ${ERP_POSTGRES_USER:?Define ERP_POSTGRES_USER en docker/.env}
+      POSTGRES_PASSWORD: ${ERP_POSTGRES_PASSWORD:?Define ERP_POSTGRES_PASSWORD en docker/.env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    command: ["postgres", "-c", "statement_timeout=30s"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - erp_playwright_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${ERP_KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ERP_KEYCLOAK_ADMIN_PASSWORD:-admin-local-dev}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ../infra/dev-local/keycloak/erp-local-realm.json:/opt/keycloak/data/import/erp-local-realm.json:ro
+    networks:
+      - erp_playwright_network
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+
+networks:
+  erp_playwright_network:
+    driver: bridge

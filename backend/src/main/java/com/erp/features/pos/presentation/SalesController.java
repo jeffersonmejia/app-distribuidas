@@ -40,6 +40,13 @@ public class SalesController {
         return new SalePage(result.items().stream().map(SalesController::view).toList(), result.page(), result.size(), result.hasNext());
     }
 
+    //SOLID: SRP — EXPONE MÉTRICAS AGREGADAS DEL MES ACTUAL SIN PAGINAR EN MEMORIA.
+    @GetMapping("/metrics")
+    SalesMetricsView metrics(@RequestHeader("X-Tenant-ID") UUID tenant) {
+        Sales.Metrics result = sales.metrics(new TenantId(tenant));
+        return new SalesMetricsView(result.salesCountThisMonth(), result.totalAmountThisMonth().toPlainString());
+    }
+
     //SOLID: SRP — CONSULTA UNA VENTA CONFIRMADA POR SU IDENTIDAD ESTABLE.
     @GetMapping("/{saleId}")
     SaleView get(@RequestHeader("X-Tenant-ID") UUID tenant, @PathVariable UUID saleId) {
@@ -61,4 +68,6 @@ public class SalesController {
                                String taxAmount, String netAmount) {}
     //SOLID: SRP — TRANSPORTA UNA PÁGINA DE VENTAS.
     public record SalePage(List<SaleView> items, int page, int size, boolean hasNext) {}
+    //SOLID: SRP — TRANSPORTA EL TOTAL MENSUAL CON IVA Y CONTEO DE VENTAS DEL TENANT.
+    public record SalesMetricsView(long salesCountThisMonth, String totalAmountThisMonth) {}
 }

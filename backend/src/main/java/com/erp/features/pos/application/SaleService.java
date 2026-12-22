@@ -8,6 +8,9 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -117,6 +120,17 @@ public class SaleService implements Sales {
         if (saleId == null) { throw new SaleException(INVALID_REQUEST); }
         return access.execute(tenant, "pos:sale:read", context -> store.find(context.tenantId().value(), saleId)
                 .map(SaleStore.StoredSale::sale).orElseThrow(() -> new SaleException(SaleException.Code.SALE_NOT_FOUND)));
+    }
+
+    //SOLID: SRP — CONSULTA LAS MÉTRICAS AGREGADAS DEL MES ACTUAL PARA EL TENANT AUTORIZADO.
+    @Override public Metrics metrics(TenantId tenant) {
+        YearMonth currentMonth = YearMonth.now(ZoneOffset.UTC);
+        Instant from = currentMonth.atDay(1).atStartOfDay().toInstant(ZoneOffset.UTC);
+        Instant to = currentMonth.plusMonths(1).atDay(1).atStartOfDay().toInstant(ZoneOffset.UTC);
+        return access.execute(tenant, "pos:sale:read", context -> {
+            SaleStore.MonthMetrics result = store.monthMetrics(context.tenantId().value(), from, to);
+            return new Metrics(result.salesCount(), result.totalAmount());
+        });
     }
 
     //SOLID: SRP — RECHAZA PAGINACIÓN INVÁLIDA O SUPERIOR A CINCO.

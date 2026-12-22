@@ -54,3 +54,17 @@ export interface TourStep {
 }
 
 export type TourDurationMinutes = 3 | 5 | 10 | 15
+
+export type TourRoleFilter =
+  | 'todos'
+  | 'admin'
+  | 'gerente'
+  | 'ventas'
+  | 'contabilidad'
+  | 'inventario'
+  | 'operaciones'
+
+export interface TourRoleOption {
+  value: TourRoleFilter
+  label: string
+}
