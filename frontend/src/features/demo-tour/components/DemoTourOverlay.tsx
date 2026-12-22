@@ -1,6 +1,6 @@
 // SOLID: SRP — ORQUESTA EL TOUR AUTOMÁTICO EN ESTILO APPLE LIQUID GLASS CON ANILLO DE FOCO SUAVE.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useRouter } from '../../../app/router'
 import { clearAuthSession, notifySessionChanged } from '../../../lib/sessionStore'
 import { applyTheme } from '../../identity/services/themePreference'
@@ -24,9 +24,10 @@ interface RectBox {
 }
 
 const POPOVER_WIDTH = 448
-const POPOVER_HEIGHT = 330
+const POPOVER_HEIGHT = 460
 const VIEWPORT_MARGIN = 16
 
+// SOLID: SRP — LIMITA ESTRICTAMENTE EL MODAL DEL TOUR DENTRO DE LOS BORDES VISIBLES DEL VIEWPORT.
 function clampPopoverToViewport(
   top: number,
   left: number,
@@ -37,9 +38,11 @@ function clampPopoverToViewport(
   const vh = window.innerHeight
   const safeWidth = Math.min(width, Math.max(240, vw - VIEWPORT_MARGIN * 2))
   const safeHeight = Math.min(height, Math.max(180, vh - VIEWPORT_MARGIN * 2))
+  const maxLeft = Math.max(VIEWPORT_MARGIN, vw - safeWidth - VIEWPORT_MARGIN)
+  const maxTop = Math.max(VIEWPORT_MARGIN, vh - safeHeight - VIEWPORT_MARGIN)
   return {
-    left: Math.max(VIEWPORT_MARGIN, Math.min(left, vw - safeWidth - VIEWPORT_MARGIN)),
-    top: Math.max(VIEWPORT_MARGIN, Math.min(top, vh - safeHeight - VIEWPORT_MARGIN)),
+    left: Math.round(Math.max(VIEWPORT_MARGIN, Math.min(left, maxLeft))),
+    top: Math.round(Math.max(VIEWPORT_MARGIN, Math.min(top, maxTop))),
   }
 }
 
@@ -130,6 +133,11 @@ export function DemoTourOverlay() {
   const [crudStatus, setCrudStatus] = useState<string | null>(null)
   const [manualPos, setManualPos] = useState<{ top: number; left: number } | null>(null)
   const [isDragging, setIsDragging] = useState<boolean>(false)
+  const [popoverSize, setPopoverSize] = useState<{ width: number; height: number }>({
+    width: POPOVER_WIDTH,
+    height: POPOVER_HEIGHT,
+  })
+  const [, setViewportTick] = useState<number>(0)
 
   const runTokenRef = useRef<number>(0)
   const zoomedElRef = useRef<HTMLElement | null>(null)
@@ -462,13 +470,45 @@ export function DemoTourOverlay() {
 
   // El avance temporal de etapa ahora lo controla exactamente el contador circular de la etapa.
 
+  useLayoutEffect(() => {
+    if (!isRunning) return
+    const measurePopover = () => {
+      const el = popoverRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const nextWidth = Math.round(rect.width || el.offsetWidth || POPOVER_WIDTH)
+      const nextHeight = Math.round(rect.height || el.offsetHeight || POPOVER_HEIGHT)
+      setPopoverSize((prev) =>
+        prev.width === nextWidth && prev.height === nextHeight
+          ? prev
+          : { width: nextWidth, height: nextHeight },
+      )
+    }
+
+    measurePopover()
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined' && popoverRef.current) {
+      ro = new ResizeObserver(measurePopover)
+      ro.observe(popoverRef.current)
+    }
+    const handleViewportResize = () => {
+      measurePopover()
+      setViewportTick((n) => n + 1)
+    }
+    window.addEventListener('resize', handleViewportResize)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', handleViewportResize)
+    }
+  }, [isRunning, stepIndex, showExecutive, showTechnical, crudStatus, selectedRole])
+
   if (!available) {
     return null
   }
 
-  const autoPopoverPos = computePopoverPosition(spotlight)
+  const autoPopoverPos = computePopoverPosition(spotlight, popoverSize.width, popoverSize.height)
   const popoverPos = manualPos
-    ? clampPopoverToViewport(manualPos.top, manualPos.left, POPOVER_WIDTH, POPOVER_HEIGHT)
+    ? clampPopoverToViewport(manualPos.top, manualPos.left, popoverSize.width, popoverSize.height)
     : autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
   const countdownRatio = stepTotalSeconds > 0 ? Math.max(0, Math.min(1, stepRemainingSec / stepTotalSeconds)) : 0
@@ -493,11 +533,15 @@ export function DemoTourOverlay() {
     const onMove = (moveEvent: PointerEvent) => {
       const origin = dragOriginRef.current
       if (!origin) return
-      const width = popoverRef.current?.offsetWidth || POPOVER_WIDTH
-      const height = popoverRef.current?.offsetHeight || POPOVER_HEIGHT
-      const nextLeft = Math.max(12, Math.min(window.innerWidth - width - 12, origin.baseLeft + (moveEvent.clientX - origin.startX)))
-      const nextTop = Math.max(12, Math.min(window.innerHeight - height - 12, origin.baseTop + (moveEvent.clientY - origin.startY)))
-      setManualPos({ left: nextLeft, top: nextTop })
+      const width = popoverRef.current?.offsetWidth || popoverSize.width
+      const height = popoverRef.current?.offsetHeight || popoverSize.height
+      const clamped = clampPopoverToViewport(
+        origin.baseTop + (moveEvent.clientY - origin.startY),
+        origin.baseLeft + (moveEvent.clientX - origin.startX),
+        width,
+        height,
+      )
+      setManualPos(clamped)
     }
 
     const onUp = () => {

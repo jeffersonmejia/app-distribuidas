@@ -82,5 +82,15 @@ describe('DemoTourOverlay', () => {
     fireEvent.pointerUp(window)
 
     expect(dialog.style.top).not.toBe(initialTop)
+
+    // Intenta arrastrar fuera de los límites del viewport: debe quedar acotado dentro de [16px, viewport - margen]
+    fireEvent.pointerDown(header, { button: 0, clientX: 220, clientY: 180 })
+    fireEvent.pointerMove(window, { clientX: 9999, clientY: 9999 })
+    fireEvent.pointerUp(window)
+
+    expect(Number.parseInt(dialog.style.left, 10)).toBeLessThanOrEqual(window.innerWidth - 16)
+    expect(Number.parseInt(dialog.style.top, 10)).toBeLessThanOrEqual(window.innerHeight - 16)
+    expect(Number.parseInt(dialog.style.left, 10)).toBeGreaterThanOrEqual(16)
+    expect(Number.parseInt(dialog.style.top, 10)).toBeGreaterThanOrEqual(16)
   })
 })
