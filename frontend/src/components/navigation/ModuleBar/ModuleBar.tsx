@@ -182,7 +182,7 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           type="button"
           className="module-bar__guide-btn"
           onClick={() => setGuideOpen(true)}
-          title="Abrir guía interactiva de este módulo"
+          title="Guía rápida de este módulo"
           aria-label="Guía del módulo"
         >
           <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -194,7 +194,6 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
               strokeLinejoin="round"
             />
           </svg>
-          <span>Guía</span>
         </button>
 
         <div className="module-bar__theme-group">

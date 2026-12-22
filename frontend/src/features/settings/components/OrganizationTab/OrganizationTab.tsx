@@ -36,11 +36,16 @@ interface FormState {
 
 type FieldErrors = Partial<Record<keyof FormState, string>>
 
+function normalizePhoneDigits(raw: string): string {
+  const withoutCountry = raw.trim().replace(/^\+593\s*/, '0')
+  return withoutCountry.replace(/\D/g, '').slice(0, 10)
+}
+
 function toFormState(settings: OrganizationSettings): FormState {
   return {
     legalName: settings.legalName,
-    ruc: settings.ruc,
-    phone: settings.phone,
+    ruc: settings.ruc.replace(/\D/g, '').slice(0, 13),
+    phone: normalizePhoneDigits(settings.phone),
     fiscalAddress: settings.fiscalAddress,
     taxEmail: settings.taxEmail,
   }
@@ -61,8 +66,8 @@ function validateForm(form: FormState): FieldErrors {
     errors.ruc = 'El RUC debe tener exactamente 13 dígitos numéricos.'
   }
   const digits = phone.replace(/\D/g, '')
-  if (!/^[+\d][\d\s()-]{6,22}$/.test(phone) || digits.length < 7) {
-    errors.phone = 'Ingresa un teléfono corporativo válido (al menos 7 dígitos).'
+  if (!/^\d{7,10}$/.test(digits)) {
+    errors.phone = 'Ingresa un teléfono corporativo válido (entre 7 y 10 dígitos).'
   }
   if (!fiscalAddress) {
     errors.fiscalAddress = 'La dirección fiscal principal es obligatoria.'
@@ -179,12 +184,13 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const cancelBtnRef = useRef<HTMLButtonElement>(null)
 
+  const initialForm = toFormState(settings)
   const isDirty =
-    form.legalName !== settings.legalName ||
-    form.ruc !== settings.ruc ||
-    form.phone !== settings.phone ||
-    form.fiscalAddress !== settings.fiscalAddress ||
-    form.taxEmail !== settings.taxEmail
+    form.legalName !== initialForm.legalName ||
+    form.ruc !== initialForm.ruc ||
+    form.phone !== initialForm.phone ||
+    form.fiscalAddress !== initialForm.fiscalAddress ||
+    form.taxEmail !== initialForm.taxEmail
 
   function handleFieldChange<K extends keyof FormState>(field: K, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -453,7 +459,7 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                     inputMode="numeric"
                     maxLength={13}
                     value={form.ruc}
-                    onChange={(e) => handleFieldChange('ruc', e.target.value)}
+                    onChange={(e) => handleFieldChange('ruc', e.target.value.replace(/\D/g, '').slice(0, 13))}
                   />
                 )}
               </IconField>
@@ -521,8 +527,10 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                   <input
                     {...props}
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={form.phone}
-                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    onChange={(e) => handleFieldChange('phone', e.target.value.replace(/\D/g, '').slice(0, 10))}
                   />
                 )}
               </IconField>
