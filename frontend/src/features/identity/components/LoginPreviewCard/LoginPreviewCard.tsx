@@ -171,8 +171,8 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
     const id = window.setInterval(() => {
       setSceneIndex((prev) => (prev + 1) % PREVIEW_SCENES.length)
       setClicking(true)
-      clickTimer = window.setTimeout(() => setClicking(false), 360)
-    }, 3800)
+      clickTimer = window.setTimeout(() => setClicking(false), 320)
+    }, 2600)
     return () => {
       window.clearInterval(id)
       if (clickTimer !== null) window.clearTimeout(clickTimer)
@@ -231,6 +231,13 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
                   <div className="morph-device__mac-base">
                     <div className="morph-device__mac-lip" />
                   </div>
+                </div>
+                <div className="qr-device-steps" aria-hidden="true">
+                  <span className={qrMorphMode === 'mobile' ? 'qr-device-step--active' : ''}>Móvil</span>
+                  <span>·</span>
+                  <span className={qrMorphMode === 'tablet' ? 'qr-device-step--active' : ''}>Tablet</span>
+                  <span>·</span>
+                  <span className={qrMorphMode === 'desktop' ? 'qr-device-step--active' : ''}>Escritorio</span>
                 </div>
                 <div className="qr-scan-progress">
                   <div
