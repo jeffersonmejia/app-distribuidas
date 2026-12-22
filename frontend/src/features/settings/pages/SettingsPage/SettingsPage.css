@@ -1,26 +1,22 @@
 /* SOLID: SRP — ESTILOS DE SETTINGS PAGE CON TOKENS CSS Y LAYOUT DE ALTO COMPLETO. */
 
 .settings-page__layout-body {
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .settings-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  flex: 1;
-  min-height: 0;
-  height: 100%;
+  gap: var(--space-4);
+  flex: 1 0 auto;
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  padding-bottom: var(--space-10);
 }
 
 .settings-page__body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: var(--space-1);
+  flex: 1 0 auto;
+  overflow: visible;
 }
 
 .settings-page__state {
