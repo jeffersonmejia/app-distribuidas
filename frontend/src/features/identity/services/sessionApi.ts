@@ -2,7 +2,14 @@
 
 import { clearAuthSession, getAuthSession } from '../../../lib/sessionStore'
 import type { SessionUser, Tenant } from '../types/session'
-import { completeOidcCallback, fetchIdentityProfile, isOidcConfigured, startOidcLogin, startOidcLogout } from './oidcClient'
+import {
+  completeOidcCallback,
+  fetchIdentityProfile,
+  isOidcConfigured,
+  signInWithOidcCredentials,
+  startOidcLogin,
+  startOidcLogout,
+} from './oidcClient'
 import { SessionApiError, type AuthProvider, type SessionRepository } from './sessionRepository'
 
 export class SessionApiRepository implements SessionRepository {
@@ -39,7 +46,7 @@ export class SessionApiRepository implements SessionRepository {
     return this.currentTenant
   }
 
-  async signIn(): Promise<SessionUser> {
+  async signIn(email?: string, password?: string): Promise<SessionUser> {
     const existing = await this.getCurrentUser()
     if (existing) {
       return existing
@@ -50,9 +57,10 @@ export class SessionApiRepository implements SessionRepository {
         'service_unavailable',
       )
     }
-    await startOidcLogin()
-    // Redirección en curso hacia Keycloak; devolvemos una promesa pendiente hasta navegar.
-    return new Promise<SessionUser>(() => { /* redirect */ })
+    const { user, tenant } = await signInWithOidcCredentials(email ?? '', password ?? '')
+    this.currentUser = user
+    this.currentTenant = tenant
+    return user
   }
 
   async signInWithProvider(provider: AuthProvider): Promise<SessionUser> {

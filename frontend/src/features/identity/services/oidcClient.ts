@@ -307,3 +307,64 @@ export async function completeOidcCallback(search: string): Promise<{
   const profile = await fetchIdentityProfile(tokens.access_token, tokens.id_token)
   return { user: profile.user, tenant: profile.tenant }
 }
+
+// SOLID: SRP — AUTENTICA CREDENCIALES DIRECTAMENTE CONTRA EL TOKEN ENDPOINT OIDC SIN DOBLE PANTALLA DE LOGIN.
+export async function signInWithOidcCredentials(
+  email: string,
+  password: string,
+): Promise<{ user: SessionUser; tenant: Tenant | null }> {
+  const username = email.trim()
+  if (!username || !password) {
+    throw new SessionApiError('Ingresa tu correo electrónico y contraseña.', 'unauthorized')
+  }
+
+  const { issuer, clientId } = getOidcConfig()
+  if (!issuer || !clientId) {
+    throw new SessionApiError('Configura VITE_OIDC_ISSUER y VITE_OIDC_CLIENT_ID para iniciar sesión.', 'service_unavailable')
+  }
+
+  let discovery: OidcDiscoveryDocument
+  try {
+    const response = await fetch(`${issuer}/.well-known/openid-configuration`)
+    if (!response.ok) {
+      throw new Error('OIDC discovery failed')
+    }
+    discovery = (await response.json()) as OidcDiscoveryDocument
+  } catch {
+    throw new SessionApiError('No se pudo contactar al proveedor OIDC (Keycloak).', 'service_unavailable')
+  }
+
+  const body = new URLSearchParams({
+    grant_type: 'password',
+    client_id: clientId,
+    username,
+    password,
+    scope: 'openid profile email',
+  })
+
+  let tokenResponse: Response
+  try {
+    tokenResponse = await fetch(discovery.token_endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+    })
+  } catch {
+    throw new SessionApiError('No se pudo conectar con el servicio de autenticación.', 'service_unavailable')
+  }
+
+  if (!tokenResponse.ok) {
+    if (tokenResponse.status === 400 || tokenResponse.status === 401) {
+      throw new SessionApiError('Correo electrónico o contraseña incorrectos.', 'unauthorized')
+    }
+    throw new SessionApiError('No se pudo iniciar sesión en este momento. Intenta nuevamente.', 'service_unavailable')
+  }
+
+  const tokens = (await tokenResponse.json()) as TokenResponse
+  if (!tokens.access_token) {
+    throw new SessionApiError('No se recibió un token de acceso válido.', 'unauthorized')
+  }
+
+  const profile = await fetchIdentityProfile(tokens.access_token, tokens.id_token)
+  return { user: profile.user, tenant: profile.tenant }
+}
