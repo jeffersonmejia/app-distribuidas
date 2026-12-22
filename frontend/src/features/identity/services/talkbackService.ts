@@ -16,15 +16,24 @@ export function stopSpeaking(): void {
   }
 }
 
-export function speakText(text: string): void {
+export function speakText(text: string, onEnd?: () => void): void {
   const clean = text.trim()
-  if (!clean) return
+  if (!clean) {
+    onEnd?.()
+    return
+  }
   const synth = getSpeech()
-  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+    onEnd?.()
+    return
+  }
   synth.cancel()
   const utterance = new SpeechSynthesisUtterance(clean)
   utterance.lang = 'es-ES'
   utterance.rate = rate
+  if (onEnd) {
+    utterance.onend = onEnd
+  }
   synth.speak(utterance)
 }
 

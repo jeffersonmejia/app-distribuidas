@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { getGuideForPath } from '../data/moduleGuides'
+import { startGuideCommandListener } from '../services/guideVoiceTrigger'
 import { speakText, stopSpeaking } from '../../identity/services/talkbackService'
 import './ModuleGuideModal.css'
 
@@ -144,9 +145,27 @@ export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: M
 
   useEffect(() => {
     if (!voiceNarrated) return
-    speakText(`${guide.moduleName}. ${step.title}. ${step.summary}`)
+    const isLast = stepIndex >= totalSteps - 1
+    speakText(`${guide.moduleName}. ${step.title}. ${step.summary}`, () => {
+      if (isLast) {
+        speakText('Terminamos la guía. Di repetir para escucharla de nuevo o cerrar para salir.')
+      }
+    })
     return () => stopSpeaking()
-  }, [voiceNarrated, guide.moduleName, step.title, step.summary])
+  }, [voiceNarrated, guide.moduleName, step.title, step.summary, stepIndex, totalSteps])
+
+  useEffect(() => {
+    if (!voiceNarrated) return
+    return startGuideCommandListener((cmd) => {
+      if (cmd === 'close') {
+        stopSpeaking()
+        onClose()
+      } else if (cmd === 'repeat') {
+        setStepIndex(0)
+        setIsPaused(false)
+      }
+    })
+  }, [voiceNarrated, onClose])
 
   useEffect(() => {
     if (isPaused) return

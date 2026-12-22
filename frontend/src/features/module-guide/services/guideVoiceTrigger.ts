@@ -46,12 +46,22 @@ function normalizeTranscript(raw: string): string {
     .trim()
 }
 
+export type GuideVoiceCommand = 'open' | 'close' | 'repeat'
+
 export function containsGuideWakeWord(transcript: string): boolean {
   const normalized = normalizeTranscript(transcript)
   return /\bguia\b/.test(normalized)
 }
 
-export function startGuideVoiceListener(onWakeWord: () => void): () => void {
+export function detectGuideVoiceCommand(transcript: string): GuideVoiceCommand | null {
+  const normalized = normalizeTranscript(transcript)
+  if (/\bcerrar\b/.test(normalized)) return 'close'
+  if (/\brepetir\b/.test(normalized)) return 'repeat'
+  if (/\bguia\b/.test(normalized)) return 'open'
+  return null
+}
+
+export function startGuideCommandListener(onCommand: (cmd: GuideVoiceCommand) => void): () => void {
   const Ctor = getRecognitionCtor()
   if (!Ctor) {
     return () => undefined
@@ -66,12 +76,13 @@ export function startGuideVoiceListener(onWakeWord: () => void): () => void {
 
   recognition.onresult = (event) => {
     const now = Date.now()
-    if (now - lastTriggerAt < 2500) return
+    if (now - lastTriggerAt < 2000) return
     for (let i = 0; i < event.results.length; i += 1) {
       const transcript = event.results[i]?.[0]?.transcript ?? ''
-      if (containsGuideWakeWord(transcript)) {
+      const cmd = detectGuideVoiceCommand(transcript)
+      if (cmd) {
         lastTriggerAt = now
-        onWakeWord()
+        onCommand(cmd)
         break
       }
     }
@@ -106,4 +117,10 @@ export function startGuideVoiceListener(onWakeWord: () => void): () => void {
       // Ignorar al detener
     }
   }
+}
+
+export function startGuideVoiceListener(onWakeWord: () => void): () => void {
+  return startGuideCommandListener((cmd) => {
+    if (cmd === 'open') onWakeWord()
+  })
 }
