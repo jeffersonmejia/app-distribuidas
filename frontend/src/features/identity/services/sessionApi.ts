@@ -2,7 +2,7 @@
 
 import { clearAuthSession, getAuthSession } from '../../../lib/sessionStore'
 import type { SessionUser, Tenant } from '../types/session'
-import { completeOidcCallback, fetchIdentityProfile, isOidcConfigured, startOidcLogin } from './oidcClient'
+import { completeOidcCallback, fetchIdentityProfile, isOidcConfigured, startOidcLogin, startOidcLogout } from './oidcClient'
 import { SessionApiError, type AuthProvider, type SessionRepository } from './sessionRepository'
 
 export class SessionApiRepository implements SessionRepository {
@@ -10,12 +10,14 @@ export class SessionApiRepository implements SessionRepository {
   private currentTenant: Tenant | null = null
 
   async getCurrentUser(): Promise<SessionUser | null> {
-    if (this.currentUser) {
-      return this.currentUser
-    }
     const session = getAuthSession()
     if (!session.accessToken) {
+      this.currentUser = null
+      this.currentTenant = null
       return null
+    }
+    if (this.currentUser && this.currentUser.id === session.actorId) {
+      return this.currentUser
     }
     try {
       const profile = await fetchIdentityProfile(session.accessToken)
@@ -75,9 +77,16 @@ export class SessionApiRepository implements SessionRepository {
     return user
   }
 
+  refresh(): void {
+    this.currentUser = null
+    this.currentTenant = null
+  }
+
   async signOut(): Promise<void> {
+    const idToken = getAuthSession().idToken ?? null
     clearAuthSession()
     this.currentUser = null
     this.currentTenant = null
+    await startOidcLogout(idToken)
   }
 }

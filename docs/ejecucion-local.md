@@ -91,6 +91,75 @@ mvn -B -ntp -f backend/pom.xml verify
 
 Revisa el resumen de pruebas y si hay omisiones: una compilación de imagen no sustituye estas pruebas. El Quality Gate y sus umbrales se describen en [quality.md](quality.md).
 
+## Pruebas E2E con Playwright (QA-006)
+
+Las pruebas E2E en `frontend/e2e/` verifican recorridos completos de usuario contra el backend real, PostgreSQL 16 y Keycloak 26.1 con datos sintéticos aislados. No forman parte del gate obligatorio de CI.
+
+### Requisitos previos
+
+- Requisitos base de esta guía (Docker Desktop activo, Java 21, Maven 3.9, Node.js 24 y npm).
+- Navegador Chromium instalado para Playwright (una sola vez):
+
+```powershell
+npm --prefix frontend ci
+npx --prefix frontend playwright install chromium
+```
+
+- Archivo local `docker/.env` (copiado de `docker/.env.example`, ignorado en Git) con credenciales locales definidas para PostgreSQL y Keycloak.
+
+### Orden de arranque
+
+Respeta siempre el orden **PostgreSQL → Keycloak → backend → frontend → pruebas**. Si el backend no está encendido antes de ejecutar Playwright, los recorridos fallan en el inicio de sesión y Vite devuelve `socket hang up`.
+
+1. **Base de datos aislada y Keycloak (entorno efímero con `tmpfs`):**
+
+```powershell
+docker compose --env-file docker/.env -f docker/compose.playwright.yml up -d --wait --wait-timeout 180
+```
+
+> Si necesitas conservar datos entre reinicios locales en lugar de una base efímera, puedes usar `docker/compose.yml` con la misma secuencia.
+
+2. **Roles de base de datos y seed sintético:**
+
+Crea los roles least-privilege con `infra/scripts/bootstrap-db-roles.sql` (como se indica en la sección *PostgreSQL local y roles*, sin escribir contraseñas en archivos versionados) y aplica el seed sintético `infra/dev-local/seed-erp-prueba.sql` tras el primer arranque de Flyway.
+
+3. **Backend Spring Boot en `127.0.0.1:8080`:**
+
+Configura en la terminal las variables `DB_RUNTIME_*`, `DB_MIGRATION_*`, `AUTH_ISSUER_URI` (`http://127.0.0.1:8090/realms/erp-local`), `AUTH_AUDIENCE` y `CORS_ALLOWED_ORIGINS` (`http://127.0.0.1:5173`), y arranca el backend:
+
+```powershell
+mvn -B -ntp -f backend/pom.xml spring-boot:run '-Dspring-boot.run.profiles=prod'
+```
+
+Espera a que `http://127.0.0.1:8080/actuator/health` responda `UP`.
+
+4. **Frontend Vite en `127.0.0.1:5173` (modo `api`):**
+
+En otra terminal, define `VITE_DATA_SOURCE=api`, `VITE_API_BASE_URL=http://127.0.0.1:8080`, `VITE_OIDC_ISSUER=http://127.0.0.1:8090/realms/erp-local` y `VITE_OIDC_CLIENT_ID=erp-frontend`, e inicia Vite:
+
+```powershell
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+```
+
+### Ejecución de pruebas
+
+Con los cuatro servicios activos, ejecuta desde la raíz:
+
+```powershell
+npm --prefix frontend run test:e2e
+```
+
+### Limpieza al terminar
+
+1. Detén Vite y Spring Boot en sus terminales (`Ctrl+C`).
+2. Baja y elimina los contenedores efímeros del entorno de Playwright:
+
+```powershell
+docker compose --env-file docker/.env -f docker/compose.playwright.yml down -v
+```
+
+3. Limpia variables temporales de credenciales de la sesión PowerShell si las exportaste manualmente.
+
 ## SonarQube local opcional
 
 ```powershell

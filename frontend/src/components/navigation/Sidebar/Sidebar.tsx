@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from '../../../app/router/Link'
+import { useSession } from '../../../features/identity/hooks'
 import { UserMenu } from '../../../features/identity/components/UserMenu'
 import { NotificationBell } from '../../../features/identity/components/NotificationBell/NotificationBell'
+import { getAuthSession } from '../../../lib/sessionStore'
+import { isPathIncludedInPlan } from '../../../features/billing/utils/planAccess'
 import './Sidebar.css'
 
 // SOLID: SRP - RENDERIZA LA BARRA LATERAL PRINCIPAL DE NAVEGACION GLOBAL DEL ERP + CRM.
@@ -130,27 +133,54 @@ function BrandIcon() {
   )
 }
 
+function AdminShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <path d="m9.2 12.2 1.9 1.9 3.8-4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function Sidebar({ currentPath, footer }: SidebarProps) {
+  const { user } = useSession()
+  const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
+  const isAdmin = permissions.includes('tenancy:onboarding:manage')
+  const navItems: NavItemConfig[] = isAdmin
+    ? [
+        SIDEBAR_NAV_ITEMS[0],
+        { path: '/admin', label: 'Administración', icon: AdminShieldIcon },
+        ...SIDEBAR_NAV_ITEMS.slice(1),
+      ]
+    : SIDEBAR_NAV_ITEMS
+
   return (
     <aside className="app-sidebar" aria-label="Navegación principal">
       <div className="app-sidebar__top">
-        <Link to="/" className="app-sidebar__brand" title="ERP + CRM" aria-label="Ir a Panel general">
+        <Link to="/" className="app-sidebar__brand" title="ERP" aria-label="Ir a Panel general">
           <BrandIcon />
+          <span className="app-sidebar__tooltip" aria-hidden="true">
+            ERP
+          </span>
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
-          {SIDEBAR_NAV_ITEMS.map((item) => {
+          {navItems.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions)).map((item) => {
             const isActive = isSidebarItemActive(item.path, currentPath)
+            const isAdminItem = item.path === '/admin'
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}`}
+                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}`}
                 title={item.label}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="app-sidebar__icon">{item.icon()}</span>
+                <span className="app-sidebar__tooltip" aria-hidden="true">
+                  {item.label}
+                </span>
               </Link>
             )
           })}

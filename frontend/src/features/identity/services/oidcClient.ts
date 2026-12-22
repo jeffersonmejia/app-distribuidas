@@ -32,6 +32,7 @@ export interface IdentityMeResponse {
     id: string
     status: string
     permissions: string[]
+    name?: string | null
   }>
 }
 
@@ -131,7 +132,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
   const tenant: Tenant | null = activeTenant
     ? {
         id: activeTenant.id,
-        name: `Organización ${activeTenant.id.slice(0, 8)}`,
+        name: activeTenant.name?.trim() || `Organización ${activeTenant.id.slice(0, 8)}`,
         tier: activeTenant.status,
       }
     : null
@@ -140,6 +141,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
 
   setAuthSession({
     accessToken,
+    idToken: idToken ?? null,
     tenantId: tenant?.id ?? null,
     actorId: me.actorId,
     permissions,
@@ -154,6 +156,7 @@ export async function fetchIdentityProfile(accessToken: string, idToken?: string
     tenantId: tenant?.id ?? '',
     tenantName: tenant?.name ?? 'Sin organización asignada',
     tenant: tenant ?? undefined,
+    permissions,
   }
 
   return { user, tenant, permissions }
@@ -198,12 +201,46 @@ export async function startOidcLogin(idpHint?: string): Promise<void> {
     state,
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
+    prompt: idpHint ? 'select_account' : 'login',
   })
   if (idpHint) {
     params.set('kc_idp_hint', idpHint)
   }
 
   window.location.assign(`${discovery.authorization_endpoint}?${params.toString()}`)
+}
+
+// SOLID: SRP — CIERRA LA SESIÓN SSO EN KEYCLOAK MEDIANTE END_SESSION_ENDPOINT.
+export async function startOidcLogout(idTokenHint?: string | null): Promise<boolean> {
+  if (!isOidcConfigured()) {
+    return false
+  }
+  const { issuer, clientId } = getOidcConfig()
+  let discovery: OidcDiscoveryDocument
+  try {
+    const response = await fetch(`${issuer}/.well-known/openid-configuration`)
+    if (!response.ok) {
+      return false
+    }
+    discovery = (await response.json()) as OidcDiscoveryDocument
+  } catch {
+    return false
+  }
+
+  if (!discovery.end_session_endpoint) {
+    return false
+  }
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    post_logout_redirect_uri: `${window.location.origin}/login`,
+  })
+  if (idTokenHint && idTokenHint.trim() !== '') {
+    params.set('id_token_hint', idTokenHint.trim())
+  }
+
+  window.location.assign(`${discovery.end_session_endpoint}?${params.toString()}`)
+  return true
 }
 
 export async function completeOidcCallback(search: string): Promise<{

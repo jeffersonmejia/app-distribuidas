@@ -44,7 +44,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 //SOLID: SRP — ESTA SUITE VERIFICA ASIENTOS Y VENTAS EN POSTGRESQL REAL.
 @SpringBootTest(properties = {"AUTH_ISSUER_URI=https://issuer.example.test/", "AUTH_AUDIENCE=erp-api"})
 @AutoConfigureMockMvc
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class AccountingIntegrationTest {
     private static final UUID ACTOR = UUID.fromString("ab000000-0000-4000-8000-000000000001");
     private static final UUID NO_ACCOUNTING = UUID.fromString("bb000000-0000-4000-8000-000000000002");

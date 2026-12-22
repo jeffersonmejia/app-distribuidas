@@ -43,7 +43,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 //SOLID: SRP — ESTA SUITE VERIFICA VENTAS E INVENTARIO EN UNA TRANSACCIÓN REAL.
 @SpringBootTest(properties = {"AUTH_ISSUER_URI=https://issuer.example.test/", "AUTH_AUDIENCE=erp-api"})
 @AutoConfigureMockMvc
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 class SaleIntegrationTest {
     private static final UUID ACTOR = UUID.fromString("aa000000-0000-4000-8000-000000000001");
     private static final UUID READER = UUID.fromString("bb000000-0000-4000-8000-000000000002");
@@ -192,6 +192,60 @@ class SaleIntegrationTest {
         reset(store);
         assertEquals(saleId, sales.register(A, command(saleId, product, "2")).saleId());
         assertEquals(0, new BigDecimal("3").compareTo(inventory.availability(A, product).onHand()));
+    }
+    @Test void monthlySalesMetricsSumsMoreThanFiveSalesExcludingOtherMonthsAndTenants() throws Exception {
+        TenantId tenantC = new TenantId(UUID.randomUUID());
+        TenantId tenantD = new TenantId(UUID.randomUUID());
+        UUID prodC = UUID.randomUUID();
+        UUID prodD = UUID.randomUUID();
+        try (Connection db = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+            for (TenantId tenant : List.of(tenantC, tenantD)) {
+                execute(db, "insert into tenant(id,status,created_by,updated_by) values (?,'ACTIVE',?,?)", tenant.value(), ACTOR, ACTOR);
+                UUID member = UUID.randomUUID();
+                execute(db, "insert into tenant_membership(id,tenant_id,actor_id,status,created_by,updated_by) values (?,?,?,'ACTIVE',?,?)",
+                        member, tenant.value(), ACTOR, ACTOR, ACTOR);
+                for (String perm : List.of("inventory:stock:read", "inventory:stock:receive", "inventory:stock:issue",
+                        "inventory:catalog:read", "accounting:entry:create", "pos:sale:read")) {
+                    execute(db, "insert into tenant_membership_permission(tenant_id,membership_id,permission_code) values (?,?,?)",
+                            tenant.value(), member, perm);
+                }
+            }
+            seedProduct(db, tenantC, prodC, "10.00");
+            seedProduct(db, tenantD, prodD, "10.00");
+        }
+
+        receive(tenantC, prodC, "20");
+        receive(tenantD, prodD, "5");
+        UUID firstSaleId = null;
+        for (int i = 0; i < 7; i++) {
+            UUID id = UUID.randomUUID();
+            if (firstSaleId == null) { firstSaleId = id; }
+            sales.register(tenantC, command(id, prodC, "1"));
+        }
+        UUID previousMonthSaleId = UUID.randomUUID();
+        sales.register(tenantC, command(previousMonthSaleId, prodC, "1"));
+        try (Connection db = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+            execute(db, "update pos_sale set created_at = now() - interval '2 months' where tenant_id = ? and sale_id = ?",
+                    tenantC.value(), previousMonthSaleId);
+        }
+        sales.register(tenantD, command(UUID.randomUUID(), prodD, "1"));
+
+        mvc.perform(get("/api/v1/pos/sales/metrics").with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                        .header("X-Tenant-ID", tenantC.value()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.salesCountThisMonth").value(7))
+                .andExpect(jsonPath("$.totalAmountThisMonth").value("80.50"));
+
+        mvc.perform(get("/api/v1/pos/sales/metrics").with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                        .header("X-Tenant-ID", tenantD.value()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.salesCountThisMonth").value(1))
+                .andExpect(jsonPath("$.totalAmountThisMonth").value("11.50"));
+
+        mvc.perform(get("/api/v1/pos/sales/" + firstSaleId).with(jwt().jwt(token -> token.subject(ACTOR.toString())))
+                        .header("X-Tenant-ID", tenantC.value()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saleId").value(firstSaleId.toString()));
     }
     private void receive(TenantId tenant, UUID productId, String amount) {
         inventory.receive(tenant, new InventoryMovements.StockCommand(UUID.randomUUID().toString(), "test",

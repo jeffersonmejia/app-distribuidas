@@ -3,6 +3,8 @@ import { RouterProvider, useRouter } from './app/router'
 import { AppLayout, ModuleLayout, PlaceholderPage } from './app/layouts'
 import LoginPage from './features/identity/pages/LoginPage'
 import { AuthCallbackPage } from './features/identity/pages/AuthCallbackPage'
+import { AdminApprovalsPage } from './features/onboarding/pages/AdminApprovalsPage'
+import { DemoTourOverlay } from './features/demo-tour'
 import { CustomersPage } from './features/crm/pages/CustomersPage'
 import { InventoryPage } from './features/inventory/pages/InventoryPage'
 import { PosPage } from './features/pos/pages/PosPage'
@@ -14,8 +16,13 @@ import { SettingsPage } from './features/settings/pages'
 import { DashboardPage } from './features/dashboard/pages'
 import { Card } from './components/ui/Card'
 import { EmptyState } from './components/feedback/EmptyState'
+import { StatusPage } from './components/feedback/StatusPage/StatusPage'
+import { AppErrorBoundary } from './components/feedback/AppErrorBoundary/AppErrorBoundary'
 import { SessionProvider } from './features/identity/context'
 import { useSession } from './features/identity/hooks'
+import { OnboardingPage } from './features/billing/pages/OnboardingPage'
+import { isPathIncludedInPlan } from './features/billing/utils/planAccess'
+import { getAuthSession } from './lib/sessionStore'
 
 //SOLID: SRP — ORQUESTA EL RENDERIZADO DE RUTAS BASE DEL SISTEMA DENTRO O FUERA DE APPLAYOUT.
 
@@ -56,25 +63,35 @@ export const MODULE_DESCRIPTIONS: Record<string, { title: string; description: s
     title: 'Configuración',
     description: 'Ajustes generales del sistema y preferencias.',
   },
+  '/admin': {
+    title: 'Administración de cuentas',
+    description: 'Aprobación de nuevas organizaciones y pagos en PayPal Sandbox.',
+  },
 }
 
 export function AppContent() {
   const { pathname, route, navigate } = useRouter()
-  const { user, isLoading } = useSession()
+  const { user, isLoading, refreshSession, signOut } = useSession()
 
   useEffect(() => {
     if (!isLoading && !user && route.path !== '/login' && route.path !== '/auth/callback') {
       navigate('/login', { replace: true })
+    } else if (!isLoading && user && !user.tenantId && route.path !== '/onboarding') {
+      navigate('/onboarding', { replace: true })
     }
   }, [isLoading, user, route.path, navigate])
 
-  // Rutas que se renderizan fuera del layout (Login, callback OIDC y accesos)
+  // Rutas que se renderizan fuera del layout (Login, callback OIDC y registro aislado)
   if (route.path === '/login') {
     return <LoginPage />
   }
 
   if (route.path === '/auth/callback') {
     return <AuthCallbackPage />
+  }
+
+  if (route.path === '/sesion-expirada') {
+    return <StatusPage variant="unauthorized" />
   }
 
   if (isLoading) {
@@ -85,21 +102,87 @@ export function AppContent() {
     return null
   }
 
-  // Si la ruta no está registrada en la tabla de rutas
-  if (route.path === '*') {
+  // Primer ingreso: sin empresa activa no se entra al sistema hasta elegir plan, pagar y registrar la empresa.
+  if (!user.tenantId) {
+    return (
+      <OnboardingPage
+        userEmail={user.email}
+        onCompleted={refreshSession}
+        onSignOut={async () => {
+          await signOut()
+          navigate('/login', { replace: true })
+        }}
+      />
+    )
+  }
+
+  // Módulos que el plan contratado no incluye.
+  if (!isPathIncludedInPlan(route.path, getAuthSession().permissions)) {
     return (
       <AppLayout currentPath={pathname}>
         <ModuleLayout>
           <Card>
             <EmptyState
-              title="Página no encontrada"
-              description="La ruta solicitada no existe o no se encuentra disponible."
+              title="Módulo no incluido en tu plan"
+              description="Este módulo está disponible en un plan superior. Contacta al administrador de tu empresa para mejorar el plan."
             />
           </Card>
         </ModuleLayout>
       </AppLayout>
     )
   }
+
+  // Si la ruta no está registrada en la tabla de rutas (sin exponer código numérico)
+  if (route.path === '*') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="not_found" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/no-autorizado') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="forbidden" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/solicitud-invalida') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="bad_request" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/limite-solicitudes') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="rate_limited" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/error') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="server_error" />
+      </AppLayout>
+    )
+  }
+
+  if (route.path === '/no-disponible') {
+    return (
+      <AppLayout currentPath={pathname}>
+        <StatusPage variant="service_unavailable" />
+      </AppLayout>
+    )
+  }
+
+  const activePermissions = user.permissions?.length ? user.permissions : getAuthSession().permissions
+  const canManageOnboarding = activePermissions.includes('tenancy:onboarding:manage')
 
   // Rutas base registradas dentro de AppLayout
   const moduleInfo = MODULE_DESCRIPTIONS[route.path] ?? {
@@ -127,6 +210,8 @@ export function AppContent() {
         <MarketingPage />
       ) : route.path === '/settings' ? (
         <SettingsPage />
+      ) : route.path === '/admin' ? (
+        canManageOnboarding ? <AdminApprovalsPage /> : <StatusPage variant="forbidden" />
       ) : (
         <ModuleLayout>
           <PlaceholderPage
@@ -143,7 +228,10 @@ function App() {
   return (
     <SessionProvider>
       <RouterProvider>
-        <AppContent />
+        <AppErrorBoundary>
+          <AppContent />
+        </AppErrorBoundary>
+        <DemoTourOverlay />
       </RouterProvider>
     </SessionProvider>
   )

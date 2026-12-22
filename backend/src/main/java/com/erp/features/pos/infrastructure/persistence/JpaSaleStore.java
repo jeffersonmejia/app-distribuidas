@@ -1,5 +1,8 @@
 package com.erp.features.pos.infrastructure.persistence;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -8,7 +11,6 @@ import com.erp.features.pos.api.Sales.SoldLine;
 import com.erp.features.pos.application.SaleStore;
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Repository;
-import jakarta.persistence.EntityManager;
 
 //SOLID: SRP — ESTE ADAPTADOR PERSISTE VENTAS DENTRO DE LA TRANSACCIÓN EXISTENTE.
 @Repository
@@ -40,6 +42,21 @@ public class JpaSaleStore implements SaleStore {
         boolean hasNext = rows.size() > size;
         List<Sale> items = rows.stream().limit(size).map(row -> find(tenantId, row.saleId).orElseThrow().sale()).toList();
         return new Slice(items, hasNext);
+    }
+
+    //SOLID: SRP — AGREGA EN POSTGRESQL LAS VENTAS DEL MES CON IVA DEL TENANT SIN PAGINAR EN MEMORIA.
+    @Override public MonthMetrics monthMetrics(UUID tenantId, Instant fromInclusive, Instant toExclusive) {
+        Object[] row = (Object[]) entityManager.createQuery(
+                "select count(distinct s.id), coalesce(sum(l.netAmount + l.taxAmount), 0) "
+                        + "from SaleEntity s join SaleLineEntity l on l.saleRecordId = s.id and l.tenantId = s.tenantId "
+                        + "where s.tenantId = :tenant and s.createdAt >= :from and s.createdAt < :to")
+                .setParameter("tenant", tenantId)
+                .setParameter("from", fromInclusive)
+                .setParameter("to", toExclusive)
+                .getSingleResult();
+        long count = ((Number) row[0]).longValue();
+        BigDecimal total = row[1] instanceof BigDecimal bd ? bd : new BigDecimal(row[1].toString());
+        return new MonthMetrics(count, total.setScale(2, RoundingMode.HALF_UP));
     }
 
     //SOLID: SRP — VALIDA Y CONVIERTE EL OFFSET DE PÁGINA SIN DESBORDAR ENTEROS.

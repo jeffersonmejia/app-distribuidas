@@ -5,6 +5,8 @@ import { useSession } from '../../identity/hooks/useSession'
 import { getCustomerRepository, type CustomerRepository } from '../../crm/services'
 import { getInventoryRepository, type InventoryRepository } from '../../inventory/services'
 import { getPosRepository, type PosRepository } from '../../pos/services'
+import { getAuthSession } from '../../../lib/sessionStore'
+import { isPathIncludedInPlan } from '../../billing/utils/planAccess'
 import { getProjectRepository, type ProjectRepository } from '../../projects/services'
 import { getMarketingRepository, type MarketingRepository } from '../../marketing/services'
 import { getAccountingRepository, type AccountingRepository } from '../../accounting/services'
@@ -35,7 +37,7 @@ export interface InventoryDashboardData {
 }
 
 export interface PosDashboardData {
-  totalSalesThisMonthCents: number
+  totalSalesThisMonthCents: number | null
   pendingCents: number
   pendingCount: number
   recentSales: Sale[]
@@ -141,11 +143,10 @@ async function fetchPosData(repo: PosRepository): Promise<PosDashboardData> {
   ])
 
   const recentSales = salesPage.items.slice(0, 5)
-  const fallbackMonthCents = recentSales.reduce((sum, s) => sum + s.totalCents, 0)
   const fallbackPending = recentSales.filter((s) => s.status === 'pending')
 
   return {
-    totalSalesThisMonthCents: metrics ? metrics.totalSalesThisMonthCents : fallbackMonthCents,
+    totalSalesThisMonthCents: metrics ? metrics.totalSalesThisMonthCents : null,
     pendingCents: metrics
       ? metrics.pendingCents
       : fallbackPending.reduce((sum, s) => sum + s.totalCents, 0),
@@ -215,6 +216,13 @@ export function useDashboardData(repositories?: DashboardRepositories) {
       loader: () => Promise<NonNullable<DashboardDataState[K]['data']>>,
       label: string,
     ) {
+      if (!isPathIncludedInPlan(`/${key}`, getAuthSession().permissions)) {
+        setState((prev) => ({
+          ...prev,
+          [key]: { status: 'error', data: null, error: `El módulo de ${label} no está incluido en tu plan.` },
+        }))
+        return
+      }
       loader()
         .then((data) => {
           if (ignore) return

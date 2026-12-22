@@ -26,18 +26,19 @@
         "http://127.0.0.1:5173/auth/callback",
         "http://localhost:4173/auth/callback",
         "http://127.0.0.1:4173/auth/callback",
-        "https://*.brazilsouth.azurecontainerapps.io/auth/callback"
+        "https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/auth/callback",
+        "https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/*"
       ],
       "webOrigins": [
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
-        "https://*.brazilsouth.azurecontainerapps.io"
+        "https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/login##http://127.0.0.1:5173/login##http://localhost:4173/login##http://127.0.0.1:4173/login##https://*.brazilsouth.azurecontainerapps.io/login"
+        "post.logout.redirect.uris": "http://localhost:5173/login##http://127.0.0.1:5173/login##http://localhost:4173/login##http://127.0.0.1:4173/login##https://ca-frontend-develop.redisland-9e8d056f.brazilsouth.azurecontainerapps.io/login"
       },
       "protocolMappers": [
         {
@@ -67,6 +68,38 @@
         {
           "type": "password",
           "value": "ErpLocal2026!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000099",
+      "username": "jefferson@admin.com",
+      "email": "jefferson@admin.com",
+      "emailVerified": true,
+      "firstName": "Jefferson",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Jefferson.12345678",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "nuevo@erp-local.test",
+      "email": "nuevo@erp-local.test",
+      "emailVerified": true,
+      "firstName": "Usuario",
+      "lastName": "Sin empresa",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ErpNuevo2026!",
           "temporary": false
         }
       ]

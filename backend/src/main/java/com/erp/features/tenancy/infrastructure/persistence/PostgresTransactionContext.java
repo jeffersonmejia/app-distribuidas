@@ -35,6 +35,11 @@ public class PostgresTransactionContext {
                 enabled ? "true" : "false");
     }
 
+    public void setTenantProvisioning(String tenantId) {
+        jdbcTemplate.queryForObject(
+                "select set_config('app.provisioning_tenant_id', ?, true)", String.class, tenantId);
+    }
+
     public String get(String setting) {
         return jdbcTemplate.queryForObject("select current_setting(?, true)", String.class, setting);
     }

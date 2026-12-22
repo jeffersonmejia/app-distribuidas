@@ -10,6 +10,7 @@ export interface SessionContextValue {
   signInWithProvider: (provider: AuthProvider) => Promise<void>
   completeOidcCallback: (search: string) => Promise<void>
   signOut: () => Promise<void>
+  refreshSession: () => Promise<void>
 }
 
 export const SessionContext = createContext<SessionContextValue | null>(null)

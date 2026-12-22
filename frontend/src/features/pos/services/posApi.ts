@@ -1,7 +1,7 @@
 // SOLID: SRP — IMPLEMENTA EL ADAPTADOR HTTP DEL CONTRATO TRANSACCIONAL DE POS.
 
 import { apiFetch } from '../../../lib/http'
-import type { ContractSaleInput, ContractSaleView, Sale, SaleFilters, SalePage, CreateSaleInput } from '../types/sale'
+import type { ContractSaleInput, ContractSaleView, Sale, SaleFilters, SaleMetrics, SalePage, CreateSaleInput } from '../types/sale'
 import { PosApiError, type PosRepository } from './posRepository'
 
 const BASE = '/api/v1/pos/sales'
@@ -71,6 +71,17 @@ export class PosApiRepository implements PosRepository {
 
   //SOLID: SRP — OBTIENE UNA VENTA CONFIRMADA POR UUID.
   async getById(id: string): Promise<Sale> { return sale(await request<SaleDto>(`${BASE}/${encodeURIComponent(id)}`)) }
+
+  //SOLID: SRP — CONSULTA LAS MÉTRICAS MENSUALES AGREGADAS EN EL SERVIDOR SIN RECORRER PÁGINAS.
+  async getMetrics(): Promise<SaleMetrics> {
+    const dto = await request<{ salesCountThisMonth: number; totalAmountThisMonth: string }>(`${BASE}/metrics`)
+    return {
+      totalSalesThisMonthCents: cents(dto.totalAmountThisMonth),
+      pendingCents: 0,
+      overdueCents: 0,
+      countByStatus: { paid: 0, pending: 0, overdue: 0, confirmed: dto.salesCountThisMonth },
+    }
+  }
 
   //SOLID: SRP — REGISTRA LA VENTA CON EL DTO EXACTO DE POS-002.
   async createFromContract(input: ContractSaleInput): Promise<ContractSaleView> {

@@ -19,8 +19,8 @@ describe('UserMenu', () => {
     await waitFor(() => {
       const btn = screen.getByRole('button', { name: /cuenta de usuario: carlos alberto mendoza/i })
       expect(btn).toBeInTheDocument()
-      expect(btn.textContent?.trim()).toBe('')
       expect(btn.querySelector('svg')).toBeInTheDocument()
+      expect(btn.querySelector('.app-sidebar__tooltip')).toHaveTextContent('Cuenta')
     })
   })
 

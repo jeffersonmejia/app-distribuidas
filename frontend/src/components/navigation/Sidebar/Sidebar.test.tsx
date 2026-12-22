@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Sidebar, SIDEBAR_NAV_ITEMS, isSidebarItemActive } from './Sidebar'
+import { setAuthSession } from '../../../lib/sessionStore'
 import { renderWithProviders, cleanupSessionTestState } from '../../../test/renderWithProviders'
 
 function renderSidebar(currentPath = '/') {
@@ -100,5 +101,13 @@ describe('Sidebar Component', () => {
 
     await user.tab()
     expect(screen.getByRole('link', { name: 'Contabilidad' })).toHaveFocus()
+  })
+
+  it('muestra el módulo de Administración y tooltips al tener permiso tenancy:onboarding:manage', () => {
+    setAuthSession({ permissions: ['tenancy:onboarding:manage'] })
+    renderSidebar('/')
+    const adminLink = screen.getByRole('link', { name: 'Administración' })
+    expect(adminLink).toHaveAttribute('href', '/admin')
+    expect(adminLink.querySelector('.app-sidebar__tooltip')).toHaveTextContent('Administración')
   })
 })
