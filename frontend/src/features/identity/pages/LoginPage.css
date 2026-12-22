@@ -1,6 +1,30 @@
 /* SOLID: SRP — ESTILOS APPLE LIQUID GLASS (iOS 27) PARA LA PANTALLA DE INICIO DE SESIÓN. */
 
 .login-screen {
+  color-scheme: light;
+  --brand: #2563EB;
+  --brand-hover: #1d4ed8;
+  --brand-active: #1e40af;
+  --brand-soft: rgba(37, 99, 235, 0.1);
+  --brand-gradient-from: #3B82F6;
+  --brand-gradient-via: #60A5FA;
+  --brand-gradient-to: #93C5FD;
+  --surface-page: #EEF2F6;
+  --surface-canvas: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #F1F5F9;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-highlight: rgba(255, 255, 255, 0.94);
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #6B7280;
+  --text-placeholder: #9CA3AF;
+  --text-brand: #1d4ed8;
+  --border-subtle: #E5E7EB;
+  --border-default: #D1D5DB;
+  --border-strong: #9CA3AF;
   height: 100dvh;
   min-height: 100dvh;
   width: 100%;
@@ -9,6 +33,7 @@
   justify-content: center;
   padding: 1.25rem;
   background: #f5f5f7;
+  color: #111827;
   box-sizing: border-box;
 }
 
