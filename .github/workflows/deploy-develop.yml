@@ -92,13 +92,14 @@ jobs:
         if: github.event_name == 'push' || inputs.enable_backend
         shell: bash
         env:
+          OPERATION: ${{ github.event_name == 'push' && 'deploy_aca' || inputs.operation }}
           ALLOW_AZURE_SERVICES: ${{ github.event_name == 'push' && 'false' || inputs.allow_azure_services_postgres }}
           AUTH_ISSUER_URI: ${{ vars.AUTH_ISSUER_URI }}
           AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
           DB_RUNTIME_PASSWORD: ${{ secrets.DB_RUNTIME_PASSWORD }}
           DB_MIGRATION_PASSWORD: ${{ secrets.DB_MIGRATION_PASSWORD }}
         run: |
-          if [[ "$ALLOW_AZURE_SERVICES" != "true" ]]; then
+          if [[ "$OPERATION" == "plan" && "$ALLOW_AZURE_SERVICES" != "true" ]]; then
             echo "The public ACI backend has no fixed egress IP. Enable the documented Azure-services firewall only after accepting its scope." >&2
             exit 1
           fi
