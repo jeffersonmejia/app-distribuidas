@@ -60,7 +60,7 @@ describe('DemoTourOverlay', () => {
     expect(screen.getByText('Etapa 1/4')).toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Rol activo del tour'), 'todos')
-    expect(screen.getByText('Etapa 1/17')).toBeInTheDocument()
+    expect(screen.getByText('Etapa 1/18')).toBeInTheDocument()
   })
 
   it('permite arrastrar el modal del tour desde su cabecera para reubicarlo', async () => {

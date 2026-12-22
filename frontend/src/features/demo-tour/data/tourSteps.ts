@@ -22,6 +22,7 @@ const ROLE_STEP_IDS: Record<Exclude<TourRoleFilter, 'todos'>, readonly string[]>
     'dashboard-management',
     'admin-approvals',
     'settings-module',
+    'ui-personalization',
     'defense-summary',
   ],
   gerente: [
@@ -37,6 +38,7 @@ const ROLE_STEP_IDS: Record<Exclude<TourRoleFilter, 'todos'>, readonly string[]>
     'projects-module',
     'marketing-module',
     'settings-module',
+    'ui-personalization',
     'defense-summary',
   ],
   ventas: ['welcome-auth', 'role-vendedor', 'crm-module', 'pos-module', 'defense-summary'],
@@ -368,6 +370,27 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     techJustification:
       'Spring Security 6.5 junto al contexto transaccional de tenant garantizan que el rol financiero acceda exclusivamente a los recursos contables de su propia organización.',
     weight: 1.1,
+  },
+  {
+    id: 'ui-personalization',
+    route: '/settings',
+    navSelector: 'a[href="/settings"]',
+    clickSelector: '[role="tab"][id*="apariencia"], button[role="tab"]:last-of-type',
+    targetSelector: '.module-bar__theme-group, .appearance-tab, main',
+    innerSelector: '.appearance-tab, .module-bar__theme-group',
+    innerLabel: 'Tema mate, colores y accesibilidad',
+    title: 'Dark Mode mate, 10 colores y accesibilidad',
+    icon: 'settings',
+    summary:
+      'Personaliza el ERP con Modo Oscuro mate, 10 colores Apple guardados en PostgreSQL, búsqueda global, guía por voz ("guía", "repetir", "cerrar") y accesibilidad en Visión y Voz (TalkBack).',
+    techStack: [
+      { name: 'PostgreSQL', version: 'RLS', icon: 'postgres' },
+      { name: 'Web Speech', version: 'Voz', icon: 'react' },
+      { name: 'WCAG', version: 'AA/AAA', icon: 'shield' },
+    ],
+    techJustification:
+      'Las preferencias de tema y color se persisten por actor bajo políticas RLS en PostgreSQL, mientras la accesibilidad combina paletas para daltonismo, síntesis de voz y reconocimiento continuo en el navegador.',
+    weight: 1.0,
   },
   {
     id: 'defense-summary',

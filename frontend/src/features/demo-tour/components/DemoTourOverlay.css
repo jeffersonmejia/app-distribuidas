@@ -545,3 +545,57 @@
 .demo-tour-tech__chip--vite .demo-tour-tech__chip-icon { color: #af52de; }
 .demo-tour-tech__chip--paypal .demo-tour-tech__chip-icon { color: #003087; }
 .demo-tour-tech__chip--chart .demo-tour-tech__chip-icon { color: #00a69e; }
+
+
+/* Anillo circular de cuenta regresiva dentro de la etapa */
+.demo-tour-popover__meta-ring {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.demo-tour-ring {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.demo-tour-ring__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.demo-tour-ring__bg {
+  fill: none;
+  stroke: rgba(29, 29, 31, 0.1);
+  stroke-width: 3;
+}
+
+.demo-tour-ring__fg {
+  fill: none;
+  stroke: #007aff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 450ms ease;
+}
+
+.demo-tour-ring__time {
+  position: absolute;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+}
+
+.demo-tour-popover__pct {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #6e6e73;
+}
