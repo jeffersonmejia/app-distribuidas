@@ -10,11 +10,13 @@ import type { OnboardingStatus } from '../types/billing'
 
 async function fillCompany(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Nombre de la empresa'), 'Andina Importaciones S.A.')
-  await user.type(screen.getByLabelText('RUC / Identificación tributaria'), '1790012345001')
+  await user.type(screen.getByLabelText('RUC (13 dígitos)'), '1790012345001999')
   await user.type(screen.getByLabelText('Nombre del responsable'), 'Ana Pérez')
-  await user.type(screen.getByLabelText('Teléfono'), '0991234567')
-  await user.type(screen.getByLabelText('Ciudad'), 'Quito')
+  await user.type(screen.getByLabelText('Teléfono (máx. 10 dígitos)'), '099123456789')
+  await user.selectOptions(screen.getByLabelText('Provincia'), 'Pichincha')
+  await user.selectOptions(screen.getByLabelText('Ciudad'), 'Quito')
   await user.type(screen.getByLabelText('Dirección'), 'Av. Amazonas N24-03')
+  await user.click(screen.getByLabelText('He leído y acepto los Términos y Condiciones de uso de Nexo ERP.'))
 }
 
 describe('OnboardingPage', () => {
@@ -58,7 +60,15 @@ describe('OnboardingPage', () => {
     await waitFor(() => expect(onCompleted).toHaveBeenCalledTimes(1))
     expect(registerSpy).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ companyName: 'Andina Importaciones S.A.', country: 'EC' }),
+      expect.objectContaining({
+        companyName: 'Andina Importaciones S.A.',
+        taxId: '1790012345001',
+        contactPhone: '0991234567',
+        province: 'Pichincha',
+        city: 'Quito',
+        country: 'EC',
+        acceptedTerms: true,
+      }),
     )
   })
 

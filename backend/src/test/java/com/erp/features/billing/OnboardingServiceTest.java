@@ -46,7 +46,7 @@ class OnboardingServiceTest {
     private static final Plan BASIC = new Plan("BASICO", "Básico", "d", new BigDecimal("19.00"), 1, 1, 1,
             Set.of("crm:customers:read", "pos:sale:read"));
     private static final CompanyProfile COMPANY = new CompanyProfile("Mi Empresa S.A.", "1790012345001", "Ana Pérez",
-            "Ana@Empresa.ec", "+593 99 123 4567", "Av. Amazonas 123", "Quito", "ec");
+            "Ana@Empresa.ec", "0991234567", "Av. Amazonas 123", "Pichincha", "Quito", "ec", true);
 
     private final List<ActorTenantView> tenants = new ArrayList<>();
     private final FakeCheckouts checkouts = new FakeCheckouts();
@@ -173,10 +173,17 @@ class OnboardingServiceTest {
     void companyProfileIsNormalizedAndValidated() {
         assertEquals("ana@empresa.ec", COMPANY.contactEmail());
         assertEquals("EC", COMPANY.country());
+        assertEquals("Pichincha", COMPANY.province());
         assertThrows(IllegalArgumentException.class, () -> new CompanyProfile(" ", "1790012345001", "Ana",
-                "ana@empresa.ec", "0991234567", "Av 1", "Quito", "EC"));
+                "ana@empresa.ec", "0991234567", "Av 1", "Pichincha", "Quito", "EC", true));
         assertThrows(IllegalArgumentException.class, () -> new CompanyProfile("Empresa", "1790012345001", "Ana",
-                "correo-invalido", "0991234567", "Av 1", "Quito", "EC"));
+                "correo-invalido", "0991234567", "Av 1", "Pichincha", "Quito", "EC", true));
+        assertThrows(IllegalArgumentException.class, () -> new CompanyProfile("Empresa", "17900123450019", "Ana",
+                "ana@empresa.ec", "0991234567", "Av 1", "Pichincha", "Quito", "EC", true));
+        assertThrows(IllegalArgumentException.class, () -> new CompanyProfile("Empresa", "1790012345001", "Ana",
+                "ana@empresa.ec", "09912345678", "Av 1", "Pichincha", "Quito", "EC", true));
+        assertThrows(IllegalArgumentException.class, () -> new CompanyProfile("Empresa", "1790012345001", "Ana",
+                "ana@empresa.ec", "0991234567", "Av 1", "Pichincha", "Quito", "EC", false));
     }
 
     //SOLID: SRP — DOBLE EN MEMORIA DEL PUERTO DE CHECKOUTS.

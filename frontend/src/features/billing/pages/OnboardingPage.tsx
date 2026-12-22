@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui'
 import { Input, Select } from '../../../components/forms'
 import { Alert, Spinner } from '../../../components/feedback'
 import { getBillingRepository, loadPayPalSdk, BillingApiError, type BillingRepository, type PayPalNamespace } from '../services'
+import { ECUADOR_PROVINCE_OPTIONS, getCityOptionsForProvince } from '../data/ecuadorLocations'
 import type { Checkout, CompanyRegistration, OnboardingStatus, Plan } from '../types/billing'
 import { MODULE_LABELS } from '../utils/planAccess'
 import './OnboardingPage.css'
@@ -38,8 +39,10 @@ const EMPTY_COMPANY: CompanyRegistration = {
   contactEmail: '',
   contactPhone: '',
   address: '',
+  province: '',
   city: '',
   country: 'EC',
+  acceptedTerms: false,
 }
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
@@ -53,12 +56,14 @@ type CompanyErrors = Partial<Record<keyof CompanyRegistration, string>>
 function validateCompany(company: CompanyRegistration): CompanyErrors {
   const errors: CompanyErrors = {}
   if (!company.companyName.trim()) errors.companyName = 'Ingresa el nombre de la empresa.'
-  if (!/^[0-9A-Za-z-]{5,20}$/.test(company.taxId.trim())) errors.taxId = 'Ingresa un RUC o identificación válida.'
+  if (!/^[0-9]{13}$/.test(company.taxId.trim())) errors.taxId = 'El RUC debe tener exactamente 13 dígitos numéricos.'
   if (!company.contactName.trim()) errors.contactName = 'Ingresa el nombre del responsable.'
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(company.contactEmail.trim())) errors.contactEmail = 'Ingresa un correo válido.'
-  if (!/^[0-9+() -]{7,30}$/.test(company.contactPhone.trim())) errors.contactPhone = 'Ingresa un teléfono válido.'
+  if (!/^[0-9]{7,10}$/.test(company.contactPhone.trim())) errors.contactPhone = 'Ingresa un teléfono válido de hasta 10 dígitos.'
+  if (!company.province.trim()) errors.province = 'Selecciona una provincia.'
+  if (!company.city.trim()) errors.city = 'Selecciona una ciudad.'
   if (!company.address.trim()) errors.address = 'Ingresa la dirección.'
-  if (!company.city.trim()) errors.city = 'Ingresa la ciudad.'
+  if (!company.acceptedTerms) errors.acceptedTerms = 'Debes leer y aceptar los Términos y Condiciones para continuar.'
   return errors
 }
 
@@ -142,9 +147,18 @@ export function OnboardingPage({
   const submitCompany = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!paidCheckout) return
-    const trimmed = Object.fromEntries(
-      Object.entries(company).map(([key, value]) => [key, value.trim()]),
-    ) as unknown as CompanyRegistration
+    const trimmed: CompanyRegistration = {
+      companyName: company.companyName.trim(),
+      taxId: company.taxId.trim(),
+      contactName: company.contactName.trim(),
+      contactEmail: company.contactEmail.trim(),
+      contactPhone: company.contactPhone.trim(),
+      address: company.address.trim(),
+      province: company.province.trim(),
+      city: company.city.trim(),
+      country: company.country.trim(),
+      acceptedTerms: company.acceptedTerms,
+    }
     const errors = validateCompany(trimmed)
     setCompanyErrors(errors)
     if (Object.keys(errors).length > 0) return
@@ -155,16 +169,34 @@ export function OnboardingPage({
       setStage('done')
       await onCompleted()
     } catch (registerError) {
+      if (registerError instanceof BillingApiError) {
+        if (registerError.code === 'DUPLICATE_TAX_ID') {
+          setCompanyErrors((current) => ({ ...current, taxId: registerError.message }))
+        } else if (registerError.code === 'DUPLICATE_COMPANY_NAME') {
+          setCompanyErrors((current) => ({ ...current, companyName: registerError.message }))
+        }
+      }
       setError(errorMessage(registerError))
     } finally {
       setIsBusy(false)
     }
   }
 
-  const updateCompany = (field: keyof CompanyRegistration, value: string) => {
-    setCompany((current) => ({ ...current, [field]: value }))
-    setCompanyErrors((current) => ({ ...current, [field]: undefined }))
+  const updateCompany = (field: keyof CompanyRegistration, value: string | boolean) => {
+    setCompany((current) => {
+      if (field === 'province') {
+        return { ...current, province: String(value), city: '' }
+      }
+      return { ...current, [field]: value }
+    })
+    setCompanyErrors((current) => ({
+      ...current,
+      [field]: undefined,
+      ...(field === 'province' ? { city: undefined } : {}),
+    }))
   }
+
+  const cityOptions = getCityOptionsForProvince(company.province)
 
   const currentIndex = stage === 'done' ? STEPS.length : STEPS.findIndex((step) => step.key === stage)
 
@@ -304,20 +336,49 @@ export function OnboardingPage({
             <form className="company-form" onSubmit={(event) => void submitCompany(event)} noValidate>
               <Input id="companyName" label="Nombre de la empresa" value={company.companyName} maxLength={160}
                 error={companyErrors.companyName} onChange={(e) => updateCompany('companyName', e.target.value)} required />
-              <Input id="taxId" label="RUC / Identificación tributaria" value={company.taxId} maxLength={20}
-                error={companyErrors.taxId} onChange={(e) => updateCompany('taxId', e.target.value)} required />
+              <Input id="taxId" label="RUC (13 dígitos)" value={company.taxId} maxLength={13} inputMode="numeric"
+                placeholder="1790012345001" error={companyErrors.taxId}
+                onChange={(e) => updateCompany('taxId', e.target.value.replace(/\D/g, '').slice(0, 13))} required />
               <Input id="contactName" label="Nombre del responsable" value={company.contactName} maxLength={120}
                 error={companyErrors.contactName} onChange={(e) => updateCompany('contactName', e.target.value)} required />
               <Input id="contactEmail" type="email" label="Correo de contacto" value={company.contactEmail} maxLength={254}
                 error={companyErrors.contactEmail} onChange={(e) => updateCompany('contactEmail', e.target.value)} required />
-              <Input id="contactPhone" type="tel" label="Teléfono" value={company.contactPhone} maxLength={30}
-                error={companyErrors.contactPhone} onChange={(e) => updateCompany('contactPhone', e.target.value)} required />
+              <Input id="contactPhone" type="tel" label="Teléfono (máx. 10 dígitos)" value={company.contactPhone}
+                maxLength={10} inputMode="numeric" placeholder="0991234567" error={companyErrors.contactPhone}
+                onChange={(e) => updateCompany('contactPhone', e.target.value.replace(/\D/g, '').slice(0, 10))} required />
               <Select id="country" label="País" value={company.country} options={COUNTRY_OPTIONS}
                 onChange={(e) => updateCompany('country', e.target.value)} />
-              <Input id="city" label="Ciudad" value={company.city} maxLength={80}
-                error={companyErrors.city} onChange={(e) => updateCompany('city', e.target.value)} required />
+              <Select id="province" label="Provincia" value={company.province} options={ECUADOR_PROVINCE_OPTIONS}
+                error={companyErrors.province} onChange={(e) => updateCompany('province', e.target.value)} required />
+              <Select id="city" label="Ciudad" value={company.city} options={cityOptions}
+                disabled={!company.province} error={companyErrors.city}
+                onChange={(e) => updateCompany('city', e.target.value)} required />
               <Input id="address" label="Dirección" value={company.address} maxLength={250} className="company-form__wide"
                 error={companyErrors.address} onChange={(e) => updateCompany('address', e.target.value)} required />
+
+              <div className="terms-box company-form__wide">
+                <p className="terms-box__title">Términos y Condiciones de uso — Nexo ERP</p>
+                <div className="terms-box__content" tabIndex={0} aria-label="Texto de Términos y Condiciones">
+                  <p><strong>1. Objeto del servicio:</strong> Nexo ERP proporciona una plataforma empresarial en la nube (CRM, Inventario, POS, Contabilidad, Proyectos y Marketing) según el plan contratado.</p>
+                  <p><strong>2. Veracidad de datos y unicidad:</strong> El titular declara que la razón social y el RUC ingresados son verídicos y pertenecen a una única organización activa dentro de la plataforma.</p>
+                  <p><strong>3. Privacidad y aislamiento multitenant:</strong> Los datos comerciales, contables y de clientes se almacenan de forma aislada por organización mediante controles de acceso y Row Level Security (RLS).</p>
+                  <p><strong>4. Facturación y vigencia:</strong> El acceso a los módulos depende del plan activo contratado y verificado mediante la pasarela de pago autorizada.</p>
+                  <p><strong>5. Uso responsable:</strong> El administrador de la empresa es responsable de los permisos asignados a sus usuarios y del cumplimiento tributario local aplicable.</p>
+                </div>
+                <label className="terms-checkbox" htmlFor="acceptedTerms">
+                  <input
+                    id="acceptedTerms"
+                    type="checkbox"
+                    checked={company.acceptedTerms}
+                    onChange={(e) => updateCompany('acceptedTerms', e.target.checked)}
+                  />
+                  <span>He leído y acepto los Términos y Condiciones de uso de Nexo ERP.</span>
+                </label>
+                {companyErrors.acceptedTerms && (
+                  <p className="terms-checkbox__error" role="alert">{companyErrors.acceptedTerms}</p>
+                )}
+              </div>
+
               <div className="onboarding-actions company-form__wide">
                 <Button type="submit" size="lg" isLoading={isBusy}>Crear mi empresa</Button>
               </div>

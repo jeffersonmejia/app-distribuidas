@@ -64,7 +64,7 @@ class BillingControllerTest {
 
         CompanyRegistrationRequest request = new CompanyRegistrationRequest(
                 "Mi Empresa S.A.", "1790012345001", "Ana Pérez", "ana@empresa.ec",
-                "+593 99 123 4567", "Av. Amazonas 123", "Quito", "EC");
+                "0991234567", "Av. Amazonas 123", "Pichincha", "Quito", "EC", true);
         assertSame(registration, controller.register(CHECKOUT_ID, request));
 
         verify(onboarding).startCheckout("BASICO");
@@ -82,8 +82,15 @@ class BillingControllerTest {
                 BillingException.class, () -> controller.register(CHECKOUT_ID, null));
         assertEquals("INVALID_COMPANY_DATA", nullError.code());
 
+        CompanyRegistrationRequest noTerms = new CompanyRegistrationRequest(
+                "Mi Empresa S.A.", "1790012345001", "Ana", "ana@empresa.ec",
+                "0991234567", "Dir", "Pichincha", "Quito", "EC", false);
+        BillingException termsError = assertThrows(
+                BillingException.class, () -> controller.register(CHECKOUT_ID, noTerms));
+        assertEquals("TERMS_NOT_ACCEPTED", termsError.code());
+
         CompanyRegistrationRequest invalid = new CompanyRegistrationRequest(
-                " ", "1790012345001", "Ana", "bad-email", "099", "Dir", "Quito", "EC");
+                " ", "1790012345001", "Ana", "bad-email", "099", "Dir", "Pichincha", "Quito", "EC", true);
         BillingException invalidError = assertThrows(
                 BillingException.class, () -> controller.register(CHECKOUT_ID, invalid));
         assertEquals("INVALID_COMPANY_DATA", invalidError.code());
@@ -119,6 +126,12 @@ class BillingControllerTest {
                 "No se pudo comunicar con PayPal. Intenta en unos minutos.");
         assertError(handler, "INVALID_COMPANY_DATA", HttpStatus.BAD_REQUEST,
                 "Revisa los datos de la empresa.");
+        assertError(handler, "DUPLICATE_TAX_ID", HttpStatus.CONFLICT,
+                "Ya existe una empresa registrada con ese RUC.");
+        assertError(handler, "DUPLICATE_COMPANY_NAME", HttpStatus.CONFLICT,
+                "Ya existe una empresa registrada con ese nombre.");
+        assertError(handler, "TERMS_NOT_ACCEPTED", HttpStatus.BAD_REQUEST,
+                "Debes leer y aceptar los Términos y Condiciones para crear tu empresa.");
         assertError(handler, "UNKNOWN_CODE", HttpStatus.BAD_REQUEST,
                 "No se pudo procesar la solicitud de facturación.");
 
