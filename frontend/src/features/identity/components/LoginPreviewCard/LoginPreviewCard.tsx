@@ -479,6 +479,10 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
               </div>
             )}
           </div>
+
+          <p className="mac-stage__caption mac-apple-reveal mac-apple-reveal--3" aria-hidden="true">
+            Controla ventas, inventario, clientes y contabilidad desde una sola plataforma empresarial.
+          </p>
         </div>
 
         <div className="mac-stage__side mac-apple-reveal mac-apple-reveal--3">
