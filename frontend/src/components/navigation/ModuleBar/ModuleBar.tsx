@@ -1,15 +1,21 @@
 // SOLID: SRP — UNIFICA PESTAÑAS, BUSCADOR GLOBAL OPCIONAL Y CONTEXTO DE ORGANIZACIÓN EN UNA SOLA FILA.
 
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { RouterContext } from '../../../app/router/router'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
 import {
+  applyAccessibility,
+  COLOR_VISION_OPTIONS,
+  getAccessibilityState,
   getCurrentThemeState,
   saveThemePreference,
+  subscribeAccessibility,
   subscribeTheme,
   THEME_ACCENTS,
+  type AccessibilityState,
   type AppAccent,
   type ThemeState,
 } from '../../../features/identity/services/themePreference'
@@ -35,22 +41,45 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
   const [guideOpen, setGuideOpen] = useState(false)
   const [themeState, setThemeState] = useState<ThemeState>(getCurrentThemeState)
+  const [a11yState, setA11yState] = useState<AccessibilityState>(getAccessibilityState)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [a11yOpen, setA11yOpen] = useState(false)
+  const [popoverCoords, setPopoverCoords] = useState<{ top: number; right: number }>({ top: 68, right: 16 })
   const [bubblingId, setBubblingId] = useState<string | null>(null)
-  const paletteRef = useRef<HTMLDivElement | null>(null)
+  const [ripple, setRipple] = useState<{ x: number; y: number; color: string; key: number } | null>(null)
+  const paletteTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const a11yTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const paletteMenuRef = useRef<HTMLDivElement | null>(null)
+  const a11yMenuRef = useRef<HTMLDivElement | null>(null)
   const currentPath = router?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
 
   useEffect(() => subscribeTheme(setThemeState), [])
+  useEffect(() => subscribeAccessibility(setA11yState), [])
 
   useEffect(() => {
-    if (!paletteOpen) return
+    if (!paletteOpen && !a11yOpen) return
     const handleOutside = (event: MouseEvent) => {
-      if (paletteRef.current && !paletteRef.current.contains(event.target as Node)) {
+      const target = event.target as Node
+      if (
+        paletteOpen &&
+        !paletteTriggerRef.current?.contains(target) &&
+        !paletteMenuRef.current?.contains(target)
+      ) {
         setPaletteOpen(false)
+      }
+      if (
+        a11yOpen &&
+        !a11yTriggerRef.current?.contains(target) &&
+        !a11yMenuRef.current?.contains(target)
+      ) {
+        setA11yOpen(false)
       }
     }
     const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPaletteOpen(false)
+      if (event.key === 'Escape') {
+        setPaletteOpen(false)
+        setA11yOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleOutside)
     document.addEventListener('keydown', handleEsc)
@@ -58,27 +87,67 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
       document.removeEventListener('mousedown', handleOutside)
       document.removeEventListener('keydown', handleEsc)
     }
-  }, [paletteOpen])
+  }, [paletteOpen, a11yOpen])
 
-  const triggerBubble = (id: string) => {
+  const triggerBubble = (id: string, x: number, y: number, color: string) => {
     setBubblingId(id)
-    window.setTimeout(() => setBubblingId((curr) => (curr === id ? null : curr)), 420)
+    setRipple({ x, y, color, key: Date.now() })
+    window.setTimeout(() => setBubblingId((curr) => (curr === id ? null : curr)), 450)
+    window.setTimeout(() => setRipple((curr) => (curr && Date.now() - curr.key >= 520 ? null : curr)), 560)
   }
 
-  const handleToggleDark = () => {
+  const measureAnchor = (el: HTMLElement | null) => {
+    if (!el || typeof window === 'undefined') return
+    const rect = el.getBoundingClientRect()
+    setPopoverCoords({
+      top: Math.min(window.innerHeight - 120, rect.bottom + 10),
+      right: Math.max(12, window.innerWidth - rect.right),
+    })
+  }
+
+  const handleToggleDark = (event: ReactMouseEvent<HTMLButtonElement>) => {
     const nextTheme = themeState.theme === 'dark' ? 'light' : 'dark'
-    triggerBubble('dark-toggle')
+    const rect = event.currentTarget.getBoundingClientRect()
+    triggerBubble(
+      'dark-toggle',
+      event.clientX || rect.left + rect.width / 2,
+      event.clientY || rect.top + rect.height / 2,
+      nextTheme === 'dark' ? '#1c1c1e' : '#f5f5f7',
+    )
     void saveThemePreference(nextTheme, themeState.accent)
   }
 
-  const handleSelectAccent = (accent: AppAccent) => {
-    triggerBubble(`accent-${accent}`)
+  const handleSelectAccent = (accent: AppAccent, swatch: string, event: ReactMouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    triggerBubble(
+      `accent-${accent}`,
+      event.clientX || rect.left + rect.width / 2,
+      event.clientY || rect.top + rect.height / 2,
+      swatch,
+    )
     void saveThemePreference(themeState.theme, accent)
     setPaletteOpen(false)
   }
 
+  const handleOpenPalette = () => {
+    setA11yOpen(false)
+    measureAnchor(paletteTriggerRef.current)
+    setPaletteOpen((open) => !open)
+  }
+
+  const handleOpenA11y = () => {
+    setPaletteOpen(false)
+    measureAnchor(a11yTriggerRef.current)
+    setA11yOpen((open) => !open)
+  }
+
   const activeAccentOption =
     THEME_ACCENTS.find((option) => option.id === themeState.accent) ?? THEME_ACCENTS[0]
+  const hasA11yActive =
+    a11yState.colorVision !== 'none' ||
+    a11yState.underlineLinks ||
+    a11yState.reduceMotion ||
+    a11yState.largeText
 
   useEffect(() => {
     function handleOnline() {
@@ -147,11 +216,12 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
             </span>
           </button>
 
-          <div className="module-bar__palette" ref={paletteRef}>
+          <div className="module-bar__palette">
             <button
+              ref={paletteTriggerRef}
               type="button"
               className={`ios-accent-trigger${paletteOpen ? ' ios-accent-trigger--open' : ''}`}
-              onClick={() => setPaletteOpen((open) => !open)}
+              onClick={handleOpenPalette}
               title={`Color del tema: ${activeAccentOption.label}`}
               aria-label="Cambiar color de tema"
               aria-expanded={paletteOpen}
@@ -163,9 +233,42 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
                 aria-hidden="true"
               />
             </button>
+          </div>
 
-            {paletteOpen ? (
-              <div className="ios-accent-popover" role="menu" aria-label="Colores del tema">
+          <div className="module-bar__a11y">
+            <button
+              ref={a11yTriggerRef}
+              type="button"
+              className={`ios-a11y-trigger${hasA11yActive ? ' ios-a11y-trigger--active' : ''}`}
+              onClick={handleOpenA11y}
+              title="Accesibilidad (daltonismo, alto contraste y lectura)"
+              aria-label="Opciones de accesibilidad"
+              aria-expanded={a11yOpen}
+              aria-haspopup="menu"
+            >
+              <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.7" />
+                <path
+                  d="M5 9.5h14M12 9.5v4.5m0 0-2.5 5.5m2.5-5.5 2.5 5.5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {paletteOpen && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                ref={paletteMenuRef}
+                className="ios-accent-popover ios-accent-popover--portal"
+                style={{ top: `${popoverCoords.top}px`, right: `${popoverCoords.right}px` }}
+                role="menu"
+                aria-label="Colores del tema"
+              >
                 {THEME_ACCENTS.map((option) => {
                   const isActive = option.id === themeState.accent
                   return (
@@ -178,14 +281,93 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
                       title={option.label}
                       className={`ios-accent-bubble${isActive ? ' ios-accent-bubble--active' : ''}${bubblingId === `accent-${option.id}` ? ' ios-bubble-pop' : ''}`}
                       style={{ backgroundColor: option.swatch }}
-                      onClick={() => handleSelectAccent(option.id)}
+                      onClick={(event) => handleSelectAccent(option.id, option.swatch, event)}
                     />
                   )
                 })}
-              </div>
-            ) : null}
-          </div>
-        </div>
+              </div>,
+              document.body,
+            )
+          : null}
+
+        {a11yOpen && typeof document !== 'undefined'
+          ? createPortal(
+              <div
+                ref={a11yMenuRef}
+                className="ios-a11y-popover"
+                style={{ top: `${popoverCoords.top}px`, right: `${popoverCoords.right}px` }}
+                role="menu"
+                aria-label="Opciones de accesibilidad"
+              >
+                <div className="ios-a11y-popover__title">Accesibilidad</div>
+                <div className="ios-a11y-popover__section">
+                  <span className="ios-a11y-popover__label">Visión del color</span>
+                  {COLOR_VISION_OPTIONS.map((option) => {
+                    const checked = a11yState.colorVision === option.id
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={checked}
+                        className={`ios-a11y-option${checked ? ' ios-a11y-option--active' : ''}`}
+                        onClick={() => applyAccessibility({ colorVision: option.id })}
+                      >
+                        <span className="ios-a11y-option__name">{option.label}</span>
+                        <span className="ios-a11y-option__desc">{option.description}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className="ios-a11y-popover__section">
+                  <span className="ios-a11y-popover__label">Lectura y movimiento</span>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={a11yState.underlineLinks}
+                    className={`ios-a11y-toggle${a11yState.underlineLinks ? ' ios-a11y-toggle--on' : ''}`}
+                    onClick={() => applyAccessibility({ underlineLinks: !a11yState.underlineLinks })}
+                  >
+                    <span>Subrayar enlaces</span>
+                    <span className="ios-a11y-pill" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={a11yState.largeText}
+                    className={`ios-a11y-toggle${a11yState.largeText ? ' ios-a11y-toggle--on' : ''}`}
+                    onClick={() => applyAccessibility({ largeText: !a11yState.largeText })}
+                  >
+                    <span>Texto más grande</span>
+                    <span className="ios-a11y-pill" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={a11yState.reduceMotion}
+                    className={`ios-a11y-toggle${a11yState.reduceMotion ? ' ios-a11y-toggle--on' : ''}`}
+                    onClick={() => applyAccessibility({ reduceMotion: !a11yState.reduceMotion })}
+                  >
+                    <span>Reducir animaciones</span>
+                    <span className="ios-a11y-pill" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
+
+        {ripple && typeof document !== 'undefined'
+          ? createPortal(
+              <span
+                key={ripple.key}
+                className="ios-theme-ripple"
+                style={{ left: `${ripple.x}px`, top: `${ripple.y}px`, backgroundColor: ripple.color }}
+                aria-hidden="true"
+              />,
+              document.body,
+            )
+          : null}
 
         {showGlobalSearch ? (
           <button

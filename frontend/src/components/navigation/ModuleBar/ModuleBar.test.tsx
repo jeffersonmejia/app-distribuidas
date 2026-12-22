@@ -65,5 +65,12 @@ describe('ModuleBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cambiar color de tema' }))
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Esmeralda' }))
     expect(document.documentElement.dataset.accent).toBe('emerald')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Opciones de accesibilidad' }))
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Daltonismo Rojo-Verde/i }))
+    expect(document.documentElement.dataset.colorVision).toBe('protanopia')
+
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: /Subrayar enlaces/i }))
+    expect(document.documentElement.dataset.a11yUnderline).toBe('true')
   })
 })

@@ -3,10 +3,10 @@
 .compact-module-header {
   position: relative;
   width: 100%;
-  min-height: 4.5rem;
-  border-radius: var(--radius-xl);
+  min-height: 6.35rem;
+  border-radius: 1.75rem;
   background: var(--brand-gradient);
-  padding: var(--space-3) var(--space-5);
+  padding: 1.45rem 1.85rem;
   box-shadow: var(--shadow-md);
   overflow: hidden;
   color: var(--text-on-brand);

@@ -77,3 +77,77 @@
     padding: 0 0 4rem 0;
   }
 }
+
+
+/* Skeleton suave iOS 27 al cambiar entre secciones */
+.app-layout__section-skeleton {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sidebar-width);
+  z-index: 45;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--surface-ambient);
+  pointer-events: none;
+  animation: ios-skeleton-fade 220ms ease-out both;
+}
+
+.app-layout__skeleton-bar,
+.app-layout__skeleton-card {
+  border-radius: 1.625rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  animation: ios-skeleton-pulse 1.1s ease-in-out infinite;
+}
+
+.app-layout__skeleton-bar--hero {
+  height: 6.25rem;
+}
+
+.app-layout__skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.app-layout__skeleton-card {
+  height: 7.5rem;
+}
+
+.app-layout__skeleton-bar--table {
+  flex: 1;
+  min-height: 12rem;
+}
+
+@keyframes ios-skeleton-fade {
+  from {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+
+@keyframes ios-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-layout__section-skeleton {
+    left: 0;
+  }
+
+  .app-layout__skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -13,7 +13,8 @@ import org.springframework.stereotype.Service;
 public class ActorPreferenceService {
     private static final String DEFAULT_THEME = "light";
     private static final String DEFAULT_ACCENT = "blue";
-    private static final Set<String> VALID_ACCENTS = Set.of("blue", "indigo", "emerald", "rose", "amber", "violet");
+    private static final Set<String> VALID_ACCENTS = Set.of(
+            "blue", "indigo", "violet", "pink", "rose", "orange", "amber", "emerald", "teal", "graphite");
 
     private final ActorTransactions actorTransactions;
     private final JdbcTemplate jdbc;

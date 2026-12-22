@@ -11,15 +11,15 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1.2rem;
-  border-radius: 1.15rem;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  padding: 0.9rem 1.25rem;
+  border-radius: 1.5rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 4px 16px rgba(0, 0, 0, 0.02);
+    inset 0 1px 0 var(--glass-highlight),
+    var(--shadow-sm);
 }
 
 .dashboard-analytics__insight-dot {
@@ -27,13 +27,13 @@
   height: 0.6rem;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #007aff;
+  background: var(--brand);
 }
 
 .dashboard-analytics__insight-text {
   margin: 0;
   font-size: 0.88rem;
-  color: #1d1d1f;
+  color: var(--text-primary);
   line-height: 1.4;
 }
 
