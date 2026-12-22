@@ -57,10 +57,10 @@ export function SessionProvider({ children, repository }: SessionProviderProps) 
   }, [loadSession])
 
   const handleSignIn = useCallback(
-    async (email?: string) => {
+    async (email?: string, password?: string) => {
       let signedInUser: SessionUser | null = null
       if (repo.signIn) {
-        signedInUser = await repo.signIn(email ?? '')
+        signedInUser = await repo.signIn(email ?? '', password)
         setUser(signedInUser)
       } else {
         signedInUser = await repo.getCurrentUser()

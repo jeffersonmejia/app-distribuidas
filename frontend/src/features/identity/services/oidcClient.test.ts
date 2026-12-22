@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthSession, getAuthSession } from '../../../lib/sessionStore'
-import { completeOidcCallback, deriveCodeChallenge, fetchIdentityProfile, startOidcLogin, startOidcLogout } from './oidcClient'
+import {
+  completeOidcCallback,
+  deriveCodeChallenge,
+  fetchIdentityProfile,
+  signInWithOidcCredentials,
+  startOidcLogin,
+  startOidcLogout,
+} from './oidcClient'
 import { SessionApiRepository } from './sessionApi'
 
 function fakeJwt(payload: Record<string, unknown>): string {
@@ -173,5 +180,69 @@ describe('OIDC PKCE client and SessionApiRepository', () => {
     expect(logoutUrl.searchParams.get('client_id')).toBe('erp-frontend')
     expect(logoutUrl.searchParams.get('id_token_hint')).toBe('id-token-xyz')
     expect(logoutUrl.searchParams.get('post_logout_redirect_uri')).toBe('http://localhost:5173/login')
+  })
+
+  it('authenticates directly with email/password against OIDC token endpoint without redirecting', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'http://localhost:8090/realms/erp-local')
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'erp-frontend')
+    vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8080')
+
+    const token = fakeJwt({
+      sub: 'c91c393f-b229-4aee-af1d-118187871c00',
+      email: 'jefferson@admin.com',
+      name: 'Jefferson Admin',
+    })
+
+    const fetchMock = vi.fn().mockImplementation(async (input: string) => {
+      if (input.endsWith('/.well-known/openid-configuration')) {
+        return new Response(
+          JSON.stringify({
+            authorization_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/auth',
+            token_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/token',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+      if (input.endsWith('/protocol/openid-connect/token')) {
+        return new Response(JSON.stringify({ access_token: token, id_token: 'id-1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(
+        JSON.stringify({
+          actorId: 'c91c393f-b229-4aee-af1d-118187871c00',
+          tenants: [{ id: '00000000-0000-4000-8000-000000000010', name: 'Nexo ERP', status: 'ACTIVE', permissions: ['crm:customers:read'] }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      )
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const repo = new SessionApiRepository()
+    const user = await repo.signIn('jefferson@admin.com', 'Jefferson.12345678')
+    expect(user.email).toBe('jefferson@admin.com')
+    expect(getAuthSession().accessToken).toBe(token)
+
+    await expect(signInWithOidcCredentials('', '')).rejects.toThrow('Ingresa tu correo electrónico y contraseña.')
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (input: string) => {
+        if (input.endsWith('/.well-known/openid-configuration')) {
+          return new Response(
+            JSON.stringify({
+              authorization_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/auth',
+              token_endpoint: 'http://localhost:8090/realms/erp-local/protocol/openid-connect/token',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          )
+        }
+        return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 401 })
+      }),
+    )
+    await expect(signInWithOidcCredentials('jefferson@admin.com', 'wrong')).rejects.toThrow(
+      'Correo electrónico o contraseña incorrectos.',
+    )
   })
 })
