@@ -285,15 +285,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.45rem 0 0;
-  padding: 0.22rem 0.62rem;
-  border-radius: 9999px;
-  background: rgba(0, 122, 255, 0.11);
-  border: 1px solid rgba(0, 122, 255, 0.22);
-  color: #0056b3;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #007aff;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .demo-tour-popover__crud-dot {
