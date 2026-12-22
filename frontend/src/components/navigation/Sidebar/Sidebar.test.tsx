@@ -110,4 +110,11 @@ describe('Sidebar Component', () => {
     expect(adminLink).toHaveAttribute('href', '/admin')
     expect(adminLink.querySelector('.app-sidebar__tooltip')).toHaveTextContent('Administración')
   })
+
+  it('muestra skeletons suaves por sección mientras carga una sesión autenticada', () => {
+    setAuthSession({ accessToken: 'token-demo' })
+    renderSidebar('/')
+    const status = screen.getByRole('status', { name: 'Cargando secciones' })
+    expect(status.querySelectorAll('.app-sidebar__skeleton')).toHaveLength(SIDEBAR_NAV_ITEMS.length)
+  })
 })

@@ -143,7 +143,8 @@ function AdminShieldIcon() {
 }
 
 export function Sidebar({ currentPath, footer }: SidebarProps) {
-  const { user } = useSession()
+  const { user, isLoading } = useSession()
+  const showSkeletons = isLoading && Boolean(getAuthSession().accessToken)
   const permissions = user?.permissions?.length ? user.permissions : getAuthSession().permissions
   const isAdmin = permissions.includes('tenancy:onboarding:manage')
   const navItems: NavItemConfig[] = isAdmin
@@ -165,25 +166,33 @@ export function Sidebar({ currentPath, footer }: SidebarProps) {
         </Link>
 
         <nav className="app-sidebar__nav" aria-label="Módulos del sistema">
-          {navItems.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions)).map((item) => {
-            const isActive = isSidebarItemActive(item.path, currentPath)
-            const isAdminItem = item.path === '/admin'
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}`}
-                title={item.label}
-                aria-label={item.label}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className="app-sidebar__icon">{item.icon()}</span>
-                <span className="app-sidebar__tooltip" aria-hidden="true">
-                  {item.label}
-                </span>
-              </Link>
-            )
-          })}
+          {showSkeletons ? (
+            <div className="app-sidebar__skeletons" aria-label="Cargando secciones" role="status">
+              {SIDEBAR_NAV_ITEMS.map((item) => (
+                <span key={item.path} className="app-sidebar__skeleton" aria-hidden="true" />
+              ))}
+            </div>
+          ) : (
+            navItems.filter((item) => isPathIncludedInPlan(item.path, getAuthSession().permissions)).map((item) => {
+              const isActive = isSidebarItemActive(item.path, currentPath)
+              const isAdminItem = item.path === '/admin'
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`app-sidebar__item${isActive ? ' app-sidebar__item--active' : ''}${isAdminItem ? ' app-sidebar__item--admin' : ''}`}
+                  title={item.label}
+                  aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  <span className="app-sidebar__icon">{item.icon()}</span>
+                  <span className="app-sidebar__tooltip" aria-hidden="true">
+                    {item.label}
+                  </span>
+                </Link>
+              )
+            })
+          )}
         </nav>
       </div>
 

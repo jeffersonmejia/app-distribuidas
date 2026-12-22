@@ -1,7 +1,6 @@
 // SOLID: SRP — FORMULARIO DE DATOS DE LA ORGANIZACIÓN Y VISTA PREVIA DE LOGOTIPO EN CONFIGURACIÓN.
 
 import {
-  useEffect,
   useId,
   useRef,
   useState,
@@ -16,7 +15,32 @@ import type { OrganizationSettings, OrganizationSettingsInput } from '../../type
 import './OrganizationTab.css'
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024
-const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/svg+xml'])
+const ALLOWED_LOGO_TYPES = new Set(['image/png', 'image/svg+xml', 'image/jpeg', 'image/webp'])
+const LOGO_STORAGE_PREFIX = 'erp.org.logo.'
+
+function readPersistedLogo(orgCode: string): string | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null
+    const raw = window.localStorage.getItem(`${LOGO_STORAGE_PREFIX}${orgCode}`)
+    return raw && raw.startsWith('data:image/') ? raw : null
+  } catch {
+    return null
+  }
+}
+
+function writePersistedLogo(orgCode: string, dataUrl: string | null): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return
+    const key = `${LOGO_STORAGE_PREFIX}${orgCode}`
+    if (!dataUrl) {
+      window.localStorage.removeItem(key)
+    } else {
+      window.localStorage.setItem(key, dataUrl)
+    }
+  } catch {
+    // Ignorar límites de almacenamiento
+  }
+}
 
 interface FormState {
   legalName: string
@@ -69,34 +93,13 @@ function validateForm(form: FormState): FieldErrors {
 function isValidLogoFile(file: File): boolean {
   if (ALLOWED_LOGO_TYPES.has(file.type)) return true
   const lower = file.name.toLowerCase()
-  return lower.endsWith('.png') || lower.endsWith('.svg')
-}
-
-const SAFE_BLOB_PATH_SEGMENT = /^[A-Za-z0-9._~:-]+$/
-
-function toSafeBlobPreviewUrl(file: File): string | null {
-  if (typeof URL.createObjectURL !== 'function') {
-    return null
-  }
-  const objectUrl = URL.createObjectURL(file)
-  try {
-    const parsed = new URL(objectUrl)
-    if (parsed.protocol !== 'blob:') {
-      URL.revokeObjectURL(objectUrl)
-      return null
-    }
-    const safeSegments = parsed.pathname.split('/').map((segment) => {
-      if (segment === '') return ''
-      if (!SAFE_BLOB_PATH_SEGMENT.test(segment)) {
-        throw new Error('Unsafe blob URL segment')
-      }
-      return encodeURIComponent(segment).replace(/%3A/gi, ':')
-    })
-    return `blob:${safeSegments.join('/')}`
-  } catch {
-    URL.revokeObjectURL(objectUrl)
-    return null
-  }
+  return (
+    lower.endsWith('.png') ||
+    lower.endsWith('.svg') ||
+    lower.endsWith('.jpg') ||
+    lower.endsWith('.jpeg') ||
+    lower.endsWith('.webp')
+  )
 }
 
 interface IconFieldProps {
@@ -184,20 +187,13 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
 
-  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null)
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(() =>
+    readPersistedLogo(settings.organizationCode),
+  )
   const [logoFileName, setLogoFileName] = useState<string | null>(null)
   const [logoError, setLogoError] = useState<string | null>(null)
   const logoInputRef = useRef<HTMLInputElement>(null)
   const cancelBtnRef = useRef<HTMLButtonElement>(null)
-
-  // Revoca cualquier Object URL previo al cambiar de imagen o al desmontar.
-  useEffect(() => {
-    return () => {
-      if (logoPreviewUrl && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(logoPreviewUrl)
-      }
-    }
-  }, [logoPreviewUrl])
 
   const isDirty =
     form.legalName !== settings.legalName ||
@@ -223,21 +219,30 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
     setLogoError(null)
 
     if (!isValidLogoFile(file)) {
-      setLogoError('Formato no permitido. Selecciona una imagen PNG o SVG.')
+      setLogoError('Formato no permitido. Selecciona una imagen PNG, JPG, WEBP o SVG.')
       return
     }
     if (file.size > MAX_LOGO_BYTES) {
       setLogoError('El archivo supera el tamaño máximo permitido de 2 MB.')
       return
     }
-    const nextUrl = toSafeBlobPreviewUrl(file)
-    if (!nextUrl) {
-      setLogoError('No se pudo generar la vista previa local en este navegador.')
-      return
-    }
 
-    setLogoPreviewUrl(nextUrl)
-    setLogoFileName(file.name)
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : null
+      if (!result || !result.startsWith('data:image/')) {
+        setLogoError('No se pudo leer la imagen seleccionada.')
+        return
+      }
+      writePersistedLogo(settings.organizationCode, result)
+      setLogoPreviewUrl(result)
+      setLogoFileName(file.name)
+      setSuccessMessage('Logotipo actualizado correctamente.')
+    }
+    reader.onerror = () => {
+      setLogoError('No se pudo cargar la vista previa del logotipo.')
+    }
+    reader.readAsDataURL(file)
   }
 
   function restoreValues() {
@@ -384,7 +389,7 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                     </span>
                   </p>
                   <p className="org-tab__logo-spec">
-                    Especificación: PNG o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
+                    Especificación: PNG, JPG, WEBP o SVG hasta 2 MB (Proporción recomendada 1:1 o 3:1)
                     {logoFileName ? ` · Archivo seleccionado: ${logoFileName}` : ''}
                   </p>
                   {logoError ? (
@@ -400,10 +405,10 @@ export function OrganizationTab({ settings, onSave }: OrganizationTabProps) {
                   ref={logoInputRef}
                   id={`${baseId}-logo-input`}
                   type="file"
-                  accept="image/png,image/svg+xml,.png,.svg"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
                   className="org-tab__file-input"
                   onChange={handleLogoChange}
-                  aria-label="Seleccionar archivo de logotipo PNG o SVG"
+                  aria-label="Seleccionar archivo de logotipo PNG, JPG, WEBP o SVG"
                 />
                 <Button
                   type="button"

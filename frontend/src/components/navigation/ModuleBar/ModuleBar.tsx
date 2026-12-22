@@ -5,6 +5,12 @@ import { RouterContext } from '../../../app/router/router'
 import { useSession } from '../../../features/identity/hooks/useSession'
 import { useOrganizationSettings } from '../../../features/settings/hooks/useOrganizationSettings'
 import { ModuleGuideModal } from '../../../features/module-guide/components/ModuleGuideModal'
+import {
+  getCurrentTheme,
+  saveThemePreference,
+  subscribeTheme,
+  type AppTheme,
+} from '../../../features/identity/services/themePreference'
 import './ModuleBar.css'
 
 function getOnlineStatus(): boolean {
@@ -26,7 +32,10 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
   const { settings } = useOrganizationSettings()
   const [isOnline, setIsOnline] = useState<boolean>(getOnlineStatus)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [theme, setTheme] = useState<AppTheme>(getCurrentTheme)
   const currentPath = router?.pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/')
+
+  useEffect(() => subscribeTheme(setTheme), [])
 
   useEffect(() => {
     function handleOnline() {
@@ -71,6 +80,26 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
             />
           </svg>
           <span>Guía</span>
+        </button>
+
+        <button
+          type="button"
+          className="module-bar__theme-btn"
+          onClick={() => void saveThemePreference(theme === 'dark' ? 'light' : 'dark')}
+          title={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+          aria-label={theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+        >
+          {theme === 'dark' ? (
+            <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.75" />
+              <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+          <span>{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
         </button>
 
         {showGlobalSearch ? (
