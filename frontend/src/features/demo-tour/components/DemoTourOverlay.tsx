@@ -13,6 +13,7 @@ import {
 } from '../services/tourAuth'
 import { isTourCrudAction, runTourCrudAction } from '../services/tourCrudRunner'
 import { TechMiniIcon, TourStepIcon } from './TourIcons'
+import { useIsMobileViewport } from '../../../utils/useIsMobileViewport'
 import type { TourDurationMinutes, TourRoleFilter, TourStep } from '../types/tour'
 import './DemoTourOverlay.css'
 
@@ -118,6 +119,7 @@ function computePopoverPosition(
 
 export function DemoTourOverlay() {
   const available = isTourFeatureAvailable()
+  const isMobile = useIsMobileViewport()
   const { navigate, pathname } = useRouter()
 
   const [tourEnabled, setTourEnabled] = useState<boolean>(() => readTourTogglePreference())
@@ -575,7 +577,21 @@ export function DemoTourOverlay() {
     }
   }, [isRunning, stepIndex, showExecutive, showTechnical, crudStatus, selectedRole])
 
-  if (!available) {
+  useEffect(() => {
+    if (!isMobile || !isRunning) return
+    runTokenRef.current += 1
+    setIsRunning(false)
+    setIsPaused(false)
+    setSpotlight(null)
+    setCrudStatus(null)
+    setManualPos(null)
+    clearZoom()
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.tourRunning
+    }
+  }, [isMobile, isRunning, clearZoom])
+
+  if (!available || isMobile) {
     return null
   }
 

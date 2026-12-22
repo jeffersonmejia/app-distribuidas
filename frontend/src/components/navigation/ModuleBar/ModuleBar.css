@@ -161,11 +161,12 @@
   }
 }
 
-/* < 900px: solo ícono de organización y punto de Online. */
+/* < 900px: solo ícono de organización y punto de Online; guía de módulo desactivada en móvil. */
 @media (max-width: 899px) {
   .module-bar__org-name,
   .module-bar__status-label,
-  .module-bar__divider {
+  .module-bar__divider,
+  .ios-guide-switch {
     display: none;
   }
 
