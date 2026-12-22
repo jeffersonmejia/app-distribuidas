@@ -319,43 +319,21 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
           <div className="module-bar__tabs">{tabs}</div>
 
           <div className="module-bar__meta">
-          <div className="module-bar__guide-group">
-            <button
-              type="button"
-              className="module-bar__guide-btn"
-              onClick={() => setGuideOpen(true)}
-              title="Guía rápida de este módulo"
-              aria-label="Guía del módulo"
-            >
-              <svg className="module-bar__guide-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
-                  stroke="currentColor"
-                  strokeWidth="1.65"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={guideVoiceMode}
-              className={`ios-guide-switch${guideVoiceMode ? ' ios-guide-switch--voice' : ''}`}
-              onClick={() => {
-                playThemeToggleSound(!guideVoiceMode)
-                setGuideVoiceMode((prev) => !prev)
-              }}
-              title={
-                guideVoiceMode
-                  ? 'Guía por voz activa: di "guía" para activarla y escucharla'
-                  : 'Guía por toque (activa para decir "guía" por voz)'
-              }
-              aria-label={guideVoiceMode ? 'Modo guía por voz activado' : 'Activar guía por voz'}
-            >
-              <span className="ios-guide-switch__track" aria-hidden="true">
-                <svg className="ios-guide-switch__sf ios-guide-switch__sf--touch" viewBox="0 0 24 24" fill="none">
+          <div
+            className={`ios-guide-switch${guideVoiceMode ? ' ios-guide-switch--voice' : ''}`}
+            role="group"
+            aria-label="Guía del módulo"
+          >
+            <span className="ios-guide-switch__track">
+              <span className="ios-guide-switch__thumb" aria-hidden="true" />
+              <button
+                type="button"
+                className="ios-guide-switch__half"
+                onClick={() => setGuideOpen(true)}
+                title="Abrir guía rápida de este módulo"
+                aria-label="Guía del módulo"
+              >
+                <svg className="ios-guide-switch__sf ios-guide-switch__sf--touch" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
                     d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
                     stroke="currentColor"
@@ -364,13 +342,29 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
                     strokeLinejoin="round"
                   />
                 </svg>
-                <svg className="ios-guide-switch__sf ios-guide-switch__sf--mic" viewBox="0 0 24 24" fill="none">
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={guideVoiceMode}
+                className="ios-guide-switch__half"
+                onClick={() => {
+                  playThemeToggleSound(!guideVoiceMode)
+                  setGuideVoiceMode((prev) => !prev)
+                }}
+                title={
+                  guideVoiceMode
+                    ? 'Guía por voz activa: di "guía", "repetir" o "cerrar"'
+                    : 'Activar guía por voz (di "guía" para abrir)'
+                }
+                aria-label={guideVoiceMode ? 'Modo guía por voz activado' : 'Activar guía por voz'}
+              >
+                <svg className="ios-guide-switch__sf ios-guide-switch__sf--mic" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <rect x="9" y="3.5" width="6" height="10.5" rx="3" stroke="currentColor" strokeWidth="1.7" />
                   <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                 </svg>
-                <span className="ios-guide-switch__thumb" />
-              </span>
-            </button>
+              </button>
+            </span>
           </div>
 
         <div className="module-bar__theme-group">
