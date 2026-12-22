@@ -133,7 +133,8 @@ function LoginPage() {
     try {
       const formData = new FormData(e.currentTarget)
       const email = (formData.get('email') as string) || ''
-      await signIn(email)
+      const password = (formData.get('password') as string) || ''
+      await signIn(email, password)
       setNotice('Sesión iniciada con éxito. Redirigiendo...')
       navigate('/')
     } catch (err) {

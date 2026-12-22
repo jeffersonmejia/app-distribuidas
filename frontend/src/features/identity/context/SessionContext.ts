@@ -6,7 +6,7 @@ export interface SessionContextValue {
   user: SessionUser | null
   tenant: Tenant | null
   isLoading: boolean
-  signIn: (email?: string) => Promise<void>
+  signIn: (email?: string, password?: string) => Promise<void>
   signInWithProvider: (provider: AuthProvider) => Promise<void>
   completeOidcCallback: (search: string) => Promise<void>
   signOut: () => Promise<void>
