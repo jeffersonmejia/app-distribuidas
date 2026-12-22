@@ -1,13 +1,22 @@
-/* SOLID: SRP — ESTILO LIQUID GLASS SUAVE PARA LA GUÍA DEL MÓDULO (IGUAL AL TOUR, SIN BORDES TOSCOS). */
+/* SOLID: SRP — ESTILO LIQUID GLASS CON FONDO OPACO Y Z-INDEX PRIORITARIO PARA LA GUÍA DEL MÓDULO. */
+
+.module-guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  background: rgba(10, 14, 24, 0.42);
+  pointer-events: none;
+}
 
 .module-guide-spotlight {
   position: fixed;
-  z-index: 1180;
+  z-index: 9980;
   border-radius: 16px;
+  border: 2px solid var(--brand);
   pointer-events: none;
   box-shadow:
-    0 0 0 2px rgba(0, 122, 255, 0.55),
-    0 0 24px rgba(0, 122, 255, 0.22);
+    0 0 0 6px color-mix(in srgb, var(--brand) 22%, transparent),
+    0 0 0 9999px rgba(10, 14, 24, 0.42);
   transition:
     top 320ms cubic-bezier(0.22, 1, 0.36, 1),
     left 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -17,35 +26,58 @@
 
 .module-guide-popover {
   position: fixed;
-  z-index: 1210;
-  width: min(390px, calc(100vw - 24px));
+  z-index: 9995;
+  width: min(390px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  padding: 1.05rem 1.15rem 0.95rem;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  padding: 0.95rem 1.15rem 0.95rem;
+  border-radius: 24px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 18px 42px rgba(15, 23, 42, 0.14);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+    inset 0 1px 0 var(--glass-highlight),
+    0 22px 48px rgba(0, 0, 0, 0.24);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   transition:
     top 320ms cubic-bezier(0.22, 1, 0.36, 1),
     left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.module-guide-popover--dragging {
+  transition: none;
+  user-select: none;
 }
 
 .module-guide-popover__head {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.module-guide-popover--dragging .module-guide-popover__head {
+  cursor: grabbing;
+}
+
+.module-guide-popover__grabber {
+  width: 2.25rem;
+  height: 0.22rem;
+  margin: 0 auto 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 42%, transparent);
 }
 
 .module-guide-popover__phase {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #007aff;
+  color: var(--brand);
   letter-spacing: 0.02em;
 }
 
@@ -53,7 +85,7 @@
   margin: 0;
   font-size: 0.98rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
@@ -61,21 +93,21 @@
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.5;
-  color: #334155;
+  color: var(--text-secondary);
 }
 
 .module-guide-popover__progress {
   height: 3px;
   width: 100%;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
+  background: var(--border-subtle);
   overflow: hidden;
 }
 
 .module-guide-popover__progress-bar {
   height: 100%;
   border-radius: 999px;
-  background: #007aff;
+  background: var(--brand);
   transition: width 280ms ease;
 }
 
@@ -89,7 +121,7 @@
 .module-guide-popover__stage {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .module-guide-popover__controls {
@@ -99,21 +131,25 @@
 }
 
 .module-guide-ctrl {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
   border: none;
-  background: rgba(15, 23, 42, 0.06);
-  color: #1e293b;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
   font-size: 0.82rem;
   cursor: pointer;
-  transition: background 140ms ease, transform 140ms ease;
+  transition: background 140ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .module-guide-ctrl:hover:not(:disabled) {
-  background: rgba(15, 23, 42, 0.12);
+  background: var(--border-subtle);
+}
+
+.module-guide-ctrl:active:not(:disabled) {
+  transform: scale(0.9);
 }
 
 .module-guide-ctrl:disabled {
@@ -122,15 +158,15 @@
 }
 
 .module-guide-ctrl--primary {
-  background: #007aff;
+  background: var(--brand);
   color: #ffffff;
 }
 
 .module-guide-ctrl--primary:hover:not(:disabled) {
-  background: #0066d6;
+  filter: brightness(1.06);
 }
 
 .module-guide-ctrl--close:hover {
-  background: rgba(239, 68, 68, 0.14);
-  color: #dc2626;
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
 }

@@ -22,7 +22,24 @@ interface RectBox {
 }
 
 const POPOVER_WIDTH = 448
-const POPOVER_HEIGHT = 310
+const POPOVER_HEIGHT = 330
+const VIEWPORT_MARGIN = 16
+
+function clampPopoverToViewport(
+  top: number,
+  left: number,
+  width: number,
+  height: number,
+): { top: number; left: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const safeWidth = Math.min(width, Math.max(240, vw - VIEWPORT_MARGIN * 2))
+  const safeHeight = Math.min(height, Math.max(180, vh - VIEWPORT_MARGIN * 2))
+  return {
+    left: Math.max(VIEWPORT_MARGIN, Math.min(left, vw - safeWidth - VIEWPORT_MARGIN)),
+    top: Math.max(VIEWPORT_MARGIN, Math.min(top, vh - safeHeight - VIEWPORT_MARGIN)),
+  }
+}
 
 function formatTime(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds))
@@ -65,43 +82,32 @@ function clampHighlightRect(raw: DOMRect): RectBox {
   }
 }
 
-function computePopoverPosition(spot: RectBox | null): { top: number; left: number } {
+function computePopoverPosition(
+  spot: RectBox | null,
+  width = POPOVER_WIDTH,
+  height = POPOVER_HEIGHT,
+): { top: number; left: number } {
   const vw = window.innerWidth
   const vh = window.innerHeight
   if (!spot) {
-    return {
-      top: Math.max(24, Math.min(120, vh - POPOVER_HEIGHT - 24)),
-      left: Math.max(16, (vw - POPOVER_WIDTH) / 2),
-    }
+    return clampPopoverToViewport(Math.min(120, (vh - height) / 2), (vw - width) / 2, width, height)
   }
 
-  const rightSpace = vw - (spot.left + spot.width) - 20
-  if (rightSpace >= POPOVER_WIDTH) {
-    return {
-      left: spot.left + spot.width + 16,
-      top: Math.max(20, Math.min(spot.top + 12, vh - POPOVER_HEIGHT - 20)),
-    }
+  const rightSpace = vw - (spot.left + spot.width) - VIEWPORT_MARGIN
+  if (rightSpace >= width) {
+    return clampPopoverToViewport(spot.top + 12, spot.left + spot.width + 16, width, height)
   }
 
-  if (spot.left - 20 >= POPOVER_WIDTH) {
-    return {
-      left: spot.left - POPOVER_WIDTH - 16,
-      top: Math.max(20, Math.min(spot.top + 24, vh - POPOVER_HEIGHT - 20)),
-    }
+  if (spot.left - VIEWPORT_MARGIN >= width) {
+    return clampPopoverToViewport(spot.top + 24, spot.left - width - 16, width, height)
   }
 
-  const bottomSpace = vh - (spot.top + spot.height) - 20
-  if (bottomSpace >= POPOVER_HEIGHT) {
-    return {
-      left: Math.max(16, Math.min(spot.left, vw - POPOVER_WIDTH - 16)),
-      top: spot.top + spot.height + 14,
-    }
+  const bottomSpace = vh - (spot.top + spot.height) - VIEWPORT_MARGIN
+  if (bottomSpace >= height) {
+    return clampPopoverToViewport(spot.top + spot.height + 14, spot.left, width, height)
   }
 
-  return {
-    left: Math.max(16, Math.min(vw - POPOVER_WIDTH - 20, spot.left + spot.width - POPOVER_WIDTH)),
-    top: Math.max(20, Math.min(spot.top + 16, vh - POPOVER_HEIGHT - 20)),
-  }
+  return clampPopoverToViewport(spot.top + 16, spot.left + spot.width - width, width, height)
 }
 
 export function DemoTourOverlay() {
@@ -450,7 +456,9 @@ export function DemoTourOverlay() {
   }
 
   const autoPopoverPos = computePopoverPosition(spotlight)
-  const popoverPos = manualPos ?? autoPopoverPos
+  const popoverPos = manualPos
+    ? clampPopoverToViewport(manualPos.top, manualPos.left, POPOVER_WIDTH, POPOVER_HEIGHT)
+    : autoPopoverPos
   const progressPct = Math.round(((stepIndex + 1) / activeSteps.length) * 100)
   const techMetaText = currentStep.techStack.map((tech) => `${tech.name} ${tech.version}`).join(' · ')
 

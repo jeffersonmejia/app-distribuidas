@@ -1,6 +1,7 @@
 // SOLID: SRP — REPRODUCE AUTOMÁTICAMENTE LA GUÍA DEL MÓDULO ACTUAL EN ESTILO LIQUID GLASS IGUAL AL TOUR.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { getGuideForPath } from '../data/moduleGuides'
 import './ModuleGuideModal.css'
 
@@ -18,7 +19,24 @@ interface RectBox {
 
 const STEP_DURATION_MS = 6500
 const POPOVER_WIDTH = 390
-const POPOVER_HEIGHT = 210
+const POPOVER_HEIGHT = 240
+const VIEWPORT_MARGIN = 16
+
+function clampPopoverToViewport(
+  top: number,
+  left: number,
+  width: number,
+  height: number,
+): { top: number; left: number } {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const safeWidth = Math.min(width, Math.max(220, vw - VIEWPORT_MARGIN * 2))
+  const safeHeight = Math.min(height, Math.max(160, vh - VIEWPORT_MARGIN * 2))
+  return {
+    left: Math.max(VIEWPORT_MARGIN, Math.min(left, vw - safeWidth - VIEWPORT_MARGIN)),
+    top: Math.max(VIEWPORT_MARGIN, Math.min(top, vh - safeHeight - VIEWPORT_MARGIN)),
+  }
+}
 
 function findTarget(selectorList: string): HTMLElement | null {
   const parts = selectorList.split(',').map((s) => s.trim()).filter(Boolean)
@@ -43,26 +61,29 @@ function clampRect(raw: DOMRect): RectBox {
   }
 }
 
-function computePopoverPos(spot: RectBox | null): { top: number; left: number } {
+function computePopoverPos(
+  spot: RectBox | null,
+  width: number,
+  height: number,
+): { top: number; left: number } {
   const vw = window.innerWidth
   const vh = window.innerHeight
   if (!spot) {
-    return {
-      top: Math.max(76, vh - POPOVER_HEIGHT - 28),
-      left: Math.max(16, (vw - POPOVER_WIDTH) / 2),
-    }
+    return clampPopoverToViewport((vh - height) / 2, (vw - width) / 2, width, height)
   }
-  const bottomSpace = vh - (spot.top + spot.height) - 18
-  if (bottomSpace >= POPOVER_HEIGHT) {
-    return {
-      top: spot.top + spot.height + 14,
-      left: Math.max(16, Math.min(spot.left, vw - POPOVER_WIDTH - 16)),
-    }
+  const bottomSpace = vh - (spot.top + spot.height) - VIEWPORT_MARGIN
+  if (bottomSpace >= height) {
+    return clampPopoverToViewport(spot.top + spot.height + 14, spot.left, width, height)
   }
-  return {
-    top: Math.max(76, vh - POPOVER_HEIGHT - 24),
-    left: Math.max(16, vw - POPOVER_WIDTH - 24),
+  const topSpace = spot.top - VIEWPORT_MARGIN
+  if (topSpace >= height) {
+    return clampPopoverToViewport(spot.top - height - 14, spot.left, width, height)
   }
+  const rightSpace = vw - (spot.left + spot.width) - VIEWPORT_MARGIN
+  if (rightSpace >= width) {
+    return clampPopoverToViewport(spot.top, spot.left + spot.width + 14, width, height)
+  }
+  return clampPopoverToViewport(vh - height - VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN, width, height)
 }
 
 export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
@@ -70,6 +91,14 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
   const [stepIndex, setStepIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [spotlight, setSpotlight] = useState<RectBox | null>(null)
+  const [popoverSize, setPopoverSize] = useState<{ width: number; height: number }>({
+    width: POPOVER_WIDTH,
+    height: POPOVER_HEIGHT,
+  })
+  const [manualPos, setManualPos] = useState<{ top: number; left: number } | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const popoverRef = useRef<HTMLElement | null>(null)
+  const dragOriginRef = useRef<{ startX: number; startY: number; baseLeft: number; baseTop: number } | null>(null)
 
   const step = guide.steps[stepIndex] ?? guide.steps[0]
   const totalSteps = guide.steps.length
@@ -78,7 +107,20 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
   const measure = useCallback(() => {
     const el = findTarget(step.targetSelector)
     setSpotlight(el ? clampRect(el.getBoundingClientRect()) : null)
+    if (popoverRef.current) {
+      const nextW = popoverRef.current.offsetWidth || POPOVER_WIDTH
+      const nextH = popoverRef.current.offsetHeight || POPOVER_HEIGHT
+      setPopoverSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
+      setManualPos((prev) => (prev ? clampPopoverToViewport(prev.top, prev.left, nextW, nextH) : null))
+    }
   }, [step.targetSelector])
+
+  useLayoutEffect(() => {
+    if (!popoverRef.current) return
+    const nextW = popoverRef.current.offsetWidth || POPOVER_WIDTH
+    const nextH = popoverRef.current.offsetHeight || POPOVER_HEIGHT
+    setPopoverSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
+  }, [stepIndex])
 
   useEffect(() => {
     measure()
@@ -110,9 +152,50 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
     return () => window.clearTimeout(timer)
   }, [isPaused, stepIndex, totalSteps])
 
-  const pos = computePopoverPos(spotlight)
+  const autoPos = computePopoverPos(spotlight, popoverSize.width, popoverSize.height)
+  const pos = manualPos
+    ? clampPopoverToViewport(manualPos.top, manualPos.left, popoverSize.width, popoverSize.height)
+    : autoPos
 
-  return (
+  const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return
+    dragOriginRef.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      baseLeft: pos.left,
+      baseTop: pos.top,
+    }
+    setIsDragging(true)
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const origin = dragOriginRef.current
+      if (!origin) return
+      const width = popoverRef.current?.offsetWidth || popoverSize.width
+      const height = popoverRef.current?.offsetHeight || popoverSize.height
+      setManualPos(
+        clampPopoverToViewport(
+          origin.baseTop + (moveEvent.clientY - origin.startY),
+          origin.baseLeft + (moveEvent.clientX - origin.startX),
+          width,
+          height,
+        ),
+      )
+    }
+
+    const onUp = () => {
+      dragOriginRef.current = null
+      setIsDragging(false)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+  }
+
+  const content = (
     <>
       {spotlight ? (
         <div
@@ -125,15 +208,23 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
           }}
           aria-hidden="true"
         />
-      ) : null}
+      ) : (
+        <div className="module-guide-backdrop" aria-hidden="true" />
+      )}
 
       <aside
-        className="module-guide-popover"
+        ref={popoverRef}
+        className={`module-guide-popover${isDragging ? ' module-guide-popover--dragging' : ''}`}
         style={{ top: `${pos.top}px`, left: `${pos.left}px` }}
         role="dialog"
         aria-label={`Guía de ${guide.moduleName}: ${step.title}`}
       >
-        <header className="module-guide-popover__head">
+        <header
+          className="module-guide-popover__head"
+          onPointerDown={handleHeaderPointerDown}
+          title="Arrastra para mover este panel"
+        >
+          <div className="module-guide-popover__grabber" aria-hidden="true" />
           <span className="module-guide-popover__phase">
             {guide.moduleName} · {step.phase}
           </span>
@@ -207,4 +298,6 @@ export function ModuleGuideModal({ pathname, onClose }: ModuleGuideModalProps) {
       </aside>
     </>
   )
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content
 }
