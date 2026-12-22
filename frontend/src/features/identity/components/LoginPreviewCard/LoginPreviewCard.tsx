@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './LoginPreviewCard.css'
 
-type DeviceMode = 'mac' | 'iphone-qr' | 'desktop-qr'
+type DeviceMode = 'mac' | 'iphone-qr' | 'tablet-qr' | 'desktop-qr'
 
 interface PreviewScene {
   id: string
@@ -86,7 +86,19 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(37, 99, 235, 0.14)',
     cursorX: '50%',
     cursorY: '50%',
-    thought: 'Escanea el código y úsalo desde tu móvil.',
+    thought: 'Disponible en móvil. Escanea el QR.',
+    showGuide: false,
+    showA11y: false,
+  },
+  {
+    id: 'tablet-qr',
+    device: 'tablet-qr',
+    dark: false,
+    accent: '#5856D6',
+    accentSoft: 'rgba(88, 86, 214, 0.14)',
+    cursorX: '50%',
+    cursorY: '50%',
+    thought: 'Disponible en tablet. Escanea el QR.',
     showGuide: false,
     showA11y: false,
   },
@@ -98,7 +110,7 @@ const PREVIEW_SCENES: PreviewScene[] = [
     accentSoft: 'rgba(10, 132, 255, 0.22)',
     cursorX: '50%',
     cursorY: '50%',
-    thought: 'O ábrelo al instante en escritorio o tablet.',
+    thought: 'Disponible en escritorio. Escanea el QR.',
     showGuide: false,
     showA11y: false,
   },
@@ -191,27 +203,39 @@ export function LoginPreviewCard({ heading }: LoginPreviewCardProps) {
           <div className="mac-apple-reveal mac-apple-reveal--1">{heading}</div>
           <div className="mac-stage__frame mac-apple-reveal mac-apple-reveal--2" aria-hidden="true">
             {scene.device === 'iphone-qr' ? (
-              <div className="iphone-qr-showcase" key="iphone-qr">
+              <div className="device-qr-showcase" key="iphone-qr">
                 <div className="iphone-frame">
                   <div className="iphone-frame__island" />
                   <div className="iphone-frame__screen">
-                    <span className="iphone-frame__badge">Móvil</span>
-                    <img src="/assets/app-qr.svg" alt="" className="iphone-frame__qr" width={132} height={132} />
-                    <strong className="iphone-frame__title">Disponible en móvil</strong>
-                    <span className="iphone-frame__sub">Escanea con tu cámara</span>
+                    <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={124} height={124} />
                   </div>
                 </div>
                 <div className="qr-scan-progress">
                   <div className="qr-scan-progress__bar" key="bar-mobile" />
                 </div>
               </div>
+            ) : scene.device === 'tablet-qr' ? (
+              <div className="device-qr-showcase" key="tablet-qr">
+                <div className="ipad-frame">
+                  <div className="ipad-frame__camera" />
+                  <div className="ipad-frame__screen">
+                    <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={152} height={152} />
+                  </div>
+                </div>
+                <div className="qr-scan-progress">
+                  <div className="qr-scan-progress__bar" key="bar-tablet" />
+                </div>
+              </div>
             ) : scene.device === 'desktop-qr' ? (
-              <div className="desktop-qr-showcase" key="desktop-qr">
-                <div className="desktop-qr-card">
-                  <span className="desktop-qr-card__badge">Escritorio</span>
-                  <img src="/assets/app-qr.svg" alt="" className="desktop-qr-card__qr" width={144} height={144} />
-                  <strong className="desktop-qr-card__title">Disponible en escritorio</strong>
-                  <span className="desktop-qr-card__sub">Escanea o abre desde tu navegador</span>
+              <div className="device-qr-showcase" key="desktop-qr">
+                <div className="imac-frame">
+                  <div className="imac-frame__bezel">
+                    <div className="imac-frame__screen">
+                      <img src="/assets/app-qr.svg" alt="" className="device-qr-img" width={144} height={144} />
+                    </div>
+                  </div>
+                  <div className="imac-frame__stand" />
+                  <div className="imac-frame__foot" />
                 </div>
                 <div className="qr-scan-progress">
                   <div className="qr-scan-progress__bar" key="bar-desktop" />

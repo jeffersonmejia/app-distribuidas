@@ -1080,3 +1080,149 @@
     transform: scaleX(1);
   }
 }
+
+
+/* Corrige pestañas Analítica/Indicadores/Operaciones en dark mode dentro de la MacBook */
+.mac-screen--dark .mac-erp__tabs {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.mac-screen--dark .mac-erp__tab--active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #f5f5f7 !important;
+  box-shadow: none !important;
+}
+
+.mac-screen--dark .mac-erp__org-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f5f5f7 !important;
+}
+
+/* Showcase suave Móvil (iPhone alto) → Tablet (iPad) → Escritorio (iMac), solo QR adentro */
+.device-qr-showcase {
+  width: 100%;
+  min-height: 332px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.95rem;
+  animation: device-morph-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes device-morph-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.device-qr-img {
+  display: block;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  padding: 6px;
+}
+
+/* iPhone más alto y estilizado */
+.device-qr-showcase .iphone-frame {
+  width: 162px;
+  height: 298px;
+  padding: 9px;
+  border-radius: 2.35rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+}
+
+.device-qr-showcase .iphone-frame__screen {
+  flex: 1;
+  border-radius: 1.75rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+/* Tablet (iPad) */
+.ipad-frame {
+  width: 248px;
+  height: 214px;
+  padding: 11px;
+  border-radius: 1.65rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #141416 100%);
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ipad-frame__camera {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3a3a3c;
+  margin-bottom: 6px;
+}
+
+.ipad-frame__screen {
+  width: 100%;
+  flex: 1;
+  border-radius: 1.1rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Escritorio (iMac) */
+.imac-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imac-frame__bezel {
+  width: 296px;
+  height: 196px;
+  padding: 10px 10px 14px;
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, #2b2b2e 0%, #18181a 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.42);
+  display: flex;
+}
+
+.imac-frame__screen {
+  flex: 1;
+  border-radius: 0.7rem;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imac-frame__stand {
+  width: 44px;
+  height: 28px;
+  background: linear-gradient(180deg, #3a3a3d 0%, #525256 100%);
+}
+
+.imac-frame__foot {
+  width: 112px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #636366 0%, #3a3a3c 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
