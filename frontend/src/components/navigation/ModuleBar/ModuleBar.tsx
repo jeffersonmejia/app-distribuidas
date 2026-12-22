@@ -357,9 +357,9 @@ export function ModuleBar({ tabs, showGlobalSearch = false, organizationRuc }: M
               <span className="ios-guide-switch__track" aria-hidden="true">
                 <svg className="ios-guide-switch__sf ios-guide-switch__sf--touch" viewBox="0 0 24 24" fill="none">
                   <path
-                    d="M12 11V6.5a1.5 1.5 0 0 1 3 0V11m0 0V9.5a1.5 1.5 0 0 1 3 0V14a5.5 5.5 0 0 1-5.5 5.5h-1.2a5 5 0 0 1-4.1-2.1l-2.3-3.3a1.4 1.4 0 0 1 2.1-1.8L9 13.5V7.5a1.5 1.5 0 0 1 3 0V11"
+                    d="M12 6.25c-1.8-1.35-4.4-1.85-7.25-1.5v13.1c2.85-.35 5.45.15 7.25 1.5m0-13.1c1.8-1.35 4.4-1.85 7.25-1.5v13.1c-2.85-.35-5.45.15-7.25 1.5m0-13.1v13.1"
                     stroke="currentColor"
-                    strokeWidth="1.65"
+                    strokeWidth="1.7"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />

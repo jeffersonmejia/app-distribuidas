@@ -144,15 +144,32 @@ export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: M
   }, [onClose])
 
   useEffect(() => {
-    if (!voiceNarrated) return
+    if (!voiceNarrated || isPaused) {
+      if (voiceNarrated && isPaused) stopSpeaking()
+      return
+    }
+    let cancelled = false
+    let nextTimer: number | null = null
     const isLast = stepIndex >= totalSteps - 1
     speakText(`${guide.moduleName}. ${step.title}. ${step.summary}`, () => {
+      if (cancelled) return
       if (isLast) {
+        setIsPaused(true)
         speakText('Terminamos la guía. Di repetir para escucharla de nuevo o cerrar para salir.')
+      } else {
+        nextTimer = window.setTimeout(() => {
+          if (!cancelled) {
+            setStepIndex((current) => Math.min(totalSteps - 1, current + 1))
+          }
+        }, 550)
       }
     })
-    return () => stopSpeaking()
-  }, [voiceNarrated, guide.moduleName, step.title, step.summary, stepIndex, totalSteps])
+    return () => {
+      cancelled = true
+      if (nextTimer !== null) window.clearTimeout(nextTimer)
+      stopSpeaking()
+    }
+  }, [voiceNarrated, isPaused, guide.moduleName, step.title, step.summary, stepIndex, totalSteps])
 
   useEffect(() => {
     if (!voiceNarrated) return
@@ -168,7 +185,7 @@ export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: M
   }, [voiceNarrated, onClose])
 
   useEffect(() => {
-    if (isPaused) return
+    if (isPaused || voiceNarrated) return
     const timer = window.setTimeout(() => {
       setStepIndex((current) => {
         if (current < totalSteps - 1) return current + 1
@@ -177,7 +194,7 @@ export function ModuleGuideModal({ pathname, onClose, voiceNarrated = false }: M
       })
     }, STEP_DURATION_MS)
     return () => window.clearTimeout(timer)
-  }, [isPaused, stepIndex, totalSteps])
+  }, [isPaused, voiceNarrated, stepIndex, totalSteps])
 
   const autoPos = computePopoverPos(spotlight, popoverSize.width, popoverSize.height)
   const pos = manualPos
