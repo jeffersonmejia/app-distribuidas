@@ -10,6 +10,8 @@ import { Alert, EmptyState, Spinner } from '../../../components/feedback'
 import { resolveRoleLabel } from '../../identity/utils/roleLabel'
 import {
   approveOnboardingRequest,
+  createAdminMembership,
+  deleteAdminMembership,
   fetchAdminMemberships,
   fetchAdminOnboardingRequests,
   rejectOnboardingRequest,
@@ -53,6 +55,9 @@ export function AdminApprovalsPage() {
   const [userSearch, setUserSearch] = useState('')
   const [editingMember, setEditingMember] = useState<AdminMembershipView | null>(null)
   const [draftPermissions, setDraftPermissions] = useState<string[]>([])
+  const [creatingOpen, setCreatingOpen] = useState(false)
+  const [newActorId, setNewActorId] = useState('')
+  const [newPermissions, setNewPermissions] = useState<string[]>(['crm:customers:read', 'pos:sale:read'])
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -157,6 +162,43 @@ export function AdminApprovalsPage() {
     }
   }
 
+  async function handleCreateMember() {
+    const cleanActor = newActorId.trim()
+    if (!/^[0-9a-fA-F-]{36}$/.test(cleanActor)) {
+      setError('Ingresa un UUID válido del usuario en Keycloak (ej. 80000000-0000-4000-8000-000000000010).')
+      return
+    }
+    setBusyId('create')
+    setError(null)
+    setFeedback(null)
+    try {
+      await createAdminMembership({ actorId: cleanActor, permissions: newPermissions })
+      setFeedback('Usuario agregado con sus permisos correctamente.')
+      setCreatingOpen(false)
+      setNewActorId('')
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo crear el usuario.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function handleDeleteMember(member: AdminMembershipView) {
+    setBusyId(member.membershipId)
+    setError(null)
+    setFeedback(null)
+    try {
+      await deleteAdminMembership(member.membershipId)
+      setFeedback(`Membresía eliminada de ${member.organizationName}.`)
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar la membresía.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const pendingCount = requests.filter((r) => r.status === 'PENDING_APPROVAL').length
   const activeUsersOnPage = membershipsPage.items.filter((m) => m.status === 'ACTIVE').length
 
@@ -191,6 +233,13 @@ export function AdminApprovalsPage() {
                 }
               : undefined
           }
+          actions={
+            activeTab === 'users' ? (
+              <Button size="sm" variant="primary" onClick={() => setCreatingOpen((v) => !v)}>
+                {creatingOpen ? 'Cerrar formulario' : '+ Nuevo usuario'}
+              </Button>
+            ) : undefined
+          }
         />
 
         <section
@@ -216,6 +265,78 @@ export function AdminApprovalsPage() {
 
         {activeTab === 'users' ? (
           <>
+            {creatingOpen ? (
+              <Card title="Registrar nueva membresía de usuario">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.84rem' }}>
+                    <span>UUID del usuario (Keycloak / actorId)</span>
+                    <input
+                      type="text"
+                      value={newActorId}
+                      onChange={(e) => setNewActorId(e.target.value)}
+                      placeholder="Ej. 80000000-0000-4000-8000-000000000010"
+                      style={{
+                        padding: '0.55rem 0.8rem',
+                        borderRadius: '0.85rem',
+                        border: '1px solid var(--border-default)',
+                        background: 'var(--surface-sunken)',
+                        color: 'var(--text-primary)',
+                      }}
+                    />
+                  </label>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    {ALL_PERMISSIONS.map((perm) => (
+                      <label
+                        key={perm.code}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.45rem',
+                          padding: '0.4rem 0.6rem',
+                          borderRadius: '0.8rem',
+                          background: 'var(--surface-sunken)',
+                          fontSize: '0.8rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={newPermissions.includes(perm.code)}
+                          onChange={() =>
+                            setNewPermissions((prev) =>
+                              prev.includes(perm.code)
+                                ? prev.filter((p) => p !== perm.code)
+                                : [...prev, perm.code],
+                            )
+                          }
+                        />
+                        <span>{perm.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                    <Button size="sm" variant="secondary" onClick={() => setCreatingOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      disabled={busyId === 'create'}
+                      onClick={() => void handleCreateMember()}
+                    >
+                      Crear membresía
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ) : null}
+
             {editingMember ? (
               <Card title={`Editar permisos · ${editingMember.actorEmail || editingMember.actorId.slice(0, 8)}`}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -342,11 +463,19 @@ export function AdminApprovalsPage() {
                             </Button>
                             <Button
                               size="sm"
-                              variant={member.status === 'ACTIVE' ? 'danger' : 'primary'}
+                              variant={member.status === 'ACTIVE' ? 'secondary' : 'primary'}
                               disabled={busyId === member.membershipId}
                               onClick={() => void handleToggleStatus(member)}
                             >
                               {member.status === 'ACTIVE' ? 'Revocar' : 'Activar'}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              disabled={busyId === member.membershipId}
+                              onClick={() => void handleDeleteMember(member)}
+                            >
+                              Eliminar
                             </Button>
                           </div>
                         </td>

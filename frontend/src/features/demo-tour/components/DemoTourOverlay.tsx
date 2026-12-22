@@ -283,20 +283,18 @@ export function DemoTourOverlay() {
   // Cuenta regresiva exacta de la etapa actual (100% sincronizada con el avance de etapa)
   useEffect(() => {
     if (!isRunning || isPaused) return
-    const token = runTokenRef.current
     stepTimerDoneRef.current = false
     const timer = window.setInterval(() => {
-      setStepRemainingSec((prev) => {
-        if (prev <= 1) {
-          stepTimerDoneRef.current = true
-          tryAdvanceStep(token)
-          return 0
-        }
-        return prev - 1
-      })
+      setStepRemainingSec((prev) => (prev <= 1 ? 0 : prev - 1))
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce, tryAdvanceStep])
+  }, [isRunning, isPaused, stepIndex, stepDurationMs, restartNonce])
+
+  useEffect(() => {
+    if (!isRunning || isPaused || stepRemainingSec > 0) return
+    stepTimerDoneRef.current = true
+    tryAdvanceStep(runTokenRef.current)
+  }, [isRunning, isPaused, stepRemainingSec, tryAdvanceStep])
 
   // Recalcular spotlight en resize/scroll/ruta
   useEffect(() => {

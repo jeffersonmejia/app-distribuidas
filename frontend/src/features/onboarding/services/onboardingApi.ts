@@ -94,3 +94,24 @@ export async function updateAdminMembershipPermissions(
   })
   return parseOrThrow<AdminMembershipView>(res, 'No se pudieron actualizar los permisos del usuario.')
 }
+
+export async function createAdminMembership(input: {
+  actorId: string
+  tenantId?: string
+  permissions: string[]
+}): Promise<AdminMembershipView> {
+  const res = await apiFetch('/api/v1/admin/memberships', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+  return parseOrThrow<AdminMembershipView>(res, 'No se pudo crear la membresía del usuario.')
+}
+
+export async function deleteAdminMembership(membershipId: string): Promise<void> {
+  const res = await apiFetch(`/api/v1/admin/memberships/${encodeURIComponent(membershipId)}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) {
+    await parseOrThrow(res, 'No se pudo eliminar la membresía del usuario.')
+  }
+}

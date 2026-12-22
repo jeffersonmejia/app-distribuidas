@@ -379,18 +379,18 @@ export const DEMO_TOUR_STEPS: TourStep[] = [
     targetSelector: '.module-bar__theme-group, .appearance-tab, main',
     innerSelector: '.appearance-tab, .module-bar__theme-group',
     innerLabel: 'Tema mate, colores y accesibilidad',
-    title: 'Dark Mode mate, 10 colores y accesibilidad',
+    title: 'Dark Mode mate, colores y accesibilidad inclusiva',
     icon: 'settings',
     summary:
-      'Personaliza el ERP con Modo Oscuro mate, 10 colores Apple guardados en PostgreSQL, búsqueda global, guía por voz ("guía", "repetir", "cerrar") y accesibilidad en Visión y Voz (TalkBack).',
+      'El usuario elige Modo Claro u Oscuro mate y 10 colores Apple guardados en base de datos para su comodidad visual, junto a accesibilidad Visión/Voz (daltonismo, alto contraste, TalkBack), búsqueda global tipo Instagram y guía activable por voz ("guía", "repetir", "cerrar").',
     techStack: [
       { name: 'PostgreSQL', version: 'RLS', icon: 'postgres' },
       { name: 'Web Speech', version: 'Voz', icon: 'react' },
       { name: 'WCAG', version: 'AA/AAA', icon: 'shield' },
     ],
     techJustification:
-      'Las preferencias de tema y color se persisten por actor bajo políticas RLS en PostgreSQL, mientras la accesibilidad combina paletas para daltonismo, síntesis de voz y reconocimiento continuo en el navegador.',
-    weight: 1.0,
+      'Se implementó accesibilidad (paletas para protanopía/tritanopía, alto contraste y lectura por voz) y personalización persistente bajo RLS para reducir fatiga visual, incluir a usuarios con discapacidad visual o daltonismo y facilitar el ERP a personas no contadoras.',
+    weight: 1.1,
   },
   {
     id: 'defense-summary',

@@ -49,6 +49,17 @@ class AdminDirectoryControllerTest {
                 new AdminDirectoryController.PermissionsUpdateRequest(List.of("crm:customers:read")));
         verify(service).updatePermissions(new TenantId(TENANT_ID), MEMBERSHIP_ID, List.of("crm:customers:read"));
 
+        when(service.createMembership(eq(new TenantId(TENANT_ID)), eq(TENANT_ID), eq(ACTOR_ID), any())).thenReturn(sample);
+        assertEquals(
+                HttpStatus.CREATED,
+                controller.create(
+                        TENANT_ID,
+                        new AdminDirectoryController.CreateMembershipRequest(TENANT_ID, ACTOR_ID, List.of("crm:customers:read")))
+                        .getStatusCode());
+
+        assertEquals(HttpStatus.NO_CONTENT, controller.delete(TENANT_ID, MEMBERSHIP_ID).getStatusCode());
+        verify(service).deleteMembership(new TenantId(TENANT_ID), MEMBERSHIP_ID);
+
         assertEquals(HttpStatus.BAD_REQUEST, controller.badRequest(new IllegalArgumentException("bad")).getStatusCode());
         assertEquals(HttpStatus.CONFLICT, controller.conflict(new IllegalStateException("conflict")).getStatusCode());
     }

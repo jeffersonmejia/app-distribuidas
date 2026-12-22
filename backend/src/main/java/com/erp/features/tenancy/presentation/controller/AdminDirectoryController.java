@@ -10,10 +10,12 @@ import com.erp.features.tenancy.infrastructure.AdminDirectoryService.AdminMember
 import com.erp.features.tenancy.infrastructure.AdminDirectoryService.AdminMembershipView;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -59,6 +61,29 @@ public class AdminDirectoryController {
                 request == null ? null : request.permissions());
     }
 
+    @PostMapping
+    public ResponseEntity<AdminMembershipView> create(
+            @RequestHeader("X-Tenant-ID") UUID tenant,
+            @RequestBody(required = false) CreateMembershipRequest request) {
+        if (request == null) {
+            throw new IllegalArgumentException("Datos de usuario obligatorios.");
+        }
+        AdminMembershipView created = directory.createMembership(
+                new TenantId(tenant),
+                request.tenantId(),
+                request.actorId(),
+                request.permissions());
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @DeleteMapping("/{membershipId}")
+    public ResponseEntity<Void> delete(
+            @RequestHeader("X-Tenant-ID") UUID tenant,
+            @PathVariable UUID membershipId) {
+        directory.deleteMembership(new TenantId(tenant), membershipId);
+        return ResponseEntity.noContent().build();
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException ex) {
         return ResponseEntity.badRequest().body(Map.of("code", "INVALID_REQUEST", "message", ex.getMessage()));
@@ -73,4 +98,6 @@ public class AdminDirectoryController {
     public record StatusUpdateRequest(String status) { }
 
     public record PermissionsUpdateRequest(List<String> permissions) { }
+
+    public record CreateMembershipRequest(UUID tenantId, UUID actorId, List<String> permissions) { }
 }

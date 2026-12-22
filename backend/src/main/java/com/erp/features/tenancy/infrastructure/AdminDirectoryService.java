@@ -185,6 +185,73 @@ public class AdminDirectoryService {
         });
     }
 
+    public AdminMembershipView createMembership(
+            TenantId adminTenant,
+            UUID targetTenantId,
+            UUID targetActorId,
+            List<String> rawPermissions) {
+        UUID resolvedTenant = targetTenantId != null ? targetTenantId : adminTenant.value();
+        if (targetActorId == null) {
+            throw new IllegalArgumentException("El actorId (UUID del usuario) es obligatorio.");
+        }
+        Set<String> cleanPerms = sanitizePermissions(rawPermissions == null ? List.of() : rawPermissions);
+        return tenantAccess.execute(adminTenant, ADMIN_PERMISSION, context -> {
+            UUID membershipId = UUID.randomUUID();
+            int inserted = jdbc.update(
+                    """
+                    INSERT INTO tenant_membership (id, tenant_id, actor_id, status, created_by, updated_by)
+                    VALUES (?, ?, ?, 'ACTIVE', ?, ?)
+                    ON CONFLICT (tenant_id, actor_id) DO NOTHING
+                    """,
+                    membershipId, resolvedTenant, targetActorId, context.actorId().value(), context.actorId().value());
+            if (inserted == 0) {
+                throw new IllegalStateException("El usuario ya tiene una membresía registrada en esa organización.");
+            }
+            for (String code : cleanPerms) {
+                jdbc.update(
+                        """
+                        INSERT INTO tenant_membership_permission (tenant_id, membership_id, permission_code)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT DO NOTHING
+                        """,
+                        resolvedTenant, membershipId, code);
+            }
+            return loadById(membershipId);
+        });
+    }
+
+    public void deleteMembership(TenantId adminTenant, UUID membershipId) {
+        tenantAccess.execute(adminTenant, ADMIN_PERMISSION, context -> {
+            List<UUID> actorRows = jdbc.queryForList(
+                    "SELECT actor_id FROM tenant_membership WHERE id = ?",
+                    UUID.class,
+                    membershipId);
+            if (actorRows.isEmpty()) {
+                throw new IllegalArgumentException("Membresía no encontrada.");
+            }
+            if (actorRows.getFirst().equals(context.actorId().value())) {
+                throw new IllegalStateException("No puedes eliminar tu propia membresía administrativa.");
+            }
+            jdbc.update("DELETE FROM tenant_membership_permission WHERE membership_id = ?", membershipId);
+            jdbc.update("DELETE FROM tenant_membership WHERE id = ?", membershipId);
+            return null;
+        });
+    }
+
+    private static Set<String> sanitizePermissions(List<String> rawPermissions) {
+        Set<String> cleanPerms = new LinkedHashSet<>();
+        for (String perm : rawPermissions) {
+            if (perm != null && !perm.isBlank()) {
+                String trimmed = perm.trim();
+                if (trimmed.length() > 120) {
+                    throw new IllegalArgumentException("Permiso inválido: " + trimmed);
+                }
+                cleanPerms.add(trimmed);
+            }
+        }
+        return cleanPerms;
+    }
+
     private AdminMembershipView loadById(UUID membershipId) {
         return jdbc.queryForObject(
                 """
