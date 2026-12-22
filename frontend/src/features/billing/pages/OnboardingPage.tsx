@@ -71,36 +71,7 @@ function errorMessage(error: unknown): string {
   return error instanceof BillingApiError ? error.message : 'Ocurrió un error inesperado. Intenta nuevamente.'
 }
 
-const PAID_CHECKOUT_STORAGE_KEY = 'erp.billing.paid_checkout'
 const CHRISTMAS_DISCOUNT_PCT = 20
-
-function readPersistedPaidCheckout(): Checkout | null {
-  try {
-    if (typeof window === 'undefined' || !window.sessionStorage) return null
-    const raw = window.sessionStorage.getItem(PAID_CHECKOUT_STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<Checkout>
-    if (parsed && typeof parsed.id === 'string' && typeof parsed.planCode === 'string' && parsed.status === 'PAID') {
-      return parsed as Checkout
-    }
-    return null
-  } catch {
-    return null
-  }
-}
-
-function writePersistedPaidCheckout(checkout: Checkout | null): void {
-  try {
-    if (typeof window === 'undefined' || !window.sessionStorage) return
-    if (!checkout) {
-      window.sessionStorage.removeItem(PAID_CHECKOUT_STORAGE_KEY)
-      return
-    }
-    window.sessionStorage.setItem(PAID_CHECKOUT_STORAGE_KEY, JSON.stringify(checkout))
-  } catch {
-    // Ignorar errores de almacenamiento privado
-  }
-}
 
 const STEPS: { key: Stage; label: string }[] = [
   { key: 'plan', label: 'Plan' },
@@ -117,9 +88,9 @@ export function OnboardingPage({
 }: OnboardingPageProps) {
   const [repo] = useState<BillingRepository>(() => repository ?? getBillingRepository())
   const [status, setStatus] = useState<OnboardingStatus | null>(null)
-  const [paidCheckout, setPaidCheckout] = useState<Checkout | null>(() => readPersistedPaidCheckout())
-  const [stage, setStage] = useState<Stage>(() => (readPersistedPaidCheckout() ? 'company' : 'plan'))
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(() => readPersistedPaidCheckout()?.planCode ?? null)
+  const [paidCheckout, setPaidCheckout] = useState<Checkout | null>(null)
+  const [stage, setStage] = useState<Stage>('plan')
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
   const [company, setCompany] = useState<CompanyRegistration>(() => ({ ...EMPTY_COMPANY, contactEmail: userEmail ?? '' }))
   const [companyErrors, setCompanyErrors] = useState<CompanyErrors>({})
   const [error, setError] = useState<string | null>(null)
@@ -134,22 +105,13 @@ export function OnboardingPage({
       const next = await repo.getStatus()
       setStatus(next)
       if (next.step === 'COMPLETED') {
-        writePersistedPaidCheckout(null)
         await onCompleted()
         return
       }
       if (next.step === 'COMPANY_DETAILS' && next.checkout) {
-        writePersistedPaidCheckout(next.checkout)
         setPaidCheckout(next.checkout)
         setSelectedPlan(next.checkout.planCode)
         setStage('company')
-      } else {
-        const persisted = readPersistedPaidCheckout()
-        if (persisted) {
-          setPaidCheckout(persisted)
-          setSelectedPlan(persisted.planCode)
-          setStage('company')
-        }
       }
     } catch (loadError) {
       setError(errorMessage(loadError))
@@ -165,7 +127,6 @@ export function OnboardingPage({
   const plan: Plan | undefined = status?.plans.find((candidate) => candidate.code === selectedPlan)
 
   const handlePaid = useCallback((checkout: Checkout) => {
-    writePersistedPaidCheckout(checkout)
     setPaidCheckout(checkout)
     setError(null)
     setStage('company')
@@ -207,7 +168,6 @@ export function OnboardingPage({
     setError(null)
     try {
       await repo.registerCompany(paidCheckout.id, trimmed)
-      writePersistedPaidCheckout(null)
       setStage('done')
       await onCompleted()
     } catch (registerError) {
@@ -255,7 +215,6 @@ export function OnboardingPage({
             variant="ghost"
             size="sm"
             onClick={() => {
-              writePersistedPaidCheckout(null)
               void onSignOut()
             }}
             disabled={isBusy}

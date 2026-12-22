@@ -143,20 +143,12 @@ describe('OnboardingPage', () => {
     expect(onSignOut).toHaveBeenCalled()
   })
 
-  it('persiste el pago confirmado al recargar y bloquea volver a pagar', async () => {
-    window.sessionStorage.setItem(
-      'erp.billing.paid_checkout',
-      JSON.stringify({
-        id: 'chk-persisted-1',
-        planCode: 'PROFESIONAL',
-        amount: 39,
-        currency: 'USD',
-        status: 'PAID',
-        providerOrderId: 'ORD-1',
-      }),
-    )
+  it('persiste el pago confirmado en el backend/repositorio al recargar y bloquea volver a pagar', async () => {
+    const repo = new BillingMockRepository()
+    const checkout = await repo.startCheckout('PROFESIONAL')
+    await repo.captureCheckout(checkout.id)
 
-    render(<OnboardingPage repository={new BillingMockRepository()} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
+    render(<OnboardingPage repository={repo} onCompleted={vi.fn()} onSignOut={vi.fn()} />)
 
     expect(await screen.findByText('Datos de tu empresa')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Simular pago aprobado' })).not.toBeInTheDocument()
